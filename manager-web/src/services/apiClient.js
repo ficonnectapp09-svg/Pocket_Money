@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api/v1';
 
 export const TOKEN_STORAGE_KEYS = {
   ACCESS: 'pm_manager_access_token',
@@ -10,6 +10,7 @@ export const TOKEN_STORAGE_KEYS = {
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });
 
