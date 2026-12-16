@@ -3,7 +3,6 @@ import AdminLayout from '../components/layout/AdminLayout';
 import ProtectedLayout from '../components/layout/ProtectedLayout';
 import LoginPage from '../modules/auth/LoginPage';
 import DashboardPage from '../modules/dashboard/DashboardPage';
-import CategoriesPage from '../modules/categories/CategoriesPage';
 import ProjectsPage from '../modules/projects/ProjectsPage';
 import RewardsPage from '../modules/rewards/RewardsPage';
 import ManagerPage from '../modules/manager/ManagerPage';
@@ -31,7 +30,6 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<DashboardPage />} />
-        <Route path="categories" element={<CategoriesPage />} />
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="rewards" element={<RewardsPage />} />
         <Route path="manager" element={<ManagerPage />} />

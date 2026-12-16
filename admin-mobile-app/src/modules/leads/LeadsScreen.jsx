@@ -21,12 +21,19 @@ const STATUSES = ['ALL', 'Pending', 'Pending Assignment', 'Under Verification', 
 export default function LeadsScreen({ route }) {
   const [search, setSearch] = useState(route?.params?.initialSearch || '');
   const [status, setStatus] = useState(route?.params?.initialStatus || 'ALL');
+  const [projectId, setProjectId] = useState('ALL');
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     if (route?.params?.initialStatus !== undefined) setStatus(route.params.initialStatus);
     if (route?.params?.initialSearch !== undefined) setSearch(route.params.initialSearch);
   }, [route?.params?.initialStatus, route?.params?.initialSearch]);
+
+  const { data: projectsRes } = useQuery({
+    queryKey: ['admin-mobile-projects'],
+    queryFn: () => adminService.getProjects({ limit: 100 }),
+  });
+  const projects = useMemo(() => (Array.isArray(projectsRes) ? projectsRes : projectsRes?.items || []), [projectsRes]);
 
   const { data, isLoading, isError, error, refetch, isRefetching } = useQuery({
     queryKey: ['admin-mobile-leads'],
@@ -39,15 +46,16 @@ export default function LeadsScreen({ route }) {
     const q = search.trim().toLowerCase();
     return leads.filter((l) => {
       const sOk = status === 'ALL' || l.status === status;
+      const pOk = projectId === 'ALL' || String(l.projectId?._id || l.projectId) === String(projectId);
       const qOk =
         !q ||
         l.leadId?.toLowerCase().includes(q) ||
         l.customer?.fullName?.toLowerCase().includes(q) ||
         l.userId?.fullName?.toLowerCase().includes(q) ||
         l.projectId?.name?.toLowerCase().includes(q);
-      return sOk && qOk;
+      return sOk && pOk && qOk;
     });
-  }, [leads, status, search]);
+  }, [leads, status, projectId, search]);
 
   if (isLoading) return <ActivityIndicator style={{ marginTop: 40 }} size="large" color={COLORS.navy} />;
   if (isError) {
@@ -74,6 +82,26 @@ export default function LeadsScreen({ route }) {
           onChangeText={setSearch}
         />
       </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 8 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TouchableOpacity
+            style={[styles.pill, projectId === 'ALL' && styles.pillActive]}
+            onPress={() => setProjectId('ALL')}
+          >
+            <Text style={[styles.pillText, projectId === 'ALL' && styles.pillTextActive]}>All Projects</Text>
+          </TouchableOpacity>
+          {projects.map((p) => (
+            <TouchableOpacity
+              key={p._id}
+              style={[styles.pill, projectId === p._id && styles.pillActive]}
+              onPress={() => setProjectId(p._id)}
+            >
+              <Text style={[styles.pillText, projectId === p._id && styles.pillTextActive]}>{p.name}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>

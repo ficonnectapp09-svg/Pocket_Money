@@ -17,7 +17,7 @@ const customFieldSchema = Joi.object({
 export const createProjectSchema = Joi.object({
   projectCode: Joi.string().trim().min(2).max(40).required(),
   name: Joi.string().trim().min(2).max(150).required(),
-  categoryId: Joi.string().required(),
+  categoryId: Joi.string().allow(null, '').optional(),
   subcategoryId: Joi.string().allow(null, '').optional(),
   partnerId: Joi.string().allow(null, '').optional(),
   description: Joi.string().trim().allow('').optional(),

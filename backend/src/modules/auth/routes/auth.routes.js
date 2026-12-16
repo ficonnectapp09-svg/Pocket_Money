@@ -4,6 +4,7 @@ import { authRateLimiter, otpRateLimiter } from '../../../middleware/rateLimiter
 import { validateRequest } from '../../../middleware/validateRequest.js';
 import * as authController from '../controller/auth.controller.js';
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   loginOtpSendSchema,
   loginOtpVerifySchema,
@@ -88,5 +89,7 @@ router.post('/forgot-password', otpRateLimiter, validateRequest(forgotPasswordSc
  *     summary: Reset password using OTP
  */
 router.post('/reset-password', authRateLimiter, validateRequest(resetPasswordSchema), authController.resetPassword);
+
+router.post('/change-password', authenticate, validateRequest(changePasswordSchema), authController.changePassword);
 
 export default router;

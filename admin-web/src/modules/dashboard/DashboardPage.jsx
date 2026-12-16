@@ -79,7 +79,7 @@ export default function DashboardPage() {
             <h2 className="text-sm font-semibold text-[#15263B]">Single Common Manager</h2>
             <p className="text-xs text-[#64748B]">
               {data?.manager
-                ? `${data.manager.fullName} (${data.manager.email}) — Verifies all categories & projects`
+                ? `${data.manager.fullName} (${data.manager.email}) — Verifies all projects`
                 : 'No common Manager created yet'}
             </p>
           </div>
@@ -103,11 +103,12 @@ export default function DashboardPage() {
           secondaryKey="approved"
         />
         <SimpleBarChart
-          title="Leads by Category"
-          subtitle="Distribution across active business categories"
-          data={data?.charts?.leadsByCategory || []}
+          title="Project Performance"
+          subtitle="Lead distribution across active projects"
+          data={data?.charts?.leadsByProject || []}
           labelKey="name"
           valueKey="count"
+          secondaryKey="approved"
         />
       </div>
 
@@ -132,7 +133,7 @@ export default function DashboardPage() {
                         {l.customer?.fullName} • {l.projectId?.name || 'Project'}
                       </p>
                       <p className="text-[#64748B] truncate">
-                        Referred By: {l.userId?.fullName || '—'} • {l.categoryId?.name || 'Category'} •{' '}
+                        Referred By: {l.userId?.fullName || '—'} •{' '}
                         {new Date(l.createdAt).toLocaleDateString('en-IN')}
                       </p>
                     </div>

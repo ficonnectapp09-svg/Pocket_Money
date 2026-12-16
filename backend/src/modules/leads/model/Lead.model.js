@@ -46,7 +46,7 @@ const leadSchema = new mongoose.Schema(
     categoryId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',
-      required: true,
+      default: null,
       index: true,
     },
     subcategoryId: {

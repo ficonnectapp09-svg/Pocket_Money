@@ -119,8 +119,10 @@ async function syncProjectRewardAmount(projectId, rewardAmount, adminId, req, re
 }
 
 export async function createProject(data, adminId, req) {
-  const category = await Category.findById(data.categoryId);
-  if (!category) throw ApiError.notFound('Category not found');
+  if (data.categoryId) {
+    const category = await Category.findById(data.categoryId);
+    if (!category) throw ApiError.notFound('Category not found');
+  }
 
   if (data.subcategoryId) {
     const sub = await Subcategory.findById(data.subcategoryId);
@@ -133,6 +135,8 @@ export async function createProject(data, adminId, req) {
   const { customFields, rewardAmount, ...projectData } = data;
   const project = await Project.create({
     ...projectData,
+    categoryId: projectData.categoryId || null,
+    subcategoryId: projectData.subcategoryId || null,
     projectCode: data.projectCode.toUpperCase(),
     createdBy: adminId,
   });
@@ -163,6 +167,8 @@ export async function createProject(data, adminId, req) {
 
 export async function updateProject(id, data, adminId, req) {
   const { customFields, rewardAmount, ...projectData } = data;
+  if (projectData.categoryId === '') projectData.categoryId = null;
+  if (projectData.subcategoryId === '') projectData.subcategoryId = null;
   const project = await Project.findByIdAndUpdate(id, projectData, {
     new: true,
     runValidators: true,

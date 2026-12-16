@@ -12,7 +12,6 @@ import ErrorState from '../../components/common/ErrorState';
 const EMPTY_FORM = {
   projectCode: '',
   name: '',
-  categoryId: '',
   partnerId: '',
   rewardAmount: '',
   description: '',
@@ -27,7 +26,6 @@ export default function ProjectsPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState('');
 
-  const { data: categories = [] } = useQuery({ queryKey: ['admin-categories'], queryFn: adminService.getCategories });
   const { data: partners = [] } = useQuery({ queryKey: ['admin-partners'], queryFn: () => adminService.getPartners() });
 
   const { data: projectRes, isLoading, isError, refetch } = useQuery({
@@ -62,7 +60,6 @@ export default function ProjectsPage() {
     setForm({
       projectCode: p.projectCode || '',
       name: p.name || '',
-      categoryId: p.categoryId?._id || p.categoryId || '',
       partnerId: p.partnerId?._id || p.partnerId || '',
       rewardAmount:
         p.effectiveReward?.amount !== undefined && p.effectiveReward?.amount !== null
@@ -105,7 +102,6 @@ export default function ProjectsPage() {
               <tr>
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Project</th>
-                <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Effective Reward</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -116,7 +112,6 @@ export default function ProjectsPage() {
                 <tr key={p._id}>
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">{p.projectCode}</td>
                   <td className="px-4 py-3 font-medium text-slate-900">{p.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{p.categoryId?.name || '—'}</td>
                   <td className="px-4 py-3 text-slate-700">
                     {p.effectiveReward ? `₹${p.effectiveReward.amount}` : 'Not configured'}
                   </td>
@@ -156,7 +151,6 @@ export default function ProjectsPage() {
             const payload = {
               projectCode: form.projectCode,
               name: form.name,
-              categoryId: form.categoryId,
               partnerId: form.partnerId || null,
               description: form.description,
               eligibilityConditions: form.eligibilityConditions,
@@ -183,15 +177,6 @@ export default function ProjectsPage() {
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
-          <select
-            required
-            value={form.categoryId}
-            onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          >
-            <option value="">Select Category</option>
-            {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-          </select>
           <select
             value={form.partnerId}
             onChange={(e) => setForm({ ...form, partnerId: e.target.value })}

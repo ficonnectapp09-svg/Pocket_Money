@@ -12,15 +12,28 @@ export default function LeadsPage() {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [status, setStatus] = useState(searchParams.get('status') || '');
+  const [projectId, setProjectId] = useState(searchParams.get('projectId') || '');
 
   useEffect(() => {
     setSearch(searchParams.get('search') || '');
     setStatus(searchParams.get('status') || '');
+    setProjectId(searchParams.get('projectId') || '');
   }, [searchParams]);
 
+  const { data: projectRes } = useQuery({
+    queryKey: ['admin-projects-filter'],
+    queryFn: () => adminService.getProjects({ limit: 100 }),
+  });
+  const projects = projectRes?.data || [];
+
   const { data: res, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin-leads', search, status],
-    queryFn: () => adminService.getLeads({ search: search || undefined, status: status || undefined }),
+    queryKey: ['admin-leads', search, status, projectId],
+    queryFn: () =>
+      adminService.getLeads({
+        search: search || undefined,
+        status: status || undefined,
+        projectId: projectId || undefined,
+      }),
   });
 
   if (isLoading) return <Loader label="Loading all platform leads..." />;
@@ -32,7 +45,7 @@ export default function LeadsPage() {
     <div className="space-y-5">
       <PageHeader
         title="All Leads"
-        subtitle="Platform-wide lead monitoring across all categories and projects"
+        subtitle="Platform-wide lead monitoring across all projects"
         breadcrumb={['Leads']}
         actions={
           <div className="flex flex-wrap gap-2">
@@ -43,6 +56,16 @@ export default function LeadsPage() {
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
             />
             <select
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+            >
+              <option value="">All Projects</option>
+              {projects.map((p) => (
+                <option key={p._id} value={p._id}>{p.name}</option>
+              ))}
+            </select>
+            <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
@@ -52,6 +75,19 @@ export default function LeadsPage() {
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
+            {(search || status || projectId) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setStatus('');
+                  setProjectId('');
+                }}
+                className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Reset
+              </button>
+            )}
           </div>
         }
       />

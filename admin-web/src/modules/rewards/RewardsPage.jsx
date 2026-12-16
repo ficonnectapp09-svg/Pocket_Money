@@ -26,7 +26,6 @@ export default function RewardsPage() {
     queryFn: adminService.getRewards,
   });
 
-  const { data: categories = [] } = useQuery({ queryKey: ['admin-categories'], queryFn: adminService.getCategories });
   const { data: projectsRes } = useQuery({ queryKey: ['admin-projects'], queryFn: () => adminService.getProjects() });
   const projects = projectsRes?.data || [];
 
@@ -48,7 +47,7 @@ export default function RewardsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Dynamic Rewards</h1>
-          <p className="text-sm text-slate-500">Precedence: Project &gt; Category</p>
+          <p className="text-sm text-slate-500">Project-level reward configuration</p>
         </div>
         <Button onClick={() => setOpen(true)}>+ Configure Reward</Button>
       </div>
@@ -84,14 +83,14 @@ export default function RewardsPage() {
         </div>
       )}
 
-      <Modal open={open} title="Configure Dynamic Reward" onClose={() => setOpen(false)}>
+      <Modal open={open} title="Configure Project Reward" onClose={() => setOpen(false)}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             createMutation.mutate({
-              level: form.level,
-              categoryId: form.level === 'CATEGORY' ? form.categoryId : null,
-              projectId: form.level === 'PROJECT' ? form.projectId : null,
+              level: 'PROJECT',
+              categoryId: null,
+              projectId: form.projectId,
               rewardType: form.rewardType,
               amount: Number(form.amount),
               minEligibilityNote: form.minEligibilityNote,
@@ -101,37 +100,14 @@ export default function RewardsPage() {
         >
           {formError && <p className="text-sm text-rose-600">{formError}</p>}
           <select
-            value={form.level}
-            onChange={(e) => setForm({ ...form, level: e.target.value })}
+            required
+            value={form.projectId}
+            onChange={(e) => setForm({ ...form, projectId: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           >
-            <option value="PROJECT">Project Level</option>
-            <option value="CATEGORY">Category Default Level</option>
+            <option value="">Select Project</option>
+            {projects.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
           </select>
-
-          {form.level === 'CATEGORY' && (
-            <select
-              required
-              value={form.categoryId}
-              onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              <option value="">Select Category</option>
-              {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-            </select>
-          )}
-
-          {form.level === 'PROJECT' && (
-            <select
-              required
-              value={form.projectId}
-              onChange={(e) => setForm({ ...form, projectId: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              <option value="">Select Project</option>
-              {projects.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
-            </select>
-          )}
 
           <input
             required

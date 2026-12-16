@@ -25,8 +25,10 @@ router.get('/dashboard', async (_req, res, next) => {
       activeUsers,
       inactiveUsers,
       activeCategories,
+      totalProjects,
       activeProjects,
       totalPartners,
+      totalManagers,
       manager,
       recentActivities,
       totalLeads,
@@ -36,20 +38,25 @@ router.get('/dashboard', async (_req, res, next) => {
       rejectedLeads,
       duplicateLeads,
       walletAgg,
+      totalWithdrawals,
       pendingWithdrawals,
+      approvedWithdrawals,
       paidWithdrawalsAgg,
       recentLeads,
       recentWithdrawals,
       recentUsers,
       leadsByCategoryAgg,
+      leadsByProjectAgg,
       monthlyLeadsAgg,
     ] = await Promise.all([
       User.countDocuments(),
       User.countDocuments({ status: 'ACTIVE' }),
       User.countDocuments({ status: { $ne: 'ACTIVE' } }),
       Category.countDocuments({ isActive: true, isArchived: false }),
+      Project.countDocuments(),
       Project.countDocuments({ status: 'Active' }),
       Partner.countDocuments({ status: 'ACTIVE' }),
+      Manager.countDocuments(),
       Manager.findOne({ singletonKey: 'SINGLE_COMMON_MANAGER' }).select('fullName email status lastLoginAt'),
       AuditLog.find().sort({ createdAt: -1 }).limit(8),
       Lead.countDocuments(),
@@ -71,9 +78,11 @@ router.get('/dashboard', async (_req, res, next) => {
           },
         },
       ]),
+      WithdrawalRequest.countDocuments(),
       WithdrawalRequest.countDocuments({
-        status: { $in: [WITHDRAWAL_STATUS.PENDING, WITHDRAWAL_STATUS.UNDER_REVIEW, WITHDRAWAL_STATUS.APPROVED, WITHDRAWAL_STATUS.PROCESSING] },
+        status: { $in: [WITHDRAWAL_STATUS.PENDING, WITHDRAWAL_STATUS.UNDER_REVIEW, WITHDRAWAL_STATUS.PROCESSING] },
       }),
+      WithdrawalRequest.countDocuments({ status: WITHDRAWAL_STATUS.APPROVED }),
       WithdrawalRequest.aggregate([
         { $match: { status: WITHDRAWAL_STATUS.PAID } },
         { $group: { _id: null, count: { $sum: 1 }, amount: { $sum: '$amount' } } },
@@ -100,6 +109,20 @@ router.get('/dashboard', async (_req, res, next) => {
       Lead.aggregate([
         {
           $group: {
+            _id: '$projectId',
+            count: { $sum: 1 },
+            approved: { $sum: { $cond: [{ $eq: ['$status', LEAD_STATUS.APPROVED] }, 1, 0] } },
+          },
+        },
+        { $lookup: { from: 'projects', localField: '_id', foreignField: '_id', as: 'proj' } },
+        { $unwind: { path: '$proj', preserveNullAndEmptyArrays: true } },
+        { $project: { name: { $ifNull: ['$proj.name', 'Unknown Project'] }, projectCode: '$proj.projectCode', count: 1, approved: 1 } },
+        { $sort: { count: -1 } },
+        { $limit: 8 },
+      ]),
+      Lead.aggregate([
+        {
+          $group: {
             _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } },
             submitted: { $sum: 1 },
             approved: {
@@ -115,8 +138,9 @@ router.get('/dashboard', async (_req, res, next) => {
     return ApiResponse.ok(res, {
       users: { total: totalUsers, active: activeUsers, inactive: inactiveUsers },
       categories: { active: activeCategories },
-      projects: { active: activeProjects },
+      projects: { total: totalProjects, active: activeProjects },
       partners: { active: totalPartners },
+      managers: { total: totalManagers },
       manager: manager || null,
       leads: {
         total: totalLeads,
@@ -133,12 +157,15 @@ router.get('/dashboard', async (_req, res, next) => {
         totalWithdrawn: 0,
       },
       withdrawals: {
+        total: totalWithdrawals,
         pending: pendingWithdrawals,
+        approved: approvedWithdrawals,
         paidCount: paidWithdrawalsAgg[0]?.count || 0,
         paidAmount: paidWithdrawalsAgg[0]?.amount || 0,
       },
       charts: {
         leadsByCategory: leadsByCategoryAgg,
+        leadsByProject: leadsByProjectAgg,
         monthlyLeads: monthlyLeadsAgg,
       },
       recentLeads,

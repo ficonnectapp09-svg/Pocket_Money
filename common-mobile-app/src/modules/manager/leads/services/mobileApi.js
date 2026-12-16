@@ -2,6 +2,7 @@ import apiClient from '../../../../services/apiClient';
 
 export const managerMobileService = {
   getDashboard: () => apiClient.get('/manager/dashboard').then((r) => r.data.data),
+  getProjects: (params) => apiClient.get('/projects', { params }).then((r) => r.data.data),
   getLeadQueue: (params) => apiClient.get('/manager/leads', { params }).then((r) => r.data.data),
   getLeadDetail: (id) => apiClient.get(`/manager/leads/${id}`).then((r) => r.data.data),
   startVerification: (id) =>
@@ -20,6 +21,7 @@ export const managerMobileService = {
     apiClient.post(`/manager/bank-verifications/${id}/approve`, {}).then((r) => r.data.data),
   rejectBankVerification: (id, reason) =>
     apiClient.post(`/manager/bank-verifications/${id}/reject`, { reason }).then((r) => r.data.data),
+  changePassword: (payload) => apiClient.post('/auth/change-password', payload).then((r) => r.data.data),
 };
 
 export const userMobileService = {

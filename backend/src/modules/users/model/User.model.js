@@ -85,6 +85,11 @@ const userSchema = new mongoose.Schema(
       default: 'ACTIVE',
       index: true,
     },
+    fcmTokens: {
+      type: [String],
+      default: [],
+      select: false,
+    },
     refreshTokens: {
       type: [refreshTokenSchema],
       select: false,

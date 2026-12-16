@@ -64,6 +64,20 @@ export default function ManagerDashboardScreen({ navigation }) {
           { label: 'Pending', value: data?.newAndPending ?? 0, color: COLORS.yellow },
         ]}
       />
+
+      {data?.leadsByProject?.length ? (
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Project-wise Lead Statistics</Text>
+          {data.leadsByProject.map((proj) => (
+            <View key={proj._id || proj.projectName} style={styles.projRow}>
+              <Text style={styles.projName}>{proj.projectName}</Text>
+              <Text style={styles.projMeta}>
+                Total: {proj.total} • Approved: {proj.approved} • Pending: {proj.pending}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
@@ -76,4 +90,9 @@ const styles = StyleSheet.create({
   card: { width: '23%', backgroundColor: COLORS.white, borderRadius: RADIUS.md, padding: 10, alignItems: 'center', borderWidth: 1, borderColor: COLORS.border },
   value: { fontSize: 16, fontWeight: '800', color: COLORS.navy },
   label: { fontSize: 10, color: COLORS.textSecondary, marginTop: 2, textAlign: 'center' },
+  sectionCard: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 14, marginTop: 14, borderWidth: 1, borderColor: COLORS.border },
+  sectionTitle: { fontSize: 14, fontWeight: '800', color: COLORS.navy, marginBottom: 8 },
+  projRow: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: COLORS.bg },
+  projName: { fontSize: 13, fontWeight: '700', color: COLORS.textPrimary },
+  projMeta: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
 });

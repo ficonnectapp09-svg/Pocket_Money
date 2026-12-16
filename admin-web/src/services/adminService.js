@@ -3,13 +3,6 @@ import apiClient from './apiClient';
 export const adminService = {
   getDashboard: () => apiClient.get('/admin/dashboard').then((r) => r.data.data),
 
-  // Categories
-  getCategories: () => apiClient.get('/admin/categories?includeInactive=true').then((r) => r.data.data),
-  createCategory: (payload) => apiClient.post('/admin/categories', payload).then((r) => r.data.data),
-  updateCategory: (id, payload) => apiClient.put(`/admin/categories/${id}`, payload).then((r) => r.data.data),
-  toggleCategoryStatus: (id, isActive) =>
-    apiClient.patch(`/admin/categories/${id}/status`, { isActive }).then((r) => r.data.data),
-
   // Projects
   getProjects: (params) => apiClient.get('/admin/projects', { params }).then((r) => r.data),
   createProject: (payload) => apiClient.post('/admin/projects', payload).then((r) => r.data.data),
@@ -75,4 +68,5 @@ export const adminService = {
   getAuditLogs: (params) => apiClient.get('/admin/audit-logs', { params }).then((r) => r.data),
   getSettings: () => apiClient.get('/admin/settings').then((r) => r.data.data),
   updateSettings: (payload) => apiClient.put('/admin/settings', payload).then((r) => r.data.data),
+  changePassword: (payload) => apiClient.post('/auth/change-password', payload).then((r) => r.data.data),
 };

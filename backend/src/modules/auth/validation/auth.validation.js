@@ -81,3 +81,12 @@ export const resetPasswordSchema = Joi.object({
     'any.only': 'Confirm password must match new password',
   }),
 });
+
+export const changePasswordSchema = Joi.object({
+  currentPassword: Joi.string().required(),
+  newPassword: Joi.string().min(8).max(128).required(),
+  confirmPassword: Joi.string().valid(Joi.ref('newPassword')).required().messages({
+    'any.only': 'Confirm password must match new password',
+  }),
+  revokeOtherSessions: Joi.boolean().optional(),
+});

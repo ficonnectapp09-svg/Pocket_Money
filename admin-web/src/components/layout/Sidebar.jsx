@@ -1,8 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
-  FolderTree,
-  Layers,
   Briefcase,
   Award,
   UserCheck,
@@ -21,14 +19,13 @@ import {
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/categories', label: 'Categories', icon: FolderTree },
+  { to: '/leads', label: 'Leads', icon: ClipboardList },
+  { to: '/withdrawals', label: 'Withdrawals', icon: Banknote },
+  { to: '/users', label: 'Users', icon: Users },
+  { to: '/manager', label: 'Managers', icon: UserCheck },
   { to: '/projects', label: 'Projects', icon: Briefcase },
   { to: '/rewards', label: 'Rewards', icon: Award },
-  { to: '/manager', label: 'Manager (Single)', icon: UserCheck },
-  { to: '/users', label: 'Users', icon: Users },
-  { to: '/leads', label: 'Leads', icon: ClipboardList },
   { to: '/wallet', label: 'Wallets & Ledger', icon: Wallet },
-  { to: '/withdrawals', label: 'Withdrawals', icon: Banknote },
   { to: '/partners', label: 'Partners', icon: Handshake },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/notifications', label: 'Notifications', icon: Bell },

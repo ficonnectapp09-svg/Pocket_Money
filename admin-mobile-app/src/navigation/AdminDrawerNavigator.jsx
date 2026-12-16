@@ -31,7 +31,6 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import AdminTabNavigator from './AdminTabNavigator';
-import CategoriesScreen from '../modules/categories/CategoriesScreen';
 import ProjectsScreen from '../modules/projects/ProjectsScreen';
 import RewardsScreen from '../modules/rewards/RewardsScreen';
 import ManagerScreen from '../modules/manager/ManagerScreen';
@@ -62,14 +61,13 @@ const SIDEBAR = {
 
 const MENU_ITEMS = [
   { name: 'Home', label: 'Dashboard', icon: LayoutDashboard },
-  { name: 'Categories', label: 'Categories', icon: FolderOpen },
+  { name: 'Leads', label: 'Leads', icon: ClipboardList },
+  { name: 'Withdrawals', label: 'Withdrawals', icon: Banknote },
+  { name: 'Users', label: 'Users', icon: Users },
+  { name: 'Manager', label: 'Managers', icon: UserCheck },
   { name: 'Projects', label: 'Projects', icon: Briefcase },
   { name: 'Rewards', label: 'Dynamic Rewards', icon: Award },
-  { name: 'Manager', label: 'Single Manager', icon: UserCheck },
-  { name: 'Users', label: 'Users', icon: Users },
-  { name: 'Leads', label: 'Leads', icon: ClipboardList },
   { name: 'WalletOverview', label: 'Wallets & Ledger', icon: Wallet },
-  { name: 'Withdrawals', label: 'Withdrawals', icon: Banknote },
   { name: 'Partners', label: 'Partners', icon: Building2 },
   { name: 'Reports', label: 'Financial Reports', icon: BarChart3 },
   { name: 'Notifications', label: 'Notifications', icon: Bell },
@@ -216,7 +214,6 @@ export default function AdminDrawerNavigator() {
       })}
     >
       <Drawer.Screen name="Home" component={AdminTabNavigator} options={{ title: 'Forge India Connect' }} />
-      <Drawer.Screen name="Categories" component={CategoriesScreen} />
       <Drawer.Screen name="Projects" component={ProjectsScreen} />
       <Drawer.Screen name="Rewards" component={RewardsScreen} options={{ title: 'Dynamic Rewards' }} />
       <Drawer.Screen name="Manager" component={ManagerScreen} options={{ title: 'Single Manager' }} />

@@ -7,13 +7,12 @@ import StatusBadge from '../../components/common/StatusBadge';
 export default function LeadQueuePage() {
   const [searchParams] = useSearchParams();
   const statusParam = searchParams.get('status') || '';
-  const [filters, setFilters] = useState({ status: statusParam, categoryId: '', projectId: '', search: '' });
+  const [filters, setFilters] = useState({ status: statusParam, projectId: '', search: '' });
 
   useEffect(() => {
     setFilters((prev) => ({ ...prev, status: statusParam }));
   }, [statusParam]);
 
-  const { data: categories = [] } = useQuery({ queryKey: ['mgr-categories'], queryFn: managerService.getCategories });
   const { data: projects = [] } = useQuery({ queryKey: ['mgr-projects'], queryFn: managerService.getProjects });
 
   const { data: res, isLoading, isError, refetch } = useQuery({
@@ -21,7 +20,6 @@ export default function LeadQueuePage() {
     queryFn: () =>
       managerService.getLeadQueue({
         status: filters.status || undefined,
-        categoryId: filters.categoryId || undefined,
         projectId: filters.projectId || undefined,
         search: filters.search || undefined,
       }),
@@ -33,7 +31,7 @@ export default function LeadQueuePage() {
     <div className="space-y-5">
       <div className="border-b border-slate-200 pb-4">
         <h1 className="text-xl font-bold text-[#15263B]">Common Lead Queue</h1>
-        <p className="text-sm text-[#64748B]">Every lead across all categories and projects</p>
+        <p className="text-sm text-[#64748B]">Every lead across all active projects</p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 bg-white p-4 rounded-xl border border-slate-200">
@@ -43,14 +41,6 @@ export default function LeadQueuePage() {
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
           className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
         />
-        <select
-          value={filters.categoryId}
-          onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-        >
-          <option value="">All Categories</option>
-          {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-        </select>
         <select
           value={filters.projectId}
           onChange={(e) => setFilters({ ...filters, projectId: e.target.value })}
@@ -75,6 +65,13 @@ export default function LeadQueuePage() {
             'Duplicate',
           ].map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
+        <button
+          type="button"
+          onClick={() => setFilters({ status: '', projectId: '', search: '' })}
+          className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+        >
+          Reset Filters
+        </button>
       </div>
 
       {isLoading ? (
@@ -95,7 +92,7 @@ export default function LeadQueuePage() {
                 <tr>
                   <th className="px-4 py-3">Lead ID</th>
                   <th className="px-4 py-3">Customer</th>
-                  <th className="px-4 py-3">Category / Project</th>
+                  <th className="px-4 py-3">Project</th>
                   <th className="px-4 py-3">Referred By</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Action</th>
@@ -110,8 +107,8 @@ export default function LeadQueuePage() {
                       <p className="text-xs text-[#64748B]">{lead.customer?.mobile} • {lead.customer?.city}</p>
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="text-[#15263B]">{lead.projectId?.name}</p>
-                      <p className="text-xs text-[#64748B]">{lead.categoryId?.name}</p>
+                      <p className="text-[#15263B]">{lead.projectId?.name || '—'}</p>
+                      <p className="text-xs text-emerald-700 font-medium">₹{lead.rewardSnapshot?.amount ?? 0}</p>
                     </td>
                     <td className="px-4 py-3.5 text-[#64748B]">{lead.userId?.fullName}</td>
                     <td className="px-4 py-3.5"><StatusBadge status={lead.status} /></td>

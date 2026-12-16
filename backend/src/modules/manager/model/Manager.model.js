@@ -67,6 +67,11 @@ const managerSchema = new mongoose.Schema(
     },
     otpCodeHash: { type: String, select: false, default: null },
     otpExpiresAt: { type: Date, select: false, default: null },
+    fcmTokens: {
+      type: [String],
+      default: [],
+      select: false,
+    },
     refreshTokens: {
       type: [refreshTokenSchema],
       select: false,

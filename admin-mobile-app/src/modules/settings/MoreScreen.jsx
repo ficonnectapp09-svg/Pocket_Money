@@ -25,11 +25,10 @@ import { COLORS, RADIUS } from '../../theme/tokens';
 
 const SECTIONS = [
   {
-    title: 'Catalog & Rewards',
+    title: 'Projects & Rewards',
     items: [
-      { label: 'Categories', sub: 'Manage referral categories', route: 'Categories', icon: FolderOpen },
       { label: 'Projects', sub: 'Active, draft & paused offers', route: 'Projects', icon: Briefcase },
-      { label: 'Dynamic Rewards', sub: 'Project & category reward rules', route: 'Rewards', icon: Award },
+      { label: 'Dynamic Rewards', sub: 'Project reward rules', route: 'Rewards', icon: Award },
       { label: 'Partners', sub: 'Partner organizations', route: 'Partners', icon: Building2 },
     ],
   },

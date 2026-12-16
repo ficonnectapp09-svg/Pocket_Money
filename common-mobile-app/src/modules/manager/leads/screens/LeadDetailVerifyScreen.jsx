@@ -123,8 +123,8 @@ export default function LeadDetailVerifyScreen({ route }) {
         <Text style={styles.meta}>
           Location: {lead.customer?.city}, {lead.customer?.district}, {lead.customer?.state} - {lead.customer?.pincode}
         </Text>
-        <Text style={styles.meta}>Project: {lead.projectId?.name}</Text>
-        <Text style={styles.meta}>Category: {lead.categoryId?.name}</Text>
+        <Text style={styles.meta}>Project: {lead.projectId?.name || '—'}</Text>
+        <Text style={styles.meta}>Reward: ₹{lead.rewardSnapshot?.amount ?? 0}</Text>
         <Text style={styles.meta}>Consent: {lead.consent?.obtained ? 'Confirmed' : 'Missing'}</Text>
       </View>
 

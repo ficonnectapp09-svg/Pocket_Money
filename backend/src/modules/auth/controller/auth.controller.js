@@ -106,3 +106,15 @@ export async function resetPassword(req, res, next) {
     return next(error);
   }
 }
+
+export async function changePassword(req, res, next) {
+  try {
+    const result = await authService.changePassword(
+      { userId: req.user.id, role: req.user.role, ...req.body },
+      req
+    );
+    return ApiResponse.ok(res, result, 'Password changed successfully');
+  } catch (error) {
+    return next(error);
+  }
+}

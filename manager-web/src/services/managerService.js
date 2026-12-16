@@ -2,7 +2,6 @@ import apiClient from './apiClient';
 
 export const managerService = {
   getDashboard: () => apiClient.get('/manager/dashboard').then((r) => r.data.data),
-  getCategories: () => apiClient.get('/categories').then((r) => r.data.data),
   getProjects: () => apiClient.get('/projects').then((r) => r.data.data),
   getLeadQueue: (params) => apiClient.get('/manager/leads', { params }).then((r) => r.data),
   getLeadDetail: (id) => apiClient.get(`/manager/leads/${id}`).then((r) => r.data.data),
@@ -24,4 +23,5 @@ export const managerService = {
     apiClient.post(`/manager/bank-verifications/${id}/approve`, {}).then((r) => r.data.data),
   rejectBankVerification: (id, reason) =>
     apiClient.post(`/manager/bank-verifications/${id}/reject`, { reason }).then((r) => r.data.data),
+  changePassword: (payload) => apiClient.post('/auth/change-password', payload).then((r) => r.data.data),
 };

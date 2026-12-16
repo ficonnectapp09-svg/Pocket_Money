@@ -49,7 +49,6 @@ export default function DashboardScreen({ navigation }) {
   ];
 
   const shortcuts = [
-    { label: 'Categories', icon: FolderTree, route: 'Categories' },
     { label: 'Projects', icon: Briefcase, route: 'ProjectsTab' },
     { label: 'Rewards', icon: Award, route: 'Rewards' },
     { label: 'Leads', icon: ClipboardList, route: 'LeadsTab' },

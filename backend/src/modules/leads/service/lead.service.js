@@ -67,7 +67,7 @@ export async function submitLead(data, userId, req) {
 
   const lead = await Lead.create({
     userId,
-    categoryId: project.categoryId,
+    categoryId: project.categoryId || null,
     subcategoryId: project.subcategoryId || null,
     projectId: project._id,
     customer: {

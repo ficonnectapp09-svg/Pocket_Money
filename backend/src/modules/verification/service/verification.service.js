@@ -18,6 +18,8 @@ export async function getManagerDashboard(managerId) {
     approved,
     rejected,
     duplicate,
+    totalUsers,
+    leadsByProject,
     recentActivity,
   ] = await Promise.all([
     Lead.countDocuments(),
@@ -27,8 +29,49 @@ export async function getManagerDashboard(managerId) {
     Lead.countDocuments({ status: LEAD_STATUS.APPROVED }),
     Lead.countDocuments({ status: LEAD_STATUS.REJECTED }),
     Lead.countDocuments({ status: LEAD_STATUS.DUPLICATE }),
+    User.countDocuments(),
+    Lead.aggregate([
+      {
+        $group: {
+          _id: '$projectId',
+          total: { $sum: 1 },
+          pending: {
+            $sum: {
+              $cond: [
+                { $in: ['$status', [LEAD_STATUS.SUBMITTED, LEAD_STATUS.PENDING, LEAD_STATUS.PENDING_ASSIGNMENT, LEAD_STATUS.UNDER_VERIFICATION]] },
+                1,
+                0,
+              ],
+            },
+          },
+          approved: { $sum: { $cond: [{ $eq: ['$status', LEAD_STATUS.APPROVED] }, 1, 0] } },
+          rejected: { $sum: { $cond: [{ $eq: ['$status', LEAD_STATUS.REJECTED] }, 1, 0] } },
+        },
+      },
+      { $lookup: { from: 'projects', localField: '_id', foreignField: '_id', as: 'proj' } },
+      { $unwind: { path: '$proj', preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          projectName: { $ifNull: ['$proj.name', 'Unknown Project'] },
+          projectCode: '$proj.projectCode',
+          total: 1,
+          pending: 1,
+          approved: 1,
+          rejected: 1,
+        },
+      },
+      { $sort: { total: -1 } },
+      { $limit: 10 },
+    ]),
     LeadVerificationLog.find({ managerId })
-      .populate('leadId', 'leadId status customer.fullName')
+      .populate({
+        path: 'leadId',
+        select: 'leadId status customer.fullName customer.mobile projectId userId rewardSnapshot createdAt',
+        populate: [
+          { path: 'projectId', select: 'name projectCode' },
+          { path: 'userId', select: 'userId fullName mobile' },
+        ],
+      })
       .sort({ createdAt: -1 })
       .limit(10),
   ]);
@@ -45,6 +88,8 @@ export async function getManagerDashboard(managerId) {
     approved,
     rejected,
     duplicate,
+    totalUsers,
+    leadsByProject,
     approvalRate,
     rejectionRate,
     recentActivity,
@@ -378,7 +423,15 @@ export async function getManagerActivity(managerId, { page, limit } = {}) {
   const pagination = parsePagination({ page, limit });
   const [items, total] = await Promise.all([
     LeadVerificationLog.find({ managerId })
-      .populate('leadId', 'leadId status customer.fullName')
+      .populate('managerId', 'fullName email')
+      .populate({
+        path: 'leadId',
+        select: 'leadId status customer.fullName customer.mobile projectId userId rewardSnapshot createdAt',
+        populate: [
+          { path: 'projectId', select: 'name projectCode' },
+          { path: 'userId', select: 'userId fullName mobile' },
+        ],
+      })
       .sort({ createdAt: -1 })
       .skip(pagination.skip)
       .limit(pagination.limit),

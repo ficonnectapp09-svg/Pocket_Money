@@ -17,7 +17,6 @@ import { adminService } from '../../services/adminService';
 import { PrimaryButton, SecondaryButton, StatusBadge } from '../../components/common/BankingUI';
 import { COLORS, RADIUS } from '../../theme/tokens';
 
-const LEVELS = ['PROJECT', 'CATEGORY'];
 const TYPES = ['FIXED', 'PERCENTAGE'];
 
 export default function RewardsScreen() {
@@ -27,7 +26,6 @@ export default function RewardsScreen() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({
     level: 'PROJECT',
-    categoryId: '',
     projectId: '',
     rewardType: 'FIXED',
     amount: '',
@@ -44,11 +42,6 @@ export default function RewardsScreen() {
     queryKey: ['admin-mobile-reward-history'],
     queryFn: adminService.getRewardHistory,
     enabled: tab === 'HISTORY',
-  });
-
-  const { data: categories = [] } = useQuery({
-    queryKey: ['admin-mobile-categories'],
-    queryFn: adminService.getCategories,
   });
 
   const { data: projectsRes } = useQuery({
@@ -85,7 +78,6 @@ export default function RewardsScreen() {
     setEditing(null);
     setForm({
       level: 'PROJECT',
-      categoryId: categories[0]?._id || '',
       projectId: projects[0]?._id || '',
       rewardType: 'FIXED',
       amount: '',
@@ -98,8 +90,7 @@ export default function RewardsScreen() {
   const openEdit = (r) => {
     setEditing(r);
     setForm({
-      level: r.level || 'PROJECT',
-      categoryId: r.categoryId?._id || r.categoryId || '',
+      level: 'PROJECT',
       projectId: r.projectId?._id || r.projectId || '',
       rewardType: r.rewardType || 'FIXED',
       amount: String(r.amount ?? ''),
@@ -111,14 +102,13 @@ export default function RewardsScreen() {
 
   const handleSave = () => {
     const payload = {
-      level: form.level,
+      level: 'PROJECT',
+      projectId: form.projectId,
       rewardType: form.rewardType,
       amount: Number(form.amount) || 0,
       percentage: Number(form.percentage) || 0,
       minEligibilityNote: form.minEligibilityNote.trim(),
     };
-    if (form.level === 'PROJECT') payload.projectId = form.projectId;
-    if (form.level === 'CATEGORY') payload.categoryId = form.categoryId;
     saveMutation.mutate(payload);
   };
 
@@ -209,56 +199,20 @@ export default function RewardsScreen() {
 
               {!editing && (
                 <>
-                  <Text style={styles.label}>Level</Text>
-                  <View style={styles.rowChips}>
-                    {LEVELS.map((l) => (
-                      <TouchableOpacity
-                        key={l}
-                        style={[styles.chip, form.level === l && styles.chipActive]}
-                        onPress={() => setForm((f) => ({ ...f, level: l }))}
-                      >
-                        <Text style={[styles.chipText, form.level === l && styles.chipTextActive]}>{l}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-
-                  {form.level === 'PROJECT' && (
-                    <>
-                      <Text style={styles.label}>Select Project</Text>
-                      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
-                        <View style={{ flexDirection: 'row', gap: 8 }}>
-                          {projects.map((p) => (
-                            <TouchableOpacity
-                              key={p._id}
-                              style={[styles.chip, form.projectId === p._id && styles.chipActive]}
-                              onPress={() => setForm((f) => ({ ...f, projectId: p._id }))}
-                            >
-                              <Text style={[styles.chipText, form.projectId === p._id && styles.chipTextActive]}>{p.name}</Text>
-                            </TouchableOpacity>
-                          ))}
-                        </View>
-                      </ScrollView>
-                    </>
-                  )}
-
-                  {form.level === 'CATEGORY' && (
-                    <>
-                      <Text style={styles.label}>Select Category</Text>
-                      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
-                        <View style={{ flexDirection: 'row', gap: 8 }}>
-                          {categories.map((c) => (
-                            <TouchableOpacity
-                              key={c._id}
-                              style={[styles.chip, form.categoryId === c._id && styles.chipActive]}
-                              onPress={() => setForm((f) => ({ ...f, categoryId: c._id }))}
-                            >
-                              <Text style={[styles.chipText, form.categoryId === c._id && styles.chipTextActive]}>{c.name}</Text>
-                            </TouchableOpacity>
-                          ))}
-                        </View>
-                      </ScrollView>
-                    </>
-                  )}
+                  <Text style={styles.label}>Select Project</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      {projects.map((p) => (
+                        <TouchableOpacity
+                          key={p._id}
+                          style={[styles.chip, form.projectId === p._id && styles.chipActive]}
+                          onPress={() => setForm((f) => ({ ...f, projectId: p._id }))}
+                        >
+                          <Text style={[styles.chipText, form.projectId === p._id && styles.chipTextActive]}>{p.name}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </ScrollView>
                 </>
               )}
 

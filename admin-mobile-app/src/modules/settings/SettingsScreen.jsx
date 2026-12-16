@@ -13,6 +13,11 @@ export default function SettingsScreen() {
     supportPhone: '',
     minWithdrawalAmount: '',
   });
+  const [pwForm, setPwForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-mobile-settings'],
@@ -37,6 +42,15 @@ export default function SettingsScreen() {
       Alert.alert('Saved', 'Platform settings updated.');
     },
     onError: (e) => Alert.alert('Error', e?.response?.data?.message || 'Save failed'),
+  });
+
+  const pwMutation = useMutation({
+    mutationFn: adminService.changePassword,
+    onSuccess: () => {
+      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      Alert.alert('Success', 'Password changed successfully.');
+    },
+    onError: (e) => Alert.alert('Error', e?.response?.data?.message || 'Password change failed'),
   });
 
   if (isLoading) return <ActivityIndicator style={{ marginTop: 40 }} size="large" color={COLORS.navy} />;
@@ -76,6 +90,45 @@ export default function SettingsScreen() {
               minWithdrawalAmount: Number(form.minWithdrawalAmount) || 0,
             })
           }
+          style={{ marginTop: 8 }}
+        />
+      </View>
+
+      <View style={[styles.card, { marginTop: 14, marginBottom: 24 }]}>
+        <Text style={styles.title}>Security & Change Password</Text>
+        <Text style={styles.label}>Current Password</Text>
+        <TextInput
+          style={styles.input}
+          secureTextEntry
+          value={pwForm.currentPassword}
+          onChangeText={(v) => setPwForm((f) => ({ ...f, currentPassword: v }))}
+        />
+        <Text style={styles.label}>New Password (min 8 chars)</Text>
+        <TextInput
+          style={styles.input}
+          secureTextEntry
+          value={pwForm.newPassword}
+          onChangeText={(v) => setPwForm((f) => ({ ...f, newPassword: v }))}
+        />
+        <Text style={styles.label}>Confirm New Password</Text>
+        <TextInput
+          style={styles.input}
+          secureTextEntry
+          value={pwForm.confirmPassword}
+          onChangeText={(v) => setPwForm((f) => ({ ...f, confirmPassword: v }))}
+        />
+        <PrimaryButton
+          title={pwMutation.isPending ? 'Updating...' : 'Change Password'}
+          disabled={pwMutation.isPending}
+          onPress={() => {
+            if (pwForm.newPassword.length < 8) {
+              return Alert.alert('Validation', 'New password must be at least 8 characters.');
+            }
+            if (pwForm.newPassword !== pwForm.confirmPassword) {
+              return Alert.alert('Validation', 'New password and confirm password must match.');
+            }
+            pwMutation.mutate(pwForm);
+          }}
           style={{ marginTop: 8 }}
         />
       </View>

@@ -21,7 +21,6 @@ const STATUS_OPTIONS = ['Draft', 'Active', 'Paused', 'Completed', 'Archived'];
 const EMPTY_FORM = {
   projectCode: '',
   name: '',
-  categoryId: '',
   rewardAmount: '',
   description: '',
   eligibilityConditions: '',
@@ -40,11 +39,6 @@ export default function ProjectsScreen() {
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ['admin-mobile-projects'],
     queryFn: () => adminService.getProjects({ limit: 100 }),
-  });
-
-  const { data: categories = [] } = useQuery({
-    queryKey: ['admin-mobile-categories'],
-    queryFn: adminService.getCategories,
   });
 
   const projects = useMemo(() => (Array.isArray(data) ? data : data?.items || []), [data]);
@@ -89,7 +83,7 @@ export default function ProjectsScreen() {
 
   const openCreate = () => {
     setEditing(null);
-    setForm({ ...EMPTY_FORM, categoryId: categories[0]?._id || '' });
+    setForm(EMPTY_FORM);
     setModalOpen(true);
   };
 
@@ -98,7 +92,6 @@ export default function ProjectsScreen() {
     setForm({
       projectCode: p.projectCode || '',
       name: p.name || '',
-      categoryId: p.categoryId?._id || p.categoryId || '',
       rewardAmount:
         p.effectiveReward?.amount !== undefined && p.effectiveReward?.amount !== null
           ? String(p.effectiveReward.amount)
@@ -112,14 +105,13 @@ export default function ProjectsScreen() {
   };
 
   const handleSave = () => {
-    if (!form.projectCode.trim() || !form.name.trim() || !form.categoryId) {
-      Alert.alert('Validation', 'Project Code, Name, and Category are required.');
+    if (!form.projectCode.trim() || !form.name.trim()) {
+      Alert.alert('Validation', 'Project Code and Name are required.');
       return;
     }
     const payload = {
       projectCode: form.projectCode.trim().toUpperCase(),
       name: form.name.trim(),
-      categoryId: form.categoryId,
       description: form.description.trim(),
       eligibilityConditions: form.eligibilityConditions.trim(),
       termsAndConditions: form.termsAndConditions.trim(),
@@ -194,7 +186,7 @@ export default function ProjectsScreen() {
             </View>
             <Text style={styles.name}>{item.name}</Text>
             <Text style={styles.meta}>
-              {item.categoryId?.name || 'Category'} • Reward:{' '}
+              Reward:{' '}
               {item.effectiveReward ? `₹${item.effectiveReward.amount}` : 'Not configured'}
             </Text>
 
@@ -251,21 +243,6 @@ export default function ProjectsScreen() {
                 value={form.name}
                 onChangeText={(v) => setForm((f) => ({ ...f, name: v }))}
               />
-
-              <Text style={styles.label}>Category *</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  {categories.map((c) => (
-                    <TouchableOpacity
-                      key={c._id}
-                      style={[styles.pill, form.categoryId === c._id && styles.pillActive]}
-                      onPress={() => setForm((f) => ({ ...f, categoryId: c._id }))}
-                    >
-                      <Text style={[styles.pillText, form.categoryId === c._id && styles.pillTextActive]}>{c.name}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </ScrollView>
 
               <Text style={styles.label}>Amount per Candidate / Reward (₹)</Text>
               <TextInput

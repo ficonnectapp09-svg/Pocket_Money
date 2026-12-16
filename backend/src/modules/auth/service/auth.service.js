@@ -507,3 +507,38 @@ export async function verifyLoginOtp({ mobile, otp }, req) {
     refreshToken,
   };
 }
+
+export async function changePassword(
+  { userId, role, currentPassword, newPassword, revokeOtherSessions = true },
+  req
+) {
+  const Model = MODEL_BY_ROLE[role];
+  if (!Model) throw ApiError.unauthorized('Unsupported account role');
+
+  const account = await Model.findById(userId).select('+passwordHash +refreshTokens');
+  if (!account) throw ApiError.notFound('Account not found');
+  if (!account.passwordHash) {
+    throw ApiError.badRequest('Password login is not configured for this account');
+  }
+
+  const valid = await bcrypt.compare(currentPassword, account.passwordHash);
+  if (!valid) throw ApiError.badRequest('Current password is incorrect');
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  const update = { passwordHash };
+  if (revokeOtherSessions) {
+    update.refreshTokens = [];
+  }
+  await Model.findByIdAndUpdate(account._id, { $set: update });
+
+  await recordAuditLog({
+    actorId: account._id,
+    actorRole: role,
+    action: 'PASSWORD_CHANGED',
+    targetCollection: role === ROLES.SUPER_ADMIN ? 'admins' : role === ROLES.MANAGER ? 'manager' : 'users',
+    targetId: account._id,
+    req,
+  });
+
+  return { changed: true };
+}

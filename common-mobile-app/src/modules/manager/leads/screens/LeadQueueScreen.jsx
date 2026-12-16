@@ -28,13 +28,24 @@ const STATUS_FILTERS = [
 
 export default function LeadQueueScreen({ navigation }) {
   const [status, setStatus] = useState('');
+  const [projectId, setProjectId] = useState('');
   const [search, setSearch] = useState('');
 
+  const { data: projectsRes } = useQuery({
+    queryKey: ['common-mgr-projects'],
+    queryFn: () => managerMobileService.getProjects({ limit: 100 }),
+  });
+  const projects = useMemo(
+    () => (Array.isArray(projectsRes) ? projectsRes : projectsRes?.items || []),
+    [projectsRes]
+  );
+
   const { data, isLoading, isError, error, refetch, isRefetching } = useQuery({
-    queryKey: ['common-mgr-leads', status, search],
+    queryKey: ['common-mgr-leads', status, projectId, search],
     queryFn: () =>
       managerMobileService.getLeadQueue({
         status: status || undefined,
+        projectId: projectId || undefined,
         search: search.trim() || undefined,
         limit: 100,
       }),
@@ -81,6 +92,32 @@ export default function LeadQueueScreen({ navigation }) {
         style={styles.filterRow}
         contentContainerStyle={{ gap: 8, alignItems: 'center' }}
       >
+        <TouchableOpacity
+          style={[styles.pill, !projectId && styles.pillActive]}
+          onPress={() => setProjectId('')}
+        >
+          <Text style={[styles.pillText, !projectId && styles.pillTextActive]}>All Projects</Text>
+        </TouchableOpacity>
+        {projects.map((p) => {
+          const active = projectId === p._id;
+          return (
+            <TouchableOpacity
+              key={p._id}
+              style={[styles.pill, active && styles.pillActive]}
+              onPress={() => setProjectId(p._id)}
+            >
+              <Text style={[styles.pillText, active && styles.pillTextActive]}>{p.name}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.filterRow}
+        contentContainerStyle={{ gap: 8, alignItems: 'center' }}
+      >
         {STATUS_FILTERS.map((f) => {
           const active = status === f.value;
           return (
@@ -113,7 +150,7 @@ export default function LeadQueueScreen({ navigation }) {
             </View>
             <Text style={styles.name}>{item.customer?.fullName}</Text>
             <Text style={styles.meta}>
-              {item.projectId?.name} • {item.categoryId?.name}
+              {item.projectId?.name || 'Project'} • Reward: ₹{item.rewardSnapshot?.amount ?? 0}
             </Text>
             <Text style={styles.referrer}>
               Referred By: {item.userId ? `${item.userId.fullName} (${item.userId.mobile})` : 'Legacy / Unattributed'}
