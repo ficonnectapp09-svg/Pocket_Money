@@ -5,7 +5,11 @@ export function buildCorsOptions() {
     env.frontendAdminUrl,
     env.frontendManagerUrl,
     env.frontendUserUrl,
-  ].filter(Boolean);
+    'https://pocket-money-gilt.vercel.app',
+    'https://pocket-money-3arq.vercel.app',
+  ]
+    .filter(Boolean)
+    .map((origin) => origin.replace(/\/+$/, ''));
 
   return {
     origin(origin, callback) {
