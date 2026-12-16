@@ -1,0 +1,509 @@
+import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
+import { ROLES } from '../../../constants/roles.js';
+import { env } from '../../../config/env.js';
+import { ApiError } from '../../../utils/ApiError.js';
+import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../../config/jwt.js';
+import { addMinutes } from '../../../utils/dateHelpers.js';
+import { generateId } from '../../../utils/generateId.js';
+import { User } from '../../users/model/User.model.js';
+import { Admin } from '../../admins/model/Admin.model.js';
+import { Manager } from '../../manager/model/Manager.model.js';
+import { createOtpPayload, dispatchOtp, verifyOtpPayload } from '../../../services/otp/otp.service.js';
+import { recordAuditLog } from '../../audit-logs/service/auditLog.service.js';
+
+const MODEL_BY_ROLE = {
+  [ROLES.SUPER_ADMIN]: Admin,
+  [ROLES.MANAGER]: Manager,
+  [ROLES.USER]: User,
+};
+
+function hashToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+function sanitizeAccount(account, role) {
+  return {
+    id: account._id.toString(),
+    role,
+    fullName: account.fullName,
+    email: account.email,
+    mobile: account.mobile,
+    status: account.status,
+    isOtpVerified: account.isOtpVerified ?? true,
+  };
+}
+
+async function findAccountByIdentifier(identifier, expectedRole) {
+  const normalized = identifier.trim().toLowerCase();
+  const query = { $or: [{ email: normalized }, { mobile: identifier.trim() }] };
+
+  if (expectedRole) {
+    const Model = MODEL_BY_ROLE[expectedRole];
+    if (!Model) throw ApiError.badRequest('Invalid role');
+    const doc = await Model.findOne(query).select('+passwordHash +refreshTokens +otpCodeHash +otpExpiresAt');
+    return doc ? { account: doc, role: expectedRole } : null;
+  }
+
+  for (const role of [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.USER]) {
+    const doc = await MODEL_BY_ROLE[role]
+      .findOne(query)
+      .select('+passwordHash +refreshTokens +otpCodeHash +otpExpiresAt');
+    if (doc) return { account: doc, role };
+  }
+
+  return null;
+}
+
+async function issueTokensAndPersist(account, role) {
+  const payload = { sub: account._id.toString(), role };
+  const accessToken = signAccessToken(payload);
+  const refreshToken = signRefreshToken(payload);
+
+  const tokenEntry = {
+    tokenHash: hashToken(refreshToken),
+    expiresAt: addMinutes(new Date(), 7 * 24 * 60),
+  };
+
+  const nextTokens = [...(account.refreshTokens || []).slice(-4), tokenEntry];
+  await account.constructor.findByIdAndUpdate(account._id, {
+    $set: {
+      refreshTokens: nextTokens,
+      lastLoginAt: new Date(),
+    },
+  });
+  account.refreshTokens = nextTokens;
+
+  return { accessToken, refreshToken };
+}
+
+export async function registerUser(data, req) {
+  const existing = await User.findOne({
+    $or: [{ email: data.email.toLowerCase() }, { mobile: data.mobile }],
+  });
+
+  if (existing) {
+    throw ApiError.conflict('An account with this email or mobile number already exists');
+  }
+
+  const passwordHash = await bcrypt.hash(data.password, 12);
+  const { otp, otpCodeHash, otpExpiresAt } = createOtpPayload();
+
+  const user = await User.create({
+    fullName: data.fullName,
+    mobile: data.mobile,
+    email: data.email.toLowerCase(),
+    passwordHash,
+    state: data.state,
+    district: data.district,
+    city: data.city,
+    pincode: data.pincode,
+    referralCode: data.referralCode || null,
+    ownReferralCode: generateId('REF'),
+    termsAccepted: true,
+    termsAcceptedAt: new Date(),
+    isOtpVerified: false,
+    otpCodeHash,
+    otpExpiresAt,
+    otpPurpose: 'REGISTER',
+  });
+
+  await dispatchOtp({ mobile: user.mobile, email: user.email, otp, purpose: 'REGISTER' });
+
+  await recordAuditLog({
+    actorId: user._id,
+    actorRole: ROLES.USER,
+    action: 'USER_REGISTERED',
+    targetCollection: 'users',
+    targetId: user._id,
+    req,
+  });
+
+  return {
+    user: sanitizeAccount(user, ROLES.USER),
+    otpRequired: true,
+  };
+}
+
+export async function verifyUserOtp({ mobile, otp, purpose }, req) {
+  const user = await User.findOne({ mobile }).select('+otpCodeHash +otpExpiresAt +otpPurpose');
+  if (!user) {
+    throw ApiError.notFound('User account not found');
+  }
+
+  const valid = verifyOtpPayload({
+    plainOtp: otp,
+    storedHash: user.otpCodeHash,
+    expiresAt: user.otpExpiresAt,
+  });
+
+  if (!valid || (user.otpPurpose && user.otpPurpose !== purpose)) {
+    throw ApiError.badRequest('Invalid or expired OTP');
+  }
+
+  user.isOtpVerified = true;
+  user.otpCodeHash = null;
+  user.otpExpiresAt = null;
+  user.otpPurpose = null;
+  await user.save();
+
+  await recordAuditLog({
+    actorId: user._id,
+    actorRole: ROLES.USER,
+    action: 'USER_OTP_VERIFIED',
+    targetCollection: 'users',
+    targetId: user._id,
+    req,
+  });
+
+  return {
+    user: sanitizeAccount(user, ROLES.USER),
+    verified: true,
+  };
+}
+
+export async function loginAccount({ identifier, password, expectedRole }, req) {
+  const match = await findAccountByIdentifier(identifier, expectedRole);
+  if (!match) {
+    throw ApiError.unauthorized('Invalid credentials');
+  }
+
+  const { account, role } = match;
+
+  if (account.status !== 'ACTIVE') {
+    throw ApiError.forbidden(`Your account is ${account.status.toLowerCase()}. Please contact support.`);
+  }
+
+  const passwordValid = await account.comparePassword(password);
+  if (!passwordValid) {
+    throw ApiError.unauthorized('Invalid credentials');
+  }
+
+  if (role === ROLES.USER && !account.isOtpVerified) {
+    throw ApiError.forbidden('Please verify your mobile OTP before logging in');
+  }
+
+  const tokens = await issueTokensAndPersist(account, role);
+
+  await recordAuditLog({
+    actorId: account._id,
+    actorRole: role,
+    action: 'ACCOUNT_LOGIN',
+    targetCollection: role === ROLES.SUPER_ADMIN ? 'admins' : role === ROLES.MANAGER ? 'manager' : 'users',
+    targetId: account._id,
+    req,
+  });
+
+  return {
+    user: sanitizeAccount(account, role),
+    ...tokens,
+  };
+}
+
+export async function refreshAuthToken({ refreshToken }) {
+  let decoded;
+  try {
+    decoded = verifyRefreshToken(refreshToken);
+  } catch {
+    throw ApiError.unauthorized('Invalid or expired refresh token');
+  }
+
+  const Model = MODEL_BY_ROLE[decoded.role];
+  if (!Model) {
+    throw ApiError.unauthorized('Invalid token role');
+  }
+
+  const account = await Model.findById(decoded.sub).select('+refreshTokens');
+  if (!account || account.status !== 'ACTIVE') {
+    throw ApiError.unauthorized('Account is unavailable or inactive');
+  }
+
+  const incomingHash = hashToken(refreshToken);
+  const existingIndex = (account.refreshTokens || []).findIndex(
+    (item) => item.tokenHash === incomingHash && item.expiresAt > new Date()
+  );
+
+  if (existingIndex === -1) {
+    // Possible refresh token reuse — revoke all active refresh tokens
+    await Model.findByIdAndUpdate(account._id, { $set: { refreshTokens: [] } });
+    throw ApiError.unauthorized('Refresh token has been revoked or reused');
+  }
+
+  // Rotate refresh token
+  account.refreshTokens.splice(existingIndex, 1);
+  const tokens = await issueTokensAndPersist(account, decoded.role);
+
+  return {
+    user: sanitizeAccount(account, decoded.role),
+    ...tokens,
+  };
+}
+
+export async function logoutAccount({ userId, role, refreshToken }, req) {
+  const Model = MODEL_BY_ROLE[role];
+  if (!Model) return { loggedOut: true };
+
+  const account = await Model.findById(userId).select('+refreshTokens');
+  if (!account) return { loggedOut: true };
+
+  if (refreshToken) {
+    const targetHash = hashToken(refreshToken);
+    account.refreshTokens = (account.refreshTokens || []).filter((t) => t.tokenHash !== targetHash);
+  } else {
+    account.refreshTokens = [];
+  }
+
+  await account.save();
+
+  await recordAuditLog({
+    actorId: account._id,
+    actorRole: role,
+    action: 'ACCOUNT_LOGOUT',
+    targetCollection: role === ROLES.SUPER_ADMIN ? 'admins' : role === ROLES.MANAGER ? 'manager' : 'users',
+    targetId: account._id,
+    req,
+  });
+
+  return { loggedOut: true };
+}
+
+export async function forgotPassword({ identifier }) {
+  const match = await findAccountByIdentifier(identifier);
+  if (!match) {
+    // Prevent account enumeration
+    return { sent: true };
+  }
+
+  const { account } = match;
+  const { otp, otpCodeHash, otpExpiresAt } = createOtpPayload();
+  account.otpCodeHash = otpCodeHash;
+  account.otpExpiresAt = otpExpiresAt;
+  if ('otpPurpose' in account) {
+    account.otpPurpose = 'FORGOT_PASSWORD';
+  }
+  await account.save();
+
+  await dispatchOtp({
+    mobile: account.mobile,
+    email: account.email,
+    otp,
+    purpose: 'FORGOT_PASSWORD',
+  });
+
+  return { sent: true };
+}
+
+export async function resetPassword({ identifier, otp, newPassword }, req) {
+  const match = await findAccountByIdentifier(identifier);
+  if (!match) {
+    throw ApiError.badRequest('Invalid reset request');
+  }
+
+  const { account, role } = match;
+  const valid = verifyOtpPayload({
+    plainOtp: otp,
+    storedHash: account.otpCodeHash,
+    expiresAt: account.otpExpiresAt,
+  });
+
+  if (!valid) {
+    throw ApiError.badRequest('Invalid or expired OTP');
+  }
+
+  account.passwordHash = await bcrypt.hash(newPassword, 12);
+  account.otpCodeHash = null;
+  account.otpExpiresAt = null;
+  if ('otpPurpose' in account) {
+    account.otpPurpose = null;
+  }
+  account.refreshTokens = [];
+  await account.save();
+
+  await recordAuditLog({
+    actorId: account._id,
+    actorRole: role,
+    action: 'PASSWORD_RESET',
+    targetCollection: role === ROLES.SUPER_ADMIN ? 'admins' : role === ROLES.MANAGER ? 'manager' : 'users',
+    targetId: account._id,
+    req,
+  });
+
+  return { reset: true };
+}
+
+const OTP_COOLDOWN_MS = 30 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
+
+export async function sendRegisterOtp({ fullName, mobile }, req) {
+  const existing = await User.findOne({ mobile }).select('+otpLastSentAt');
+
+  if (existing && existing.isOtpVerified) {
+    throw ApiError.conflict('This mobile number is already registered. Please sign in.');
+  }
+
+  if (existing?.otpLastSentAt && Date.now() - new Date(existing.otpLastSentAt).getTime() < OTP_COOLDOWN_MS) {
+    throw ApiError.tooManyRequests('Please wait 30 seconds before requesting another OTP');
+  }
+
+  const { otp, otpCodeHash, otpExpiresAt } = createOtpPayload();
+  let user = existing;
+
+  if (!user) {
+    user = await User.create({
+      fullName: fullName.trim(),
+      mobile,
+      ownReferralCode: generateId('REF'),
+      termsAccepted: true,
+      termsAcceptedAt: new Date(),
+      isOtpVerified: false,
+      otpCodeHash,
+      otpExpiresAt,
+      otpAttempts: 0,
+      otpLastSentAt: new Date(),
+      otpPurpose: 'REGISTER',
+    });
+  } else {
+    user.fullName = fullName.trim();
+    user.otpCodeHash = otpCodeHash;
+    user.otpExpiresAt = otpExpiresAt;
+    user.otpAttempts = 0;
+    user.otpLastSentAt = new Date();
+    user.otpPurpose = 'REGISTER';
+    await user.save();
+  }
+
+  await dispatchOtp({ mobile: user.mobile, otp, purpose: 'REGISTER' });
+
+  await recordAuditLog({
+    actorId: user._id,
+    actorRole: ROLES.USER,
+    action: 'USER_REGISTER_OTP_SENT',
+    targetCollection: 'users',
+    targetId: user._id,
+    req,
+  });
+
+  return {
+    otpSent: true,
+    mobile: user.mobile,
+    cooldownSeconds: 30,
+    ...(!env.isProd && !env.smsProviderApiKey ? { mockOtp: otp } : {}),
+  };
+}
+
+export async function verifyRegisterOtp({ mobile, otp }, req) {
+  const user = await User.findOne({ mobile }).select('+otpCodeHash +otpExpiresAt +otpAttempts +otpPurpose +refreshTokens');
+  if (!user) throw ApiError.notFound('Registration request not found');
+  if (user.status !== 'ACTIVE') throw ApiError.forbidden(`Account is ${user.status.toLowerCase()}`);
+
+  if ((user.otpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+    throw ApiError.tooManyRequests('Maximum OTP attempts exceeded. Please request a new OTP.');
+  }
+
+  const valid = verifyOtpPayload({
+    plainOtp: otp,
+    storedHash: user.otpCodeHash,
+    expiresAt: user.otpExpiresAt,
+  });
+
+  if (!valid || user.otpPurpose !== 'REGISTER') {
+    user.otpAttempts = (user.otpAttempts || 0) + 1;
+    await user.save();
+    throw ApiError.badRequest('Invalid or expired OTP');
+  }
+
+  user.isOtpVerified = true;
+  user.otpCodeHash = null;
+  user.otpExpiresAt = null;
+  user.otpAttempts = 0;
+  user.otpPurpose = null;
+
+  const { accessToken, refreshToken } = await issueTokensAndPersist(user, ROLES.USER);
+
+  await recordAuditLog({
+    actorId: user._id,
+    actorRole: ROLES.USER,
+    action: 'USER_REGISTERED_OTP',
+    targetCollection: 'users',
+    targetId: user._id,
+    req,
+  });
+
+  return {
+    user: sanitizeAccount(user, ROLES.USER),
+    accessToken,
+    refreshToken,
+  };
+}
+
+export async function sendLoginOtp({ mobile }, _req) {
+  const user = await User.findOne({ mobile }).select('+otpLastSentAt');
+  if (!user) throw ApiError.notFound('No account found with this mobile number');
+  if (user.status !== 'ACTIVE') throw ApiError.forbidden(`Account is ${user.status.toLowerCase()}`);
+
+  if (user.otpLastSentAt && Date.now() - new Date(user.otpLastSentAt).getTime() < OTP_COOLDOWN_MS) {
+    throw ApiError.tooManyRequests('Please wait 30 seconds before requesting another OTP');
+  }
+
+  const { otp, otpCodeHash, otpExpiresAt } = createOtpPayload();
+  user.otpCodeHash = otpCodeHash;
+  user.otpExpiresAt = otpExpiresAt;
+  user.otpAttempts = 0;
+  user.otpLastSentAt = new Date();
+  user.otpPurpose = 'LOGIN';
+  await user.save();
+
+  await dispatchOtp({ mobile: user.mobile, otp, purpose: 'LOGIN' });
+
+  return {
+    otpSent: true,
+    mobile: user.mobile,
+    cooldownSeconds: 30,
+    ...(!env.isProd && !env.smsProviderApiKey ? { mockOtp: otp } : {}),
+  };
+}
+
+export async function verifyLoginOtp({ mobile, otp }, req) {
+  const user = await User.findOne({ mobile }).select('+otpCodeHash +otpExpiresAt +otpAttempts +otpPurpose +refreshTokens');
+  if (!user) throw ApiError.notFound('Account not found');
+  if (user.status !== 'ACTIVE') throw ApiError.forbidden(`Account is ${user.status.toLowerCase()}`);
+
+  if ((user.otpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+    throw ApiError.tooManyRequests('Maximum OTP attempts exceeded. Please request a new OTP.');
+  }
+
+  const valid = verifyOtpPayload({
+    plainOtp: otp,
+    storedHash: user.otpCodeHash,
+    expiresAt: user.otpExpiresAt,
+  });
+
+  if (!valid || user.otpPurpose !== 'LOGIN') {
+    user.otpAttempts = (user.otpAttempts || 0) + 1;
+    await user.save();
+    throw ApiError.badRequest('Invalid or expired OTP');
+  }
+
+  user.isOtpVerified = true;
+  user.otpCodeHash = null;
+  user.otpExpiresAt = null;
+  user.otpAttempts = 0;
+  user.otpPurpose = null;
+
+  const { accessToken, refreshToken } = await issueTokensAndPersist(user, ROLES.USER);
+
+  await recordAuditLog({
+    actorId: user._id,
+    actorRole: ROLES.USER,
+    action: 'USER_LOGIN_OTP',
+    targetCollection: 'users',
+    targetId: user._id,
+    req,
+  });
+
+  return {
+    user: sanitizeAccount(user, ROLES.USER),
+    accessToken,
+    refreshToken,
+  };
+}

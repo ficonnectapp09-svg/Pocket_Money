@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 44" fill="none">
+  <rect x="2" y="4" width="36" height="36" rx="8" fill="#FFC900"/>
+  <path d="M12 13H28V18H17V21H25V26H17V33H12V13Z" fill="#082B50"/>
+  <circle cx="27" cy="29" r="3.5" fill="#145A91"/>
+  <text x="48" y="21" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" letter-spacing="0.06em" fill="#FFFFFF">FORGE INDIA</text>
+  <text x="48" y="35" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" letter-spacing="0.14em" fill="#FFC900">CONNECT</text>
+</svg>

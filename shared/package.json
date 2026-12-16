@@ -1,0 +1,7 @@
+{
+  "name": "@pocket-money/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared contracts, constants, types, and validation rules for Pocket Money."
+}

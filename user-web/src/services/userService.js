@@ -1,0 +1,28 @@
+import apiClient from './apiClient';
+
+export const userService = {
+  getDashboard: () => apiClient.get('/users/dashboard').then((r) => r.data.data),
+  getProfile: () => apiClient.get('/users/profile').then((r) => r.data.data),
+  getBankStatus: () => apiClient.get('/users/bank-details/status').then((r) => r.data.data),
+  updateBankDetails: (payload) => apiClient.put('/users/bank-details', payload).then((r) => r.data.data),
+
+  getCategories: () => apiClient.get('/categories').then((r) => r.data.data),
+  getProjects: (params) => apiClient.get('/projects', { params }).then((r) => r.data),
+  getProjectById: (id) => apiClient.get(`/projects/${id}`).then((r) => r.data.data),
+
+  submitLead: (payload) => apiClient.post('/leads', payload).then((r) => r.data.data),
+  getMyLeads: (params) => apiClient.get('/leads/my-leads', { params }).then((r) => r.data),
+  getLeadById: (id) => apiClient.get(`/leads/${id}`).then((r) => r.data.data),
+  provideLeadInfo: (id, payload) =>
+    apiClient.post(`/leads/${id}/provide-info`, payload).then((r) => r.data.data),
+
+  getWallet: () => apiClient.get('/wallet').then((r) => r.data.data),
+  getWalletTransactions: (params) => apiClient.get('/wallet/transactions', { params }).then((r) => r.data),
+  getWithdrawals: (params) => apiClient.get('/wallet/withdrawals', { params }).then((r) => r.data),
+  requestWithdrawal: (payload) => apiClient.post('/wallet/withdrawals', payload).then((r) => r.data.data),
+
+  getNotifications: () => apiClient.get('/notifications').then((r) => r.data.data),
+  markNotificationRead: (id) => apiClient.patch(`/notifications/${id}/read`).then((r) => r.data.data),
+  getMyTickets: () => apiClient.get('/support/my-tickets').then((r) => r.data.data),
+  createTicket: (payload) => apiClient.post('/support', payload).then((r) => r.data.data),
+};

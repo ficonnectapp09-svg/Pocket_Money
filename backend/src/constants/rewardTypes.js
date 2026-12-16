@@ -1,0 +1,11 @@
+export const REWARD_TYPES = Object.freeze({
+  FIXED: 'FIXED',
+  PERCENTAGE: 'PERCENTAGE',
+});
+
+export const REWARD_LEVELS = Object.freeze({
+  CATEGORY: 'CATEGORY',
+  SUBCATEGORY: 'SUBCATEGORY',
+  PROJECT: 'PROJECT',
+  CAMPAIGN: 'CAMPAIGN',
+});

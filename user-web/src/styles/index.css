@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forge-yellow: #FFC900;
+  --color-forge-navy: #082B50;
+  --color-forge-blue: #145A91;
+  --color-forge-bg: #F5F7FA;
+  --color-forge-text: #15263B;
+  --color-forge-muted: #64748B;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #F5F7FA;
+    color: #15263B;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-scroll {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.main-scroll {
+  overscroll-behavior: contain;
+}

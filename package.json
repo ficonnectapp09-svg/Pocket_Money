@@ -1,0 +1,20 @@
+{
+  "name": "pocket-money-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pocket Money - Refer. Connect. Earn. Multi-platform referral and lead-reward system.",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:admin": "npm --prefix admin-web run dev",
+    "dev:manager": "npm --prefix manager-web run dev",
+    "dev:user": "npm --prefix user-web run dev",
+    "build:admin": "npm --prefix admin-web run build",
+    "build:manager": "npm --prefix manager-web run build",
+    "build:user": "npm --prefix user-web run build",
+    "test:backend": "npm --prefix backend test"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

@@ -1,0 +1,45 @@
+import { createContext, useContext, useState } from 'react';
+import { TOKEN_STORAGE_KEYS } from '../services/apiClient';
+import { authService } from '../services/authService';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem(TOKEN_STORAGE_KEYS.USER);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const login = async (credentials) => {
+    const data = await authService.login(credentials);
+    if (data.user?.role !== 'SUPER_ADMIN') {
+      throw new Error('Access restricted to Super Admin accounts.');
+    }
+    localStorage.setItem(TOKEN_STORAGE_KEYS.ACCESS, data.accessToken);
+    localStorage.setItem(TOKEN_STORAGE_KEYS.REFRESH, data.refreshToken);
+    localStorage.setItem(TOKEN_STORAGE_KEYS.USER, JSON.stringify(data.user));
+    setUser(data.user);
+    return data.user;
+  };
+
+  const logout = async () => {
+    await authService.logout();
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, isAuthenticated: Boolean(user), login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}

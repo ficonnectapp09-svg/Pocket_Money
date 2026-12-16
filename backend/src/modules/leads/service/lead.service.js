@@ -1,0 +1,222 @@
+import { Lead } from '../model/Lead.model.js';
+import { Project } from '../../projects/model/Project.model.js';
+import { Manager } from '../../manager/model/Manager.model.js';
+import { resolveEffectiveRewardForProject } from '../../rewards/service/reward.service.js';
+import { LEAD_STATUS } from '../../../constants/leadStatus.js';
+import { ROLES } from '../../../constants/roles.js';
+import { ApiError } from '../../../utils/ApiError.js';
+import { parsePagination, buildPaginationMeta } from '../../../utils/pagination.js';
+import { recordAuditLog } from '../../audit-logs/service/auditLog.service.js';
+import { emitPlatformEvent } from '../../../config/socket.js';
+
+export function normalizeCustomerMobile(mobile = '') {
+  return String(mobile).replace(/\D/g, '').slice(-10);
+}
+
+/**
+ * Global duplicate check across ALL referring users for the same project
+ * within the project's duplicateWindowDays.
+ */
+export async function findGlobalDuplicateLead({ normalizedMobile, projectId, duplicateWindowDays = 90 }) {
+  const query = {
+    'customer.normalizedMobile': normalizedMobile,
+    projectId,
+    status: { $nin: [LEAD_STATUS.REJECTED, LEAD_STATUS.CANCELLED, LEAD_STATUS.DUPLICATE] },
+  };
+
+  if (duplicateWindowDays > 0) {
+    const windowStart = new Date(Date.now() - duplicateWindowDays * 24 * 60 * 60 * 1000);
+    query.createdAt = { $gte: windowStart };
+  }
+
+  return Lead.findOne(query).sort({ createdAt: -1 });
+}
+
+export async function submitLead(data, userId, req) {
+  const project = await Project.findById(data.projectId);
+  if (!project) throw ApiError.notFound('Project not found');
+  if (project.status !== 'Active') {
+    throw ApiError.badRequest('This project is not currently accepting new leads');
+  }
+
+  const normalizedMobile = normalizeCustomerMobile(data.customer.mobile);
+
+  // Global duplicate check
+  const existingDuplicate = await findGlobalDuplicateLead({
+    normalizedMobile,
+    projectId: project._id,
+    duplicateWindowDays: project.duplicateWindowDays ?? 90,
+  });
+
+  // Resolve immutable reward snapshot on the backend (never trust client)
+  const rewardSnapshot = await resolveEffectiveRewardForProject(project);
+
+  // Check single common Manager availability
+  const singleManager = await Manager.findOne({ singletonKey: 'SINGLE_COMMON_MANAGER' });
+  const managerAvailable = singleManager && singleManager.status === 'ACTIVE';
+
+  let initialStatus = managerAvailable ? LEAD_STATUS.PENDING : LEAD_STATUS.PENDING_ASSIGNMENT;
+  let duplicateReason = null;
+  let duplicateOfLeadId = null;
+
+  if (existingDuplicate) {
+    initialStatus = LEAD_STATUS.DUPLICATE;
+    duplicateOfLeadId = existingDuplicate._id;
+    duplicateReason = `Customer mobile already submitted for this project (Lead ${existingDuplicate.leadId})`;
+  }
+
+  const lead = await Lead.create({
+    userId,
+    categoryId: project.categoryId,
+    subcategoryId: project.subcategoryId || null,
+    projectId: project._id,
+    customer: {
+      ...data.customer,
+      normalizedMobile,
+    },
+    customFieldsData: data.customFieldsData || {},
+    consent: {
+      obtained: true,
+      consentText: data.consent.consentText || 'Customer consent confirmed by referring user.',
+      obtainedAt: new Date(),
+    },
+    rewardSnapshot,
+    status: initialStatus,
+    duplicateOfLeadId,
+    duplicateReason,
+    publicRemarks: existingDuplicate
+      ? 'Automatically flagged as duplicate during submission check.'
+      : managerAvailable
+      ? 'Lead submitted and queued for verification.'
+      : 'Lead preserved; awaiting Manager availability.',
+    statusHistory: [
+      {
+        status: LEAD_STATUS.SUBMITTED,
+        changedBy: userId,
+        changedByRole: ROLES.USER,
+        remarks: 'Lead submitted by user',
+      },
+      {
+        status: initialStatus,
+        changedBy: null,
+        changedByRole: 'SYSTEM',
+        remarks: existingDuplicate
+          ? duplicateReason
+          : managerAvailable
+          ? 'Entered common Manager queue'
+          : 'Single common Manager inactive/unavailable; preserved in Pending Assignment',
+      },
+    ],
+  });
+
+  if (!managerAvailable && !existingDuplicate) {
+    await recordAuditLog({
+      actorId: null,
+      actorRole: 'SYSTEM',
+      action: 'MANAGER_UNAVAILABLE_LEAD_PRESERVED',
+      targetCollection: 'leads',
+      targetId: lead._id,
+      reason: 'Single common Manager is inactive or not yet created',
+      req,
+    });
+  }
+
+  await recordAuditLog({
+    actorId: userId,
+    actorRole: ROLES.USER,
+    action: 'LEAD_SUBMITTED',
+    targetCollection: 'leads',
+    targetId: lead._id,
+    metadata: { status: lead.status, projectId: project._id },
+    req,
+  });
+
+  const safeLead = lead.toObject();
+  delete safeLead.internalNotes;
+
+  emitPlatformEvent(
+    'lead:submitted',
+    { leadId: lead._id, status: lead.status, userId },
+    { roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], userIds: [userId] }
+  );
+
+  return safeLead;
+}
+
+export async function getUserLeads(userId, { status, projectId, page, limit } = {}) {
+  const pagination = parsePagination({ page, limit });
+  const filter = { userId };
+  if (status) filter.status = status;
+  if (projectId) filter.projectId = projectId;
+
+  const [items, total] = await Promise.all([
+    Lead.find(filter)
+      .select('-internalNotes')
+      .populate('categoryId', 'name')
+      .populate('subcategoryId', 'name')
+      .populate('projectId', 'name projectCode')
+      .sort({ createdAt: -1 })
+      .skip(pagination.skip)
+      .limit(pagination.limit),
+    Lead.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    meta: buildPaginationMeta({ total, page: pagination.page, limit: pagination.limit }),
+  };
+}
+
+export async function getUserLeadById(leadId, userId) {
+  const lead = await Lead.findOne({ _id: leadId, userId })
+    .select('-internalNotes')
+    .populate('categoryId', 'name')
+    .populate('subcategoryId', 'name')
+    .populate('projectId', 'name projectCode');
+
+  if (!lead) throw ApiError.notFound('Lead not found');
+  return lead;
+}
+
+export async function provideAdditionalInfo(leadId, userId, { remarks, customFieldsData }, req) {
+  const lead = await Lead.findOne({ _id: leadId, userId });
+  if (!lead) throw ApiError.notFound('Lead not found');
+  if (lead.status !== LEAD_STATUS.ADDITIONAL_INFO_REQUIRED) {
+    throw ApiError.badRequest('Lead is not awaiting additional information');
+  }
+
+  if (customFieldsData) {
+    lead.customFieldsData = { ...(lead.customFieldsData || {}), ...customFieldsData };
+  }
+
+  lead.status = LEAD_STATUS.PENDING;
+  lead.publicRemarks = remarks;
+  lead.statusHistory.push({
+    status: LEAD_STATUS.PENDING,
+    changedBy: userId,
+    changedByRole: ROLES.USER,
+    remarks: `User provided requested info: ${remarks}`,
+  });
+
+  await lead.save();
+
+  await recordAuditLog({
+    actorId: userId,
+    actorRole: ROLES.USER,
+    action: 'LEAD_INFO_PROVIDED',
+    targetCollection: 'leads',
+    targetId: lead._id,
+    req,
+  });
+
+  const safe = lead.toObject();
+  delete safe.internalNotes;
+
+  emitPlatformEvent(
+    'lead:updated',
+    { leadId: lead._id, status: lead.status, userId },
+    { roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], userIds: [userId] }
+  );
+
+  return safe;
+}

@@ -1,0 +1,392 @@
+import { Lead } from '../../leads/model/Lead.model.js';
+import { LeadVerificationLog } from '../model/LeadVerificationLog.model.js';
+import { User } from '../../users/model/User.model.js';
+import { creditRewardForApprovedLead } from '../../wallet/service/walletReward.service.js';
+import { LEAD_STATUS } from '../../../constants/leadStatus.js';
+import { ROLES } from '../../../constants/roles.js';
+import { ApiError } from '../../../utils/ApiError.js';
+import { parsePagination, buildPaginationMeta } from '../../../utils/pagination.js';
+import { recordAuditLog } from '../../audit-logs/service/auditLog.service.js';
+import { emitPlatformEvent } from '../../../config/socket.js';
+
+export async function getManagerDashboard(managerId) {
+  const [
+    totalLeads,
+    pending,
+    underVerification,
+    infoRequested,
+    approved,
+    rejected,
+    duplicate,
+    recentActivity,
+  ] = await Promise.all([
+    Lead.countDocuments(),
+    Lead.countDocuments({ status: { $in: [LEAD_STATUS.SUBMITTED, LEAD_STATUS.PENDING, LEAD_STATUS.PENDING_ASSIGNMENT] } }),
+    Lead.countDocuments({ status: LEAD_STATUS.UNDER_VERIFICATION }),
+    Lead.countDocuments({ status: LEAD_STATUS.ADDITIONAL_INFO_REQUIRED }),
+    Lead.countDocuments({ status: LEAD_STATUS.APPROVED }),
+    Lead.countDocuments({ status: LEAD_STATUS.REJECTED }),
+    Lead.countDocuments({ status: LEAD_STATUS.DUPLICATE }),
+    LeadVerificationLog.find({ managerId })
+      .populate('leadId', 'leadId status customer.fullName')
+      .sort({ createdAt: -1 })
+      .limit(10),
+  ]);
+
+  const decided = approved + rejected + duplicate;
+  const approvalRate = decided > 0 ? Number(((approved / decided) * 100).toFixed(1)) : 0;
+  const rejectionRate = decided > 0 ? Number(((rejected / decided) * 100).toFixed(1)) : 0;
+
+  return {
+    totalLeads,
+    newAndPending: pending,
+    underVerification,
+    infoRequested,
+    approved,
+    rejected,
+    duplicate,
+    approvalRate,
+    rejectionRate,
+    recentActivity,
+  };
+}
+
+export async function getCommonLeadQueue({
+  categoryId,
+  subcategoryId,
+  projectId,
+  status,
+  fromDate,
+  toDate,
+  search,
+  page,
+  limit,
+} = {}) {
+  const pagination = parsePagination({ page, limit });
+  const filter = {};
+
+  if (categoryId) filter.categoryId = categoryId;
+  if (subcategoryId) filter.subcategoryId = subcategoryId;
+  if (projectId) filter.projectId = projectId;
+  if (status) filter.status = status;
+
+  if (fromDate || toDate) {
+    filter.createdAt = {};
+    if (fromDate) filter.createdAt.$gte = new Date(fromDate);
+    if (toDate) filter.createdAt.$lte = new Date(toDate);
+  }
+
+  if (search) {
+    const matchingUsers = await User.find({
+      $or: [
+        { fullName: { $regex: search, $options: 'i' } },
+        { mobile: { $regex: search, $options: 'i' } },
+      ],
+    }).select('_id');
+    const userIds = matchingUsers.map((u) => u._id);
+
+    filter.$or = [
+      { leadId: { $regex: search, $options: 'i' } },
+      { 'customer.fullName': { $regex: search, $options: 'i' } },
+      { 'customer.mobile': { $regex: search, $options: 'i' } },
+      ...(userIds.length ? [{ userId: { $in: userIds } }] : []),
+    ];
+  }
+
+  const [items, total] = await Promise.all([
+    Lead.find(filter)
+      .populate('userId', 'userId fullName mobile email ownReferralCode createdAt')
+      .populate('categoryId', 'name')
+      .populate('subcategoryId', 'name')
+      .populate('projectId', 'name projectCode')
+      .sort({ createdAt: -1 })
+      .skip(pagination.skip)
+      .limit(pagination.limit),
+    Lead.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    meta: buildPaginationMeta({ total, page: pagination.page, limit: pagination.limit }),
+  };
+}
+
+export async function getManagerLeadDetail(leadId) {
+  const lead = await Lead.findById(leadId)
+    .populate('userId', 'userId fullName mobile email ownReferralCode createdAt state city')
+    .populate('categoryId', 'name')
+    .populate('subcategoryId', 'name')
+    .populate('projectId', 'name projectCode eligibilityConditions termsAndConditions');
+
+  if (!lead) throw ApiError.notFound('Lead not found');
+
+  const verificationLogs = await LeadVerificationLog.find({ leadId: lead._id }).sort({ createdAt: -1 });
+  return { lead, verificationLogs };
+}
+
+export async function startVerification(leadId, managerId, { internalNotes } = {}, req) {
+  const lead = await Lead.findById(leadId);
+  if (!lead) throw ApiError.notFound('Lead not found');
+
+  const allowedFrom = [
+    LEAD_STATUS.SUBMITTED,
+    LEAD_STATUS.PENDING,
+    LEAD_STATUS.PENDING_ASSIGNMENT,
+  ];
+  if (!allowedFrom.includes(lead.status)) {
+    throw ApiError.badRequest(`Cannot start verification from status ${lead.status}`);
+  }
+
+  const prev = lead.status;
+  lead.status = LEAD_STATUS.UNDER_VERIFICATION;
+  lead.verifiedBy = managerId;
+  if (internalNotes) lead.internalNotes = internalNotes;
+  lead.statusHistory.push({
+    status: LEAD_STATUS.UNDER_VERIFICATION,
+    changedBy: managerId,
+    changedByRole: ROLES.MANAGER,
+    remarks: 'Verification started by common Manager',
+  });
+  await lead.save();
+
+  await LeadVerificationLog.create({
+    leadId: lead._id,
+    managerId,
+    action: 'START_VERIFICATION',
+    previousStatus: prev,
+    newStatus: LEAD_STATUS.UNDER_VERIFICATION,
+    internalNotes: internalNotes || '',
+  });
+
+  emitPlatformEvent(
+    'lead:updated',
+    { leadId: lead._id, status: lead.status, userId: lead.userId },
+    { roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], userIds: [lead.userId] }
+  );
+
+  return lead;
+}
+
+export async function approveLead(leadId, managerId, payload, req) {
+  const lead = await Lead.findById(leadId);
+  if (!lead) throw ApiError.notFound('Lead not found');
+
+  const allowedFrom = [
+    LEAD_STATUS.PENDING,
+    LEAD_STATUS.PENDING_ASSIGNMENT,
+    LEAD_STATUS.UNDER_VERIFICATION,
+    LEAD_STATUS.ADDITIONAL_INFO_REQUIRED,
+  ];
+  if (!allowedFrom.includes(lead.status)) {
+    throw ApiError.badRequest(`Cannot approve lead from status ${lead.status}`);
+  }
+
+  const prev = lead.status;
+  lead.status = LEAD_STATUS.APPROVED;
+  lead.verifiedBy = managerId;
+  lead.verifiedAt = new Date();
+  lead.publicRemarks = payload.remarks;
+  if (payload.internalNotes) lead.internalNotes = payload.internalNotes;
+  lead.statusHistory.push({
+    status: LEAD_STATUS.APPROVED,
+    changedBy: managerId,
+    changedByRole: ROLES.MANAGER,
+    remarks: payload.remarks,
+  });
+  await lead.save();
+
+  await LeadVerificationLog.create({
+    leadId: lead._id,
+    managerId,
+    action: 'APPROVE',
+    previousStatus: prev,
+    newStatus: LEAD_STATUS.APPROVED,
+    checklist: {
+      genuineCustomer: payload.genuineCustomer,
+      validContact: payload.validContact,
+      customerInterest: payload.customerInterest,
+      projectEligible: payload.projectEligible,
+      consentConfirmed: payload.consentConfirmed,
+    },
+    publicRemarks: payload.remarks,
+    internalNotes: payload.internalNotes || '',
+  });
+
+  await recordAuditLog({
+    actorId: managerId,
+    actorRole: ROLES.MANAGER,
+    action: 'LEAD_APPROVED',
+    targetCollection: 'leads',
+    targetId: lead._id,
+    req,
+  });
+
+  // Backend performs eligibility checks & credits reward exactly once
+  const rewardResult = await creditRewardForApprovedLead(lead._id, managerId, req);
+
+  emitPlatformEvent(
+    'lead:approved',
+    { leadId: lead._id, status: lead.status, userId: lead.userId },
+    { roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], userIds: [lead.userId] }
+  );
+
+  return { lead, rewardResult };
+}
+
+export async function rejectLead(leadId, managerId, { reason, internalNotes }, req) {
+  const lead = await Lead.findById(leadId);
+  if (!lead) throw ApiError.notFound('Lead not found');
+  if (lead.status === LEAD_STATUS.APPROVED) {
+    throw ApiError.badRequest('Approved leads cannot be rejected by Manager');
+  }
+
+  const prev = lead.status;
+  lead.status = LEAD_STATUS.REJECTED;
+  lead.verifiedBy = managerId;
+  lead.verifiedAt = new Date();
+  lead.publicRemarks = reason;
+  if (internalNotes) lead.internalNotes = internalNotes;
+  lead.statusHistory.push({
+    status: LEAD_STATUS.REJECTED,
+    changedBy: managerId,
+    changedByRole: ROLES.MANAGER,
+    remarks: reason,
+  });
+  await lead.save();
+
+  await LeadVerificationLog.create({
+    leadId: lead._id,
+    managerId,
+    action: 'REJECT',
+    previousStatus: prev,
+    newStatus: LEAD_STATUS.REJECTED,
+    reason,
+    publicRemarks: reason,
+    internalNotes: internalNotes || '',
+  });
+
+  await recordAuditLog({
+    actorId: managerId,
+    actorRole: ROLES.MANAGER,
+    action: 'LEAD_REJECTED',
+    targetCollection: 'leads',
+    targetId: lead._id,
+    reason,
+    req,
+  });
+
+  emitPlatformEvent(
+    'lead:rejected',
+    { leadId: lead._id, status: lead.status, userId: lead.userId },
+    { roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], userIds: [lead.userId] }
+  );
+
+  return lead;
+}
+
+export async function markLeadDuplicate(leadId, managerId, { duplicateReason, duplicateOfLeadId, notes }, req) {
+  const lead = await Lead.findById(leadId);
+  if (!lead) throw ApiError.notFound('Lead not found');
+  if (lead.status === LEAD_STATUS.APPROVED) {
+    throw ApiError.badRequest('Approved leads cannot be marked duplicate by Manager');
+  }
+
+  const prev = lead.status;
+  lead.status = LEAD_STATUS.DUPLICATE;
+  lead.verifiedBy = managerId;
+  lead.verifiedAt = new Date();
+  lead.duplicateReason = duplicateReason;
+  lead.duplicateOfLeadId = duplicateOfLeadId || null;
+  lead.publicRemarks = duplicateReason;
+  if (notes) lead.internalNotes = notes;
+  lead.statusHistory.push({
+    status: LEAD_STATUS.DUPLICATE,
+    changedBy: managerId,
+    changedByRole: ROLES.MANAGER,
+    remarks: duplicateReason,
+  });
+  await lead.save();
+
+  await LeadVerificationLog.create({
+    leadId: lead._id,
+    managerId,
+    action: 'MARK_DUPLICATE',
+    previousStatus: prev,
+    newStatus: LEAD_STATUS.DUPLICATE,
+    reason: duplicateReason,
+    duplicateReferenceId: duplicateOfLeadId || null,
+    publicRemarks: duplicateReason,
+    internalNotes: notes || '',
+  });
+
+  await recordAuditLog({
+    actorId: managerId,
+    actorRole: ROLES.MANAGER,
+    action: 'LEAD_MARKED_DUPLICATE',
+    targetCollection: 'leads',
+    targetId: lead._id,
+    reason: duplicateReason,
+    req,
+  });
+
+  emitPlatformEvent(
+    'lead:duplicate',
+    { leadId: lead._id, status: lead.status, userId: lead.userId },
+    { roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], userIds: [lead.userId] }
+  );
+
+  return lead;
+}
+
+export async function requestAdditionalInfo(leadId, managerId, { message, internalNotes }, req) {
+  const lead = await Lead.findById(leadId);
+  if (!lead) throw ApiError.notFound('Lead not found');
+
+  const prev = lead.status;
+  lead.status = LEAD_STATUS.ADDITIONAL_INFO_REQUIRED;
+  lead.verifiedBy = managerId;
+  lead.publicRemarks = message;
+  if (internalNotes) lead.internalNotes = internalNotes;
+  lead.statusHistory.push({
+    status: LEAD_STATUS.ADDITIONAL_INFO_REQUIRED,
+    changedBy: managerId,
+    changedByRole: ROLES.MANAGER,
+    remarks: message,
+  });
+  await lead.save();
+
+  await LeadVerificationLog.create({
+    leadId: lead._id,
+    managerId,
+    action: 'REQUEST_INFO',
+    previousStatus: prev,
+    newStatus: LEAD_STATUS.ADDITIONAL_INFO_REQUIRED,
+    publicRemarks: message,
+    internalNotes: internalNotes || '',
+  });
+
+  emitPlatformEvent(
+    'lead:additional-info-requested',
+    { leadId: lead._id, status: lead.status, userId: lead.userId },
+    { roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], userIds: [lead.userId] }
+  );
+
+  return lead;
+}
+
+export async function getManagerActivity(managerId, { page, limit } = {}) {
+  const pagination = parsePagination({ page, limit });
+  const [items, total] = await Promise.all([
+    LeadVerificationLog.find({ managerId })
+      .populate('leadId', 'leadId status customer.fullName')
+      .sort({ createdAt: -1 })
+      .skip(pagination.skip)
+      .limit(pagination.limit),
+    LeadVerificationLog.countDocuments({ managerId }),
+  ]);
+
+  return {
+    items,
+    meta: buildPaginationMeta({ total, page: pagination.page, limit: pagination.limit }),
+  };
+}
