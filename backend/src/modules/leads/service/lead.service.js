@@ -1,6 +1,8 @@
 import { Lead } from '../model/Lead.model.js';
 import { Project } from '../../projects/model/Project.model.js';
 import { Manager } from '../../manager/model/Manager.model.js';
+import { Admin } from '../../admins/model/Admin.model.js';
+import { Notification } from '../../notifications/model/Notification.model.js';
 import { resolveEffectiveRewardForProject } from '../../rewards/service/reward.service.js';
 import { LEAD_STATUS } from '../../../constants/leadStatus.js';
 import { ROLES } from '../../../constants/roles.js';
@@ -208,6 +210,37 @@ export async function provideAdditionalInfo(leadId, userId, { remarks, customFie
     targetId: lead._id,
     req,
   });
+
+  try {
+    const docs = [];
+    const singleManager = await Manager.findOne({ singletonKey: 'SINGLE_COMMON_MANAGER', status: 'ACTIVE' }).select('_id');
+    if (singleManager) {
+      docs.push({
+        recipientId: singleManager._id,
+        recipientRole: ROLES.MANAGER,
+        type: 'LEAD_INFO_SUBMITTED',
+        title: `Additional info submitted for ${lead.leadId}`,
+        message: remarks,
+        relatedEntityId: lead._id,
+        relatedEntityType: 'Lead',
+      });
+    }
+    const admins = await Admin.find({ status: 'ACTIVE' }).select('_id');
+    for (const admin of admins) {
+      docs.push({
+        recipientId: admin._id,
+        recipientRole: ROLES.SUPER_ADMIN,
+        type: 'LEAD_INFO_SUBMITTED',
+        title: `Additional info submitted for ${lead.leadId}`,
+        message: remarks,
+        relatedEntityId: lead._id,
+        relatedEntityType: 'Lead',
+      });
+    }
+    if (docs.length) await Notification.insertMany(docs);
+  } catch {
+    // Non-blocking notification persistence
+  }
 
   const safe = lead.toObject();
   delete safe.internalNotes;

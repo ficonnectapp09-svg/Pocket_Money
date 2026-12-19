@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,14 +13,43 @@ import {
   View,
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { X } from 'lucide-react-native';
 import { managerMobileService } from '../services/mobileApi';
 import { PrimaryButton, SecondaryButton, StatusBadge } from '../../../../components/common/BankingUI';
 import { COLORS, RADIUS } from '../../../../theme/tokens';
+
+const INFO_CHECKLIST = [
+  'Customer information clarification',
+  'Missing contact details',
+  'Missing documents',
+  'Incorrect information',
+  'Other',
+];
+
+const DUPLICATE_REASONS = [
+  'Customer mobile number already exists',
+  'Lead already submitted',
+  'Duplicate referral',
+  'Same customer under another eligible record',
+  'Other',
+];
 
 export default function LeadDetailVerifyScreen({ route }) {
   const { id } = route.params;
   const qc = useQueryClient();
   const [remarks, setRemarks] = useState('');
+
+  // Request Additional Information Modal state
+  const [infoModalOpen, setInfoModalOpen] = useState(false);
+  const [infoSelectedTag, setInfoSelectedTag] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
+  const [infoError, setInfoError] = useState('');
+
+  // Mark Duplicate Modal state
+  const [dupModalOpen, setDupModalOpen] = useState(false);
+  const [dupSelectedTag, setDupSelectedTag] = useState('');
+  const [dupReason, setDupReason] = useState('');
+  const [dupError, setDupError] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['common-mgr-lead-detail', id],
@@ -62,13 +94,16 @@ export default function LeadDetailVerifyScreen({ route }) {
   });
 
   const requestInfoMutation = useMutation({
-    mutationFn: () => managerMobileService.requestInfo(id, { message: remarks.trim() }),
+    mutationFn: (message) => managerMobileService.requestInfo(id, { message }),
     onSuccess: () => {
-      setRemarks('');
+      setInfoModalOpen(false);
+      setInfoMessage('');
+      setInfoSelectedTag('');
+      setInfoError('');
       invalidate();
       Alert.alert('Requested', 'Additional information request sent to the referring user.');
     },
-    onError: (err) => Alert.alert('Error', err.response?.data?.message || 'Request failed'),
+    onError: (err) => setInfoError(err.response?.data?.message || 'Request failed'),
   });
 
   const rejectMutation = useMutation({
@@ -81,12 +116,16 @@ export default function LeadDetailVerifyScreen({ route }) {
   });
 
   const dupMutation = useMutation({
-    mutationFn: () => managerMobileService.markDuplicate(id, { duplicateReason: remarks.trim() }),
+    mutationFn: (duplicateReason) => managerMobileService.markDuplicate(id, { duplicateReason }),
     onSuccess: () => {
+      setDupModalOpen(false);
+      setDupReason('');
+      setDupSelectedTag('');
+      setDupError('');
       invalidate();
-      Alert.alert('Marked Duplicate', 'Lead marked as duplicate.');
+      Alert.alert('Marked Duplicate', 'Lead marked as duplicate and reason recorded.');
     },
-    onError: (err) => Alert.alert('Error', err.response?.data?.message || 'Failed'),
+    onError: (err) => setDupError(err.response?.data?.message || 'Failed to mark duplicate'),
   });
 
   if (isLoading) return <ActivityIndicator style={{ marginTop: 40 }} size="large" color={COLORS.navy} />;
@@ -110,6 +149,46 @@ export default function LeadDetailVerifyScreen({ route }) {
     rejectMutation.isPending ||
     dupMutation.isPending;
 
+  const openInfoModal = () => {
+    setInfoError('');
+    setInfoSelectedTag('');
+    setInfoMessage(remarks.trim());
+    setInfoModalOpen(true);
+  };
+
+  const openDupModal = () => {
+    setDupError('');
+    setDupSelectedTag('');
+    setDupReason(remarks.trim());
+    setDupModalOpen(true);
+  };
+
+  const submitInfoRequest = () => {
+    const combined =
+      infoSelectedTag && infoMessage.trim()
+        ? `${infoSelectedTag}: ${infoMessage.trim()}`
+        : infoMessage.trim() || infoSelectedTag;
+    if (!combined || combined.length < 5) {
+      setInfoError('Please provide at least 5 characters describing the required information.');
+      return;
+    }
+    setInfoError('');
+    requestInfoMutation.mutate(combined);
+  };
+
+  const submitDuplicate = () => {
+    const combined =
+      dupSelectedTag && dupReason.trim()
+        ? `${dupSelectedTag}: ${dupReason.trim()}`
+        : dupReason.trim() || dupSelectedTag;
+    if (!combined || combined.length < 3) {
+      setDupError('Duplicate reason is mandatory (at least 3 characters).');
+      return;
+    }
+    setDupError('');
+    dupMutation.mutate(combined);
+  };
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 32 }}>
       <View style={styles.card}>
@@ -128,6 +207,25 @@ export default function LeadDetailVerifyScreen({ route }) {
         <Text style={styles.meta}>Consent: {lead.consent?.obtained ? 'Confirmed' : 'Missing'}</Text>
       </View>
 
+      {/* DUPLICATE / REMARKS SUMMARY */}
+      {(lead.duplicateReason || lead.publicRemarks) && (
+        <View style={styles.card}>
+          <Text style={styles.section}>Review &amp; Decision Details</Text>
+          {lead.duplicateReason ? (
+            <View style={styles.alertBox}>
+              <Text style={styles.alertLabel}>Duplicate Reason</Text>
+              <Text style={styles.alertBody}>{lead.duplicateReason}</Text>
+            </View>
+          ) : null}
+          {lead.publicRemarks ? (
+            <Text style={styles.meta}>Public Remarks: {lead.publicRemarks}</Text>
+          ) : null}
+          {lead.verifiedAt ? (
+            <Text style={styles.meta}>Reviewed: {new Date(lead.verifiedAt).toLocaleString('en-IN')}</Text>
+          ) : null}
+        </View>
+      )}
+
       {/* REFERRAL INFORMATION */}
       <View style={styles.refCard}>
         <Text style={styles.refHeading}>REFERRAL INFORMATION</Text>
@@ -138,9 +236,7 @@ export default function LeadDetailVerifyScreen({ route }) {
             <Text style={styles.meta}>Mobile: {referrer.mobile || '—'}</Text>
             <Text style={styles.meta}>Email: {referrer.email || '—'}</Text>
             <Text style={styles.meta}>Referral Code: {referrer.ownReferralCode || '—'}</Text>
-            <Text style={styles.meta}>
-              Submitted: {new Date(lead.createdAt).toLocaleString('en-IN')}
-            </Text>
+            <Text style={styles.meta}>Submitted: {new Date(lead.createdAt).toLocaleString('en-IN')}</Text>
           </>
         ) : (
           <Text style={styles.meta}>Legacy / Unattributed Referral (no referrer recorded).</Text>
@@ -161,7 +257,7 @@ export default function LeadDetailVerifyScreen({ route }) {
 
           <TextInput
             style={styles.input}
-            placeholder="Enter verification remarks, info request, or rejection reason..."
+            placeholder="Enter approval remarks or rejection reason..."
             placeholderTextColor={COLORS.textSecondary}
             multiline
             value={remarks}
@@ -175,30 +271,26 @@ export default function LeadDetailVerifyScreen({ route }) {
           />
 
           <SecondaryButton
-            title={requestInfoMutation.isPending ? 'Sending...' : 'Request Additional Info'}
+            title="Request Additional Information"
             disabled={busy}
             style={{ marginTop: 8 }}
-            onPress={() => {
-              if (!remarks.trim()) return Alert.alert('Required', 'Please describe the required information.');
-              return requestInfoMutation.mutate();
-            }}
+            onPress={openInfoModal}
           />
 
           <SecondaryButton
-            title={dupMutation.isPending ? 'Updating...' : 'Mark Duplicate'}
+            title="Mark as Duplicate"
             disabled={busy}
             style={{ marginTop: 8 }}
-            onPress={() => {
-              if (!remarks.trim()) return Alert.alert('Required', 'Please enter a duplicate reason.');
-              return dupMutation.mutate();
-            }}
+            onPress={openDupModal}
           />
 
           <TouchableOpacity
             style={styles.rejectBtn}
             disabled={busy}
             onPress={() => {
-              if (!remarks.trim()) return Alert.alert('Required', 'Please enter a rejection reason.');
+              if (remarks.trim().length < 3) {
+                return Alert.alert('Required', 'Please enter a rejection reason (min 3 characters).');
+              }
               return rejectMutation.mutate();
             }}
           >
@@ -206,6 +298,160 @@ export default function LeadDetailVerifyScreen({ route }) {
           </TouchableOpacity>
         </View>
       )}
+
+      {/* Review History */}
+      {lead.statusHistory?.length ? (
+        <View style={styles.card}>
+          <Text style={styles.section}>Review History</Text>
+          {lead.statusHistory.map((h, idx) => (
+            <View key={idx} style={styles.histRow}>
+              <Text style={styles.histStatus}>{h.status}</Text>
+              {h.remarks ? <Text style={styles.histRemarks}>{h.remarks}</Text> : null}
+              <Text style={styles.histTime}>{new Date(h.changedAt).toLocaleString('en-IN')}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {/* MODAL: REQUEST ADDITIONAL INFORMATION */}
+      <Modal visible={infoModalOpen} animationType="slide" transparent onRequestClose={() => setInfoModalOpen(false)}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalOverlay}
+        >
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalTitle}>Request Additional Information</Text>
+                <Text style={styles.modalSub}>
+                  {lead.leadId} • {lead.customer?.fullName} • {lead.projectId?.name || 'Project'}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => setInfoModalOpen(false)} style={styles.closeBtn}>
+                <X size={20} color={COLORS.navy} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.fieldLabel}>Reason / Category (Optional)</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {INFO_CHECKLIST.map((tag) => {
+                  const active = infoSelectedTag === tag;
+                  return (
+                    <TouchableOpacity
+                      key={tag}
+                      style={[styles.chip, active && styles.chipActive]}
+                      onPress={() => setInfoSelectedTag(active ? '' : tag)}
+                    >
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{tag}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </ScrollView>
+
+            <Text style={styles.fieldLabel}>What additional information is required? *</Text>
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Explain clearly what information or documents are required from the referring user."
+              placeholderTextColor={COLORS.textSecondary}
+              multiline
+              value={infoMessage}
+              onChangeText={(v) => {
+                setInfoMessage(v);
+                if (infoError) setInfoError('');
+              }}
+            />
+
+            {infoError ? <Text style={styles.modalErr}>{infoError}</Text> : null}
+
+            <View style={styles.modalBtns}>
+              <SecondaryButton
+                title="Cancel"
+                onPress={() => setInfoModalOpen(false)}
+                disabled={requestInfoMutation.isPending}
+                style={{ flex: 1 }}
+              />
+              <PrimaryButton
+                title={requestInfoMutation.isPending ? 'Submitting...' : 'Submit Request'}
+                onPress={submitInfoRequest}
+                disabled={requestInfoMutation.isPending}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* MODAL: MARK LEAD AS DUPLICATE */}
+      <Modal visible={dupModalOpen} animationType="slide" transparent onRequestClose={() => setDupModalOpen(false)}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalOverlay}
+        >
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalTitle}>Mark Lead as Duplicate</Text>
+                <Text style={styles.modalSub}>
+                  {lead.leadId} • {lead.customer?.fullName} • {lead.projectId?.name || 'Project'}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => setDupModalOpen(false)} style={styles.closeBtn}>
+                <X size={20} color={COLORS.navy} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.fieldLabel}>Quick Reason (Optional)</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {DUPLICATE_REASONS.map((tag) => {
+                  const active = dupSelectedTag === tag;
+                  return (
+                    <TouchableOpacity
+                      key={tag}
+                      style={[styles.chip, active && styles.chipActive]}
+                      onPress={() => setDupSelectedTag(active ? '' : tag)}
+                    >
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{tag}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </ScrollView>
+
+            <Text style={styles.fieldLabel}>Why is this lead considered a duplicate? *</Text>
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Explain why this lead is a duplicate. Include the relevant matching information."
+              placeholderTextColor={COLORS.textSecondary}
+              multiline
+              value={dupReason}
+              onChangeText={(v) => {
+                setDupReason(v);
+                if (dupError) setDupError('');
+              }}
+            />
+
+            {dupError ? <Text style={styles.modalErr}>{dupError}</Text> : null}
+
+            <View style={styles.modalBtns}>
+              <SecondaryButton
+                title="Cancel"
+                onPress={() => setDupModalOpen(false)}
+                disabled={dupMutation.isPending}
+                style={{ flex: 1 }}
+              />
+              <PrimaryButton
+                title={dupMutation.isPending ? 'Confirming...' : 'Confirm Duplicate'}
+                onPress={submitDuplicate}
+                disabled={dupMutation.isPending}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </ScrollView>
   );
 }
@@ -223,7 +469,56 @@ const styles = StyleSheet.create({
   name: { fontSize: 18, fontWeight: '800', color: COLORS.textPrimary, marginTop: 6 },
   meta: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
   section: { fontSize: 14, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 10 },
-  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 12, minHeight: 80, marginBottom: 12, textAlignVertical: 'top', color: COLORS.textPrimary },
+  alertBox: { backgroundColor: '#FEF2F2', borderColor: '#FECACA', borderWidth: 1, borderRadius: RADIUS.md, padding: 10, marginBottom: 8 },
+  alertLabel: { fontSize: 11, fontWeight: '800', color: COLORS.danger, textTransform: 'uppercase' },
+  alertBody: { fontSize: 13, color: COLORS.textPrimary, marginTop: 4 },
+  input: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    minHeight: 80,
+    marginBottom: 12,
+    textAlignVertical: 'top',
+    color: COLORS.textPrimary,
+    backgroundColor: COLORS.white,
+  },
   rejectBtn: { marginTop: 10, backgroundColor: COLORS.dangerBg, borderRadius: RADIUS.md, paddingVertical: 12, alignItems: 'center' },
   rejectText: { fontSize: 14, fontWeight: '700', color: COLORS.danger },
+  histRow: { borderTopWidth: 1, borderTopColor: COLORS.bg, paddingVertical: 8 },
+  histStatus: { fontSize: 12, fontWeight: '700', color: COLORS.navy },
+  histRemarks: { fontSize: 12, color: COLORS.textPrimary, marginTop: 2 },
+  histTime: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(8,43,80,0.55)', justifyContent: 'flex-end' },
+  modalCard: { backgroundColor: COLORS.white, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20 },
+  modalHeader: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 14, gap: 8 },
+  modalTitle: { fontSize: 17, fontWeight: '800', color: COLORS.navy },
+  modalSub: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
+  closeBtn: { padding: 4 },
+  fieldLabel: { fontSize: 12, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 6 },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  chipActive: { backgroundColor: COLORS.yellow, borderColor: COLORS.navy },
+  chipText: { fontSize: 12, fontWeight: '600', color: COLORS.textSecondary },
+  chipTextActive: { color: COLORS.navy, fontWeight: '800' },
+  modalInput: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    minHeight: 96,
+    textAlignVertical: 'top',
+    fontSize: 14,
+    color: COLORS.textPrimary,
+    backgroundColor: COLORS.white,
+    marginBottom: 10,
+  },
+  modalErr: { fontSize: 12, fontWeight: '600', color: COLORS.danger, marginBottom: 10 },
+  modalBtns: { flexDirection: 'row', gap: 10, marginTop: 6 },
 });

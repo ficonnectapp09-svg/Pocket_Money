@@ -105,6 +105,24 @@ export default function LeadDetailScreen({ route }) {
         </View>
       </View>
 
+      {/* Duplicate Reason Card */}
+      {(lead.status === 'Duplicate' || lead.duplicateReason) && (
+        <View style={[styles.actionCard, { borderColor: '#FECACA', backgroundColor: '#FEF2F2' }]}>
+          <View style={styles.actionHeader}>
+            <AlertCircle color={COLORS.danger} size={20} />
+            <Text style={[styles.actionTitle, { color: COLORS.danger }]}>Marked as Duplicate</Text>
+          </View>
+          <Text style={[styles.actionDesc, { color: COLORS.textPrimary }]}>
+            Reason: {lead.duplicateReason || lead.publicRemarks || 'Duplicate lead detected.'}
+          </Text>
+          {lead.verifiedAt ? (
+            <Text style={{ fontSize: 11, color: COLORS.textSecondary, marginTop: 4 }}>
+              Reviewed on {new Date(lead.verifiedAt).toLocaleString('en-IN')}
+            </Text>
+          ) : null}
+        </View>
+      )}
+
       {/* Additional Info Request Action */}
       {lead.status === 'Additional Information Required' && (
         <View style={styles.actionCard}>

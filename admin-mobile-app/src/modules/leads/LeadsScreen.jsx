@@ -163,10 +163,31 @@ export default function LeadsScreen({ route }) {
               <Text style={styles.meta}>
                 {selected?.userId ? `${selected.userId.fullName} (${selected.userId.mobile})` : 'Legacy / Unattributed'}
               </Text>
+              {selected?.duplicateReason ? (
+                <>
+                  <Text style={[styles.sec, { color: COLORS.danger }]}>Duplicate Reason</Text>
+                  <Text style={styles.meta}>{selected.duplicateReason}</Text>
+                </>
+              ) : null}
               {selected?.publicRemarks ? (
                 <>
-                  <Text style={styles.sec}>Remarks</Text>
+                  <Text style={styles.sec}>Manager Remarks</Text>
                   <Text style={styles.meta}>{selected.publicRemarks}</Text>
+                </>
+              ) : null}
+              {selected?.verifiedAt ? (
+                <Text style={[styles.meta, { marginTop: 6 }]}>
+                  Reviewed: {new Date(selected.verifiedAt).toLocaleString('en-IN')}
+                </Text>
+              ) : null}
+              {selected?.statusHistory?.length ? (
+                <>
+                  <Text style={styles.sec}>Review History</Text>
+                  {selected.statusHistory.map((h, idx) => (
+                    <Text key={idx} style={styles.meta}>
+                      • {h.status} — {h.remarks || 'Updated'} ({new Date(h.changedAt).toLocaleDateString('en-IN')})
+                    </Text>
+                  ))}
                 </>
               ) : null}
               <SecondaryButton title="Close" onPress={() => setSelected(null)} style={{ marginTop: 16 }} />

@@ -16,11 +16,12 @@ import {
 import { adminService } from '../../services/adminService';
 import { useAuth } from '../../context/AuthContext';
 import BrandLogo from '../../components/common/BrandLogo';
+import DashboardHeader from '../../components/common/DashboardHeader';
 import { BalanceCard, DonutChart, PrimaryButton, SecondaryButton, StatusBadge } from '../../components/common/BankingUI';
 import { COLORS, RADIUS } from '../../theme/tokens';
 
 export default function DashboardScreen({ navigation }) {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ['admin-mobile-dashboard'],
     queryFn: adminService.getDashboard,
@@ -63,20 +64,13 @@ export default function DashboardScreen({ navigation }) {
       refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
     >
       {/* Top Welcome Header */}
-      <View style={styles.topHeader}>
-        <View>
-          <BrandLogo darkBackground={false} width={150} height={28} />
-          <Text style={styles.welcomeText}>Welcome back, Super Admin</Text>
-        </View>
-        <View style={styles.headerIcons}>
-          <TouchableOpacity style={styles.iconCircle} onPress={() => navigation.navigate('Notifications')}>
-            <Bell size={18} color={COLORS.navy} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconCircle} onPress={logout}>
-            <LogOut size={18} color={COLORS.danger} />
-          </TouchableOpacity>
-        </View>
-      </View>
+      <DashboardHeader
+        name={user?.fullName || 'Super Admin'}
+        subtitle="Platform financial & operations overview"
+        onNotificationsPress={() => navigation.navigate('Notifications')}
+        onProfilePress={() => navigation.navigate('Settings')}
+        onLogoutPress={logout}
+      />
 
       {/* Primary Banking Balance Card */}
       <BalanceCard

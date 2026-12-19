@@ -100,6 +100,9 @@ export default function SettingsScreen() {
         <TextInput
           style={styles.input}
           secureTextEntry
+          placeholder="Enter current password"
+          placeholderTextColor="#64748B"
+          autoCapitalize="none"
           value={pwForm.currentPassword}
           onChangeText={(v) => setPwForm((f) => ({ ...f, currentPassword: v }))}
         />
@@ -107,6 +110,9 @@ export default function SettingsScreen() {
         <TextInput
           style={styles.input}
           secureTextEntry
+          placeholder="Minimum 8 characters"
+          placeholderTextColor="#64748B"
+          autoCapitalize="none"
           value={pwForm.newPassword}
           onChangeText={(v) => setPwForm((f) => ({ ...f, newPassword: v }))}
         />
@@ -114,6 +120,9 @@ export default function SettingsScreen() {
         <TextInput
           style={styles.input}
           secureTextEntry
+          placeholder="Re-enter new password"
+          placeholderTextColor="#64748B"
+          autoCapitalize="none"
           value={pwForm.confirmPassword}
           onChangeText={(v) => setPwForm((f) => ({ ...f, confirmPassword: v }))}
         />
@@ -143,5 +152,5 @@ const styles = StyleSheet.create({
   card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 18, borderWidth: 1, borderColor: COLORS.border },
   title: { fontSize: 16, fontWeight: '800', color: COLORS.navy, marginBottom: 12 },
   label: { fontSize: 12, fontWeight: '600', color: COLORS.textPrimary, marginBottom: 5 },
-  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 10, marginBottom: 12, fontSize: 14, color: COLORS.textPrimary, backgroundColor: COLORS.bg },
+  input: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 11, minHeight: 48, marginBottom: 12, fontSize: 15, color: '#15263B', backgroundColor: '#FFFFFF' },
 });

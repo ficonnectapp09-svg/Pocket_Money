@@ -195,6 +195,8 @@ export default function AdminDrawerNavigator() {
       screenOptions={({ navigation, route }) => ({
         headerTintColor: COLORS.navy,
         headerStyle: { backgroundColor: COLORS.white },
+        headerTitleAlign: 'center',
+        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: COLORS.navy },
         drawerStyle: { width: 300, backgroundColor: SIDEBAR.primaryNavy },
         overlayColor: 'rgba(3, 29, 54, 0.58)',
         headerLeft:

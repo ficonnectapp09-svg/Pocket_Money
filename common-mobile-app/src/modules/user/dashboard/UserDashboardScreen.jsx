@@ -16,6 +16,7 @@ import {
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import { useAuth } from '../../../context/AuthContext';
 import BrandLogo from '../../../components/common/BrandLogo';
+import DashboardHeader from '../../../components/common/DashboardHeader';
 import { BalanceCard, DonutChart, StatusBadge } from '../../../components/common/BankingUI';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 
@@ -57,18 +58,12 @@ export default function UserDashboardScreen({ navigation }) {
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
       >
         {/* Top Welcome Section */}
-        <View style={styles.topHeader}>
-          <View>
-            <BrandLogo darkBackground={false} width={145} height={26} />
-            <Text style={styles.welcome}>Welcome Back, {user?.fullName || 'Partner'}</Text>
-            {data?.referralCode ? (
-              <Text style={styles.refCode}>Referral ID: {data.referralCode}</Text>
-            ) : null}
-          </View>
-        <TouchableOpacity style={styles.notifBtn} onPress={() => navigation.navigate('Notifications')}>
-          <Bell size={18} color={COLORS.navy} />
-        </TouchableOpacity>
-      </View>
+        <DashboardHeader
+          name={user?.fullName || 'Partner'}
+          subtitle={data?.referralCode ? `Referral ID: ${data.referralCode}` : 'Refer. Connect. Earn.'}
+          onNotificationsPress={() => navigation.navigate('Notifications')}
+          onProfilePress={() => navigation.navigate('ProfileTab')}
+        />
 
       {/* Main Deep Navy Wallet Card */}
       <BalanceCard

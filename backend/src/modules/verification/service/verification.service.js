@@ -1,6 +1,9 @@
 import { Lead } from '../../leads/model/Lead.model.js';
 import { LeadVerificationLog } from '../model/LeadVerificationLog.model.js';
 import { User } from '../../users/model/User.model.js';
+import { Project } from '../../projects/model/Project.model.js';
+import { Admin } from '../../admins/model/Admin.model.js';
+import { Notification } from '../../notifications/model/Notification.model.js';
 import { creditRewardForApprovedLead } from '../../wallet/service/walletReward.service.js';
 import { LEAD_STATUS } from '../../../constants/leadStatus.js';
 import { ROLES } from '../../../constants/roles.js';
@@ -19,7 +22,11 @@ export async function getManagerDashboard(managerId) {
     rejected,
     duplicate,
     totalUsers,
+    activeProjects,
     leadsByProject,
+    recentLeads,
+    recentNotifications,
+    unreadNotificationsCount,
     recentActivity,
   ] = await Promise.all([
     Lead.countDocuments(),
@@ -30,6 +37,7 @@ export async function getManagerDashboard(managerId) {
     Lead.countDocuments({ status: LEAD_STATUS.REJECTED }),
     Lead.countDocuments({ status: LEAD_STATUS.DUPLICATE }),
     User.countDocuments(),
+    Project.countDocuments({ status: 'Active' }),
     Lead.aggregate([
       {
         $group: {
@@ -63,6 +71,15 @@ export async function getManagerDashboard(managerId) {
       { $sort: { total: -1 } },
       { $limit: 10 },
     ]),
+    Lead.find()
+      .populate('projectId', 'name projectCode')
+      .populate('userId', 'userId fullName mobile')
+      .sort({ createdAt: -1 })
+      .limit(5),
+    Notification.find({ recipientId: managerId })
+      .sort({ createdAt: -1 })
+      .limit(4),
+    Notification.countDocuments({ recipientId: managerId, isRead: false }),
     LeadVerificationLog.find({ managerId })
       .populate({
         path: 'leadId',
@@ -89,7 +106,11 @@ export async function getManagerDashboard(managerId) {
     rejected,
     duplicate,
     totalUsers,
+    activeProjects,
     leadsByProject,
+    recentLeads,
+    recentNotifications,
+    unreadNotificationsCount,
     approvalRate,
     rejectionRate,
     recentActivity,
@@ -329,6 +350,38 @@ export async function rejectLead(leadId, managerId, { reason, internalNotes }, r
   return lead;
 }
 
+async function notifyUserAndAdmins({ userId, type, title, message, leadId }) {
+  try {
+    const docs = [];
+    if (userId) {
+      docs.push({
+        recipientId: userId,
+        recipientRole: ROLES.USER,
+        type,
+        title,
+        message,
+        relatedEntityId: leadId,
+        relatedEntityType: 'Lead',
+      });
+    }
+    const admins = await Admin.find({ status: 'ACTIVE' }).select('_id');
+    for (const admin of admins) {
+      docs.push({
+        recipientId: admin._id,
+        recipientRole: ROLES.SUPER_ADMIN,
+        type,
+        title,
+        message,
+        relatedEntityId: leadId,
+        relatedEntityType: 'Lead',
+      });
+    }
+    if (docs.length) await Notification.insertMany(docs);
+  } catch {
+    // Non-blocking notification persistence
+  }
+}
+
 export async function markLeadDuplicate(leadId, managerId, { duplicateReason, duplicateOfLeadId, notes }, req) {
   const lead = await Lead.findById(leadId);
   if (!lead) throw ApiError.notFound('Lead not found');
@@ -374,6 +427,14 @@ export async function markLeadDuplicate(leadId, managerId, { duplicateReason, du
     req,
   });
 
+  await notifyUserAndAdmins({
+    userId: lead.userId,
+    type: 'LEAD_MARKED_DUPLICATE',
+    title: `Lead ${lead.leadId} marked as Duplicate`,
+    message: `Reason: ${duplicateReason}`,
+    leadId: lead._id,
+  });
+
   emitPlatformEvent(
     'lead:duplicate',
     { leadId: lead._id, status: lead.status, userId: lead.userId },
@@ -408,6 +469,14 @@ export async function requestAdditionalInfo(leadId, managerId, { message, intern
     newStatus: LEAD_STATUS.ADDITIONAL_INFO_REQUIRED,
     publicRemarks: message,
     internalNotes: internalNotes || '',
+  });
+
+  await notifyUserAndAdmins({
+    userId: lead.userId,
+    type: 'LEAD_INFO_REQUESTED',
+    title: `Additional info requested for ${lead.leadId}`,
+    message,
+    leadId: lead._id,
   });
 
   emitPlatformEvent(

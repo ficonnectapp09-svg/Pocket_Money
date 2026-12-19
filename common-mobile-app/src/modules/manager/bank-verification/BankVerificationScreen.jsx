@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ShieldCheck } from 'lucide-react-native';
 import { managerMobileService } from '../leads/services/mobileApi';
 import { PrimaryButton, SecondaryButton, StatusBadge } from '../../../components/common/BankingUI';
 import { COLORS, RADIUS } from '../../../theme/tokens';
@@ -75,7 +76,20 @@ export default function BankVerificationScreen() {
         keyExtractor={(i) => i._id}
         onRefresh={refetch}
         refreshing={isRefetching}
-        ListEmptyComponent={<Text style={styles.empty}>No bank verification requests found.</Text>}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+        ListEmptyComponent={
+          <View style={styles.emptyBox}>
+            <View style={styles.emptyIconWrap}>
+              <ShieldCheck size={28} color={COLORS.navy} />
+            </View>
+            <Text style={styles.emptyTitle}>No bank verification requests found.</Text>
+            <Text style={styles.emptySub}>
+              {tab === 'PENDING'
+                ? 'New and updated user bank details awaiting review will appear here.'
+                : 'Reviewed bank verification requests will appear in history.'}
+            </Text>
+          </View>
+        }
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.card} onPress={() => setSelected(item)}>
             <View style={styles.rowBetween}>
@@ -165,7 +179,10 @@ const styles = StyleSheet.create({
   id: { fontSize: 11, fontWeight: '700', color: COLORS.blue },
   name: { fontSize: 15, fontWeight: '800', color: COLORS.navy, marginTop: 4 },
   meta: { fontSize: 12, color: COLORS.textSecondary, marginTop: 3 },
-  empty: { textAlign: 'center', color: COLORS.textSecondary, marginTop: 40 },
+  emptyBox: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 48, paddingHorizontal: 24 },
+  emptyIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: COLORS.mint, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  emptyTitle: { fontSize: 15, fontWeight: '700', color: COLORS.navy, textAlign: 'center' },
+  emptySub: { fontSize: 12, color: COLORS.textSecondary, textAlign: 'center', marginTop: 6, lineHeight: 18 },
   modalBg: { flex: 1, backgroundColor: 'rgba(8,43,80,0.5)', justifyContent: 'center', padding: 20 },
   modalCard: { backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 20 },
   modalTitle: { fontSize: 17, fontWeight: '800', color: COLORS.navy },

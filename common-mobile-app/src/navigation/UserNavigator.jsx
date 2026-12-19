@@ -20,7 +20,8 @@ export default function UserNavigator() {
       screenOptions={({ navigation }) => ({
         headerTintColor: COLORS.navy,
         headerStyle: { backgroundColor: COLORS.white },
-        headerTitleStyle: { fontWeight: '700', color: COLORS.navy },
+        headerTitleAlign: 'center',
+        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: COLORS.navy },
         headerLeft: ({ canGoBack }) =>
           canGoBack ? (
             <HeaderBackButton
