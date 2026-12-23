@@ -6,7 +6,7 @@ import Button from '../../components/common/Button';
 import DynamicFormRenderer from '../../components/forms/DynamicFormRenderer';
 
 const STEPS = [
-  'Category & Project',
+  'Select Project',
   'Customer Information',
   'Project Details & Consent',
   'Review & Submit',
@@ -17,17 +17,11 @@ export default function SubmitLeadPage() {
   const navigate = useNavigate();
 
   const [step, setStep] = useState(paramProjectId ? 1 : 0);
-  const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [selectedProjectId, setSelectedProjectId] = useState(paramProjectId || '');
 
-  const { data: categories = [] } = useQuery({
-    queryKey: ['user-wizard-categories'],
-    queryFn: userService.getCategories,
-  });
-
   const { data: projectsRes } = useQuery({
-    queryKey: ['user-wizard-projects', selectedCategoryId],
-    queryFn: () => userService.getProjects({ categoryId: selectedCategoryId || undefined }),
+    queryKey: ['user-projects'],
+    queryFn: () => userService.getProjects({ limit: 100 }),
   });
 
   const { data: project } = useQuery({
@@ -113,21 +107,7 @@ export default function SubmitLeadPage() {
         {step === 0 && (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#15263B]">1. Select Category</label>
-              <select
-                value={selectedCategoryId}
-                onChange={(e) => {
-                  setSelectedCategoryId(e.target.value);
-                  setSelectedProjectId('');
-                }}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-              >
-                <option value="">All Categories</option>
-                {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#15263B]">2. Select Active Project *</label>
+              <label className="block text-xs font-semibold text-[#15263B]">Select Active Project *</label>
               <select
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}

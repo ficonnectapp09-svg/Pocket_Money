@@ -30,7 +30,6 @@ export function ProtectedLayout({ children }) {
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/categories', label: 'Explore Categories', icon: FolderOpen },
   { to: '/projects', label: 'Explore Projects', icon: Briefcase },
   { to: '/leads/submit', label: 'Submit a Lead', icon: Send },
   { to: '/my-leads', label: 'My Leads', icon: ClipboardList },

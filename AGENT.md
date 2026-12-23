@@ -26,3 +26,5 @@ These rules are mandatory for all AI agents and developers working on the **Pock
 22. **Do not overwrite unrelated files.** Respect existing modules and configurations.
 23. **Keep secrets out of source control.** Never commit `.env` files, API keys, JWT secrets, or credentials.
 24. **Do not deploy to production without approval.** Infrastructure scripts are templates; never deploy without explicit user authorization.
+25. **Centralized real-time synchronization.** Persist changes to MongoDB first, emit role-scoped Socket.IO events (`project:*`, `reward:updated`, `lead:*`, `wallet:*`, `withdrawal:*`, `bank:verification-*`, `notification:created`), and keep React Query focus/reconnect refetch enabled across web (`refetchOnWindowFocus`, `refetchOnReconnect`) and mobile (`AppState` → `focusManager`).
+26. **Complete CRUD & zero-categories parity.** Categories are removed from all web and mobile UIs (projects are the primary module); Rewards and Partners support full Edit and Active/Inactive status toggles in `admin-web`; User Profile supports backend-validated `POST /api/v1/auth/change-password` on both `user-web` and `common-mobile-app`.

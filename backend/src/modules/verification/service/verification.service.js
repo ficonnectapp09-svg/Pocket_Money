@@ -376,7 +376,14 @@ async function notifyUserAndAdmins({ userId, type, title, message, leadId }) {
         relatedEntityType: 'Lead',
       });
     }
-    if (docs.length) await Notification.insertMany(docs);
+    if (docs.length) {
+      await Notification.insertMany(docs);
+      emitPlatformEvent(
+        'notification:created',
+        { type, leadId },
+        { roles: [ROLES.SUPER_ADMIN], userIds: userId ? [userId] : [] }
+      );
+    }
   } catch {
     // Non-blocking notification persistence
   }

@@ -25,10 +25,12 @@ export function useRealtimeSync(isAuthenticated = false) {
       });
 
       const invalidateProjects = () => {
-        qc.invalidateQueries({ queryKey: ['common-user-categories'] });
         qc.invalidateQueries({ queryKey: ['common-user-projects'] });
         qc.invalidateQueries({ queryKey: ['common-user-project-detail'] });
         qc.invalidateQueries({ queryKey: ['common-user-dashboard'] });
+        qc.invalidateQueries({ queryKey: ['common-mgr-projects'] });
+        qc.invalidateQueries({ queryKey: ['common-mgr-dashboard'] });
+        qc.invalidateQueries({ queryKey: ['common-mgr-leads'] });
       };
 
       const invalidateLeads = () => {
@@ -80,7 +82,11 @@ export function useRealtimeSync(isAuthenticated = false) {
         qc.invalidateQueries({ queryKey: ['common-user-profile'] });
         qc.invalidateQueries({ queryKey: ['common-user-dashboard'] });
       });
-      socket.on('notification:created', () => qc.invalidateQueries({ queryKey: ['common-user-notifications'] }));
+      socket.on('notification:created', () => {
+        qc.invalidateQueries({ queryKey: ['common-user-notifications'] });
+        qc.invalidateQueries({ queryKey: ['common-mgr-dashboard'] });
+        qc.invalidateQueries({ queryKey: ['common-user-dashboard'] });
+      });
 
       socket.io.on('reconnect', () => {
         invalidateProjects();

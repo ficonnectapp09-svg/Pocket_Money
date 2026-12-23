@@ -13,7 +13,7 @@ import {
   Banknote,
   Landmark,
   LifeBuoy,
-  FolderOpen,
+  User,
 } from 'lucide-react';
 import { userService } from '../../services/userService';
 import { useAuth } from '../../context/AuthContext';
@@ -28,7 +28,7 @@ const QUICK_ACTIONS = [
   { label: 'Withdraw', to: '/withdrawals', icon: Banknote },
   { label: 'Bank / UPI', to: '/bank-details', icon: Landmark },
   { label: 'Support', to: '/support', icon: LifeBuoy },
-  { label: 'Categories', to: '/categories', icon: FolderOpen },
+  { label: 'Profile', to: '/profile', icon: User },
 ];
 
 export default function DashboardPage() {

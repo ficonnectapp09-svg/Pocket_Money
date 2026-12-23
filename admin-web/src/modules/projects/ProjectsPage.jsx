@@ -16,7 +16,7 @@ const EMPTY_FORM = {
   rewardAmount: '',
   description: '',
   eligibilityConditions: '',
-  status: 'Draft',
+  status: 'Active',
 };
 
 export default function ProjectsPage() {
@@ -155,8 +155,8 @@ export default function ProjectsPage() {
               description: form.description,
               eligibilityConditions: form.eligibilityConditions,
               rewardAmount: form.rewardAmount !== '' ? Number(form.rewardAmount) : null,
+              status: form.status,
             };
-            if (!editing) payload.status = form.status;
             saveMutation.mutate(payload);
           }}
           className="space-y-3"
@@ -198,6 +198,20 @@ export default function ProjectsPage() {
               onChange={(e) => setForm({ ...form, rewardAmount: e.target.value })}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Project Status
+            </label>
+            <select
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              {['Active', 'Draft', 'Paused', 'Completed', 'Archived'].map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           </div>
           <textarea
             placeholder="Description"

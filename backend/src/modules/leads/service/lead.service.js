@@ -237,7 +237,14 @@ export async function provideAdditionalInfo(leadId, userId, { remarks, customFie
         relatedEntityType: 'Lead',
       });
     }
-    if (docs.length) await Notification.insertMany(docs);
+    if (docs.length) {
+      await Notification.insertMany(docs);
+      emitPlatformEvent(
+        'notification:created',
+        { type: 'LEAD_INFO_SUBMITTED', leadId: lead._id },
+        { roles: [ROLES.MANAGER, ROLES.SUPER_ADMIN] }
+      );
+    }
   } catch {
     // Non-blocking notification persistence
   }

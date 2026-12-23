@@ -25,7 +25,7 @@ const EMPTY_FORM = {
   description: '',
   eligibilityConditions: '',
   termsAndConditions: '',
-  status: 'Draft',
+  status: 'Active',
 };
 
 export default function ProjectsScreen() {
@@ -115,6 +115,7 @@ export default function ProjectsScreen() {
       description: form.description.trim(),
       eligibilityConditions: form.eligibilityConditions.trim(),
       termsAndConditions: form.termsAndConditions.trim(),
+      status: form.status,
     };
     if (form.rewardAmount.trim() !== '') {
       const parsedAmount = Number(form.rewardAmount);
@@ -124,7 +125,6 @@ export default function ProjectsScreen() {
       }
       payload.rewardAmount = parsedAmount;
     }
-    if (!editing) payload.status = form.status;
     saveMutation.mutate(payload);
   };
 
@@ -243,6 +243,21 @@ export default function ProjectsScreen() {
                 value={form.name}
                 onChangeText={(v) => setForm((f) => ({ ...f, name: v }))}
               />
+
+              <Text style={styles.label}>Status</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 40, marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {STATUS_OPTIONS.map((s) => (
+                    <TouchableOpacity
+                      key={s}
+                      style={[styles.pill, form.status === s && styles.pillActive]}
+                      onPress={() => setForm((f) => ({ ...f, status: s }))}
+                    >
+                      <Text style={[styles.pillText, form.status === s && styles.pillTextActive]}>{s}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </ScrollView>
 
               <Text style={styles.label}>Amount per Candidate / Reward (₹)</Text>
               <TextInput

@@ -11,7 +11,7 @@ import {
   Banknote,
   Landmark,
   LifeBuoy,
-  FolderOpen,
+  User,
 } from 'lucide-react-native';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import { useAuth } from '../../../context/AuthContext';
@@ -40,7 +40,7 @@ export default function UserDashboardScreen({ navigation }) {
     { label: 'Withdraw', icon: Banknote, route: 'UserWallet' },
     { label: 'Bank / UPI', icon: Landmark, route: 'BankDetails' },
     { label: 'Support', icon: LifeBuoy, route: 'Support' },
-    { label: 'Categories', icon: FolderOpen, route: 'Categories' },
+    { label: 'Profile', icon: User, route: 'UserProfile' },
   ];
 
   const leadCards = [

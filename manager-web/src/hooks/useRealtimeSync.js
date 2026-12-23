@@ -25,6 +25,8 @@ export function useRealtimeSync(enabled = true) {
       qc.invalidateQueries({ queryKey: ['manager-dashboard'] });
       qc.invalidateQueries({ queryKey: ['manager-activity'] });
       qc.invalidateQueries({ queryKey: ['mgr-projects'] });
+      qc.invalidateQueries({ queryKey: ['mgr-bank-verifications'] });
+      qc.invalidateQueries({ queryKey: ['mgr-notifications'] });
     };
 
     [
@@ -33,12 +35,16 @@ export function useRealtimeSync(enabled = true) {
       'project:activated',
       'project:paused',
       'project:archived',
+      'reward:updated',
       'lead:submitted',
       'lead:updated',
       'lead:approved',
       'lead:rejected',
       'lead:duplicate',
       'lead:additional-info-requested',
+      'bank:verification-requested',
+      'bank:verification-updated',
+      'user:bank-updated',
     ].forEach((ev) => socket.on(ev, invalidateAll));
 
     socket.on('notification:created', () => qc.invalidateQueries({ queryKey: ['mgr-notifications'] }));

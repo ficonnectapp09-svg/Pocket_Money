@@ -6,7 +6,6 @@ export const userService = {
   getBankStatus: () => apiClient.get('/users/bank-details/status').then((r) => r.data.data),
   updateBankDetails: (payload) => apiClient.put('/users/bank-details', payload).then((r) => r.data.data),
 
-  getCategories: () => apiClient.get('/categories').then((r) => r.data.data),
   getProjects: (params) => apiClient.get('/projects', { params }).then((r) => r.data),
   getProjectById: (id) => apiClient.get(`/projects/${id}`).then((r) => r.data.data),
 
@@ -25,4 +24,5 @@ export const userService = {
   markNotificationRead: (id) => apiClient.patch(`/notifications/${id}/read`).then((r) => r.data.data),
   getMyTickets: () => apiClient.get('/support/my-tickets').then((r) => r.data.data),
   createTicket: (payload) => apiClient.post('/support', payload).then((r) => r.data.data),
+  changePassword: (payload) => apiClient.post('/auth/change-password', payload).then((r) => r.data.data),
 };

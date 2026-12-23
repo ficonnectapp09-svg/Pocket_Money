@@ -69,7 +69,6 @@ export default function SubmitLeadScreen({ route, navigation }) {
   const [step, setStep] = useState(preselectedId ? 2 : 1);
   const [selectedProjectId, setSelectedProjectId] = useState(preselectedId);
   const [searchText, setSearchText] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [customer, setCustomer] = useState(INITIAL_CUSTOMER);
   const [customFieldsData, setCustomFieldsData] = useState({});
   const [consent, setConsent] = useState(false);
@@ -154,26 +153,16 @@ export default function SubmitLeadScreen({ route, navigation }) {
     [projectsQuery.data]
   );
 
-  const categories = useMemo(() => {
-    const map = new Map();
-    projects.forEach((p) => {
-      if (p.categoryId?._id) map.set(p.categoryId._id, p.categoryId.name);
-    });
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [projects]);
-
   const filteredProjects = useMemo(() => {
-    return projects.filter((p) => {
-      const catOk = selectedCategory === 'ALL' || p.categoryId?._id === selectedCategory;
-      const q = searchText.trim().toLowerCase();
-      const textOk =
-        !q ||
+    const q = searchText.trim().toLowerCase();
+    if (!q) return projects;
+    return projects.filter(
+      (p) =>
         p.name?.toLowerCase().includes(q) ||
         p.projectCode?.toLowerCase().includes(q) ||
-        p.categoryId?.name?.toLowerCase().includes(q);
-      return catOk && textOk;
-    });
-  }, [projects, selectedCategory, searchText]);
+        p.description?.toLowerCase().includes(q)
+    );
+  }, [projects, searchText]);
 
   const selectedProject =
     projectDetailQuery.data || projects.find((p) => p._id === selectedProjectId) || null;
@@ -407,44 +396,6 @@ export default function SubmitLeadScreen({ route, navigation }) {
               onChangeText={setSearchText}
             />
           </View>
-
-          {categories.length > 0 && (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.catRow}
-            >
-              <TouchableOpacity
-                style={[styles.catChip, selectedCategory === 'ALL' && styles.catChipActive]}
-                onPress={() => setSelectedCategory('ALL')}
-              >
-                <Text
-                  style={[
-                    styles.catChipText,
-                    selectedCategory === 'ALL' && styles.catChipTextActive,
-                  ]}
-                >
-                  All Projects
-                </Text>
-              </TouchableOpacity>
-              {categories.map((cat) => (
-                <TouchableOpacity
-                  key={cat.id}
-                  style={[styles.catChip, selectedCategory === cat.id && styles.catChipActive]}
-                  onPress={() => setSelectedCategory(cat.id)}
-                >
-                  <Text
-                    style={[
-                      styles.catChipText,
-                      selectedCategory === cat.id && styles.catChipTextActive,
-                    ]}
-                  >
-                    {cat.name}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          )}
 
           {projectsQuery.isLoading ? (
             <View style={{ gap: 10, marginTop: 6 }}>

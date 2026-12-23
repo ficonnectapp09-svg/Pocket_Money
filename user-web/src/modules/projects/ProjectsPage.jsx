@@ -3,12 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { userService } from '../../services/userService';
 
 export default function ProjectsPage() {
-  const [searchParams] = useSearchParams();
-  const categoryId = searchParams.get('categoryId') || undefined;
-
   const { data: res, isLoading, isError, refetch } = useQuery({
-    queryKey: ['user-projects', categoryId],
-    queryFn: () => userService.getProjects({ categoryId }),
+    queryKey: ['user-projects'],
+    queryFn: () => userService.getProjects({ limit: 100 }),
   });
 
   if (isLoading) return <div className="py-12 text-center text-sm text-slate-500">Loading projects...</div>;

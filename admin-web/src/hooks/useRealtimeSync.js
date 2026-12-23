@@ -22,11 +22,14 @@ export function useRealtimeSync(enabled = true) {
     const invalidateAdmin = () => {
       qc.invalidateQueries({ queryKey: ['admin-dashboard'] });
       qc.invalidateQueries({ queryKey: ['admin-projects'] });
+      qc.invalidateQueries({ queryKey: ['admin-projects-filter'] });
+      qc.invalidateQueries({ queryKey: ['admin-rewards'] });
       qc.invalidateQueries({ queryKey: ['admin-leads'] });
       qc.invalidateQueries({ queryKey: ['admin-withdrawals'] });
       qc.invalidateQueries({ queryKey: ['admin-wallet-overview'] });
       qc.invalidateQueries({ queryKey: ['admin-ledger-txns'] });
       qc.invalidateQueries({ queryKey: ['admin-users'] });
+      qc.invalidateQueries({ queryKey: ['admin-notifications'] });
     };
 
     [
@@ -35,6 +38,7 @@ export function useRealtimeSync(enabled = true) {
       'project:activated',
       'project:paused',
       'project:archived',
+      'reward:updated',
       'lead:submitted',
       'lead:updated',
       'lead:approved',
@@ -49,6 +53,9 @@ export function useRealtimeSync(enabled = true) {
       'withdrawal:processing',
       'withdrawal:paid',
       'user:bank-updated',
+      'bank:verification-requested',
+      'bank:verification-updated',
+      'notification:created',
     ].forEach((ev) => socket.on(ev, invalidateAdmin));
 
     socket.io.on('reconnect', invalidateAdmin);

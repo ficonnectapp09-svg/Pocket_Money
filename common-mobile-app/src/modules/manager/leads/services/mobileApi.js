@@ -46,4 +46,5 @@ export const userMobileService = {
   getActiveTerms: () => apiClient.get('/terms/active').then((r) => r.data.data),
   getMyTickets: () => apiClient.get('/support/my-tickets').then((r) => r.data.data),
   createTicket: (payload) => apiClient.post('/support', payload).then((r) => r.data.data),
+  changePassword: (payload) => apiClient.post('/auth/change-password', payload).then((r) => r.data.data),
 };

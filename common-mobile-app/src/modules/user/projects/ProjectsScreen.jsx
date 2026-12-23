@@ -35,16 +35,8 @@ function ProjectThumbnail({ uri }) {
   );
 }
 
-export default function ProjectsScreen({ route, navigation }) {
-  const paramCatId = route?.params?.categoryId || 'ALL';
-  const [selectedCategory, setSelectedCategory] = useState(paramCatId);
+export default function ProjectsScreen({ navigation }) {
   const [searchText, setSearchText] = useState('');
-
-  useEffect(() => {
-    if (route?.params?.categoryId) {
-      setSelectedCategory(route.params.categoryId);
-    }
-  }, [route?.params?.categoryId]);
 
   const {
     data,
@@ -59,30 +51,22 @@ export default function ProjectsScreen({ route, navigation }) {
     retry: 1,
   });
 
-  const { data: categories = [] } = useQuery({
-    queryKey: ['common-user-categories'],
-    queryFn: userMobileService.getCategories,
-  });
-
   const projects = useMemo(
     () => (Array.isArray(data) ? data : data?.items || []),
     [data]
   );
 
   const filteredProjects = useMemo(() => {
+    const q = searchText.trim().toLowerCase();
     return projects.filter((p) => {
-      const catOk =
-        selectedCategory === 'ALL' ||
-        (p.categoryId?._id || p.categoryId) === selectedCategory;
-      const q = searchText.trim().toLowerCase();
-      const searchOk =
+      return (
         !q ||
         p.name?.toLowerCase().includes(q) ||
         p.projectCode?.toLowerCase().includes(q) ||
-        p.categoryId?.name?.toLowerCase().includes(q);
-      return catOk && searchOk;
+        p.description?.toLowerCase().includes(q)
+      );
     });
-  }, [projects, selectedCategory, searchText]);
+  }, [projects, searchText]);
 
   if (isLoading) {
     return (
@@ -122,42 +106,12 @@ export default function ProjectsScreen({ route, navigation }) {
         <Search size={17} color={COLORS.textSecondary} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search projects, categories..."
+          placeholder="Search active projects..."
           placeholderTextColor={COLORS.textSecondary}
           value={searchText}
           onChangeText={setSearchText}
         />
       </View>
-
-      {/* Category Filter Pills */}
-      {categories.length > 0 && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.filterRow}
-          contentContainerStyle={{ gap: 8, alignItems: 'center' }}
-        >
-          <TouchableOpacity
-            style={[styles.pill, selectedCategory === 'ALL' && styles.pillActive]}
-            onPress={() => setSelectedCategory('ALL')}
-          >
-            <Text style={[styles.pillText, selectedCategory === 'ALL' && styles.pillTextActive]}>
-              All
-            </Text>
-          </TouchableOpacity>
-          {categories.map((cat) => (
-            <TouchableOpacity
-              key={cat._id}
-              style={[styles.pill, selectedCategory === cat._id && styles.pillActive]}
-              onPress={() => setSelectedCategory(cat._id)}
-            >
-              <Text style={[styles.pillText, selectedCategory === cat._id && styles.pillTextActive]}>
-                {cat.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      )}
 
       <FlatList
         contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
@@ -176,16 +130,13 @@ export default function ProjectsScreen({ route, navigation }) {
             <Text style={styles.emptyDesc}>
               {projects.length === 0
                 ? 'There are currently no active referral projects published. Pull down or tap Refresh to check again.'
-                : 'Try clearing your search or category filters.'}
+                : 'Try clearing your search filter.'}
             </Text>
             <SecondaryButton
-              title={projects.length === 0 ? 'Refresh' : 'Clear Filters'}
+              title={projects.length === 0 ? 'Refresh' : 'Clear Search'}
               onPress={() => {
                 if (projects.length === 0) refetch();
-                else {
-                  setSearchText('');
-                  setSelectedCategory('ALL');
-                }
+                else setSearchText('');
               }}
               style={{ marginTop: 14 }}
             />

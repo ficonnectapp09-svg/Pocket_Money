@@ -11,6 +11,7 @@ import ErrorState from '../../components/common/ErrorState';
 export default function PartnersPage() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({
     organizationName: '',
     contactPerson: '',
@@ -26,15 +27,43 @@ export default function PartnersPage() {
     queryFn: () => adminService.getPartners(),
   });
 
-  const createMutation = useMutation({
-    mutationFn: adminService.createPartner,
+  const saveMutation = useMutation({
+    mutationFn: (payload) =>
+      editing ? adminService.updatePartner(editing._id, payload) : adminService.createPartner(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-partners'] });
       setOpen(false);
+      setEditing(null);
       setFormError('');
     },
-    onError: (err) => setFormError(err.response?.data?.message || 'Failed to create partner'),
+    onError: (err) => setFormError(err.response?.data?.message || 'Failed to save partner'),
   });
+
+  const statusMutation = useMutation({
+    mutationFn: ({ id, status }) => adminService.updatePartnerStatus(id, status),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-partners'] }),
+  });
+
+  const openCreate = () => {
+    setEditing(null);
+    setForm({ organizationName: '', contactPerson: '', email: '', phone: '', businessCategory: '', commercialTerms: '' });
+    setFormError('');
+    setOpen(true);
+  };
+
+  const openEdit = (p) => {
+    setEditing(p);
+    setForm({
+      organizationName: p.organizationName || '',
+      contactPerson: p.contactPerson || '',
+      email: p.email || '',
+      phone: p.phone || '',
+      businessCategory: p.businessCategory || '',
+      commercialTerms: p.commercialTerms || '',
+    });
+    setFormError('');
+    setOpen(true);
+  };
 
   if (isLoading) return <Loader label="Loading partners..." />;
   if (isError) return <ErrorState message="Failed to load partners" onRetry={refetch} />;
@@ -46,7 +75,7 @@ export default function PartnersPage() {
           <h1 className="text-xl font-bold text-slate-900">Partners</h1>
           <p className="text-sm text-slate-500">Manage partner organizations and commercial terms</p>
         </div>
-        <Button onClick={() => setOpen(true)}>+ Add Partner</Button>
+        <Button onClick={openCreate}>+ Add Partner</Button>
       </div>
 
       {!partners.length ? (
@@ -61,6 +90,7 @@ export default function PartnersPage() {
                 <th className="px-4 py-3">Contact</th>
                 <th className="px-4 py-3">Phone</th>
                 <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -71,6 +101,20 @@ export default function PartnersPage() {
                   <td className="px-4 py-3 text-slate-600">{p.contactPerson}</td>
                   <td className="px-4 py-3 text-slate-600">{p.phone}</td>
                   <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
+                  <td className="px-4 py-3 text-right space-x-2">
+                    <Button variant="secondary" onClick={() => openEdit(p)}>Edit</Button>
+                    <Button
+                      variant={p.status === 'ACTIVE' ? 'danger' : 'primary'}
+                      onClick={() =>
+                        statusMutation.mutate({
+                          id: p._id,
+                          status: p.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
+                        })
+                      }
+                    >
+                      {p.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -78,11 +122,11 @@ export default function PartnersPage() {
         </div>
       )}
 
-      <Modal open={open} title="Add Partner" onClose={() => setOpen(false)}>
+      <Modal open={open} title={editing ? 'Edit Partner' : 'Add Partner'} onClose={() => setOpen(false)}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            createMutation.mutate(form);
+            saveMutation.mutate(form);
           }}
           className="space-y-3"
         >
@@ -125,7 +169,9 @@ export default function PartnersPage() {
           />
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={createMutation.isPending}>Save</Button>
+            <Button type="submit" disabled={saveMutation.isPending}>
+              {editing ? 'Save Changes' : 'Save'}
+            </Button>
           </div>
         </form>
       </Modal>

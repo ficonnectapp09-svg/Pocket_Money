@@ -17,9 +17,12 @@ import {
   Bell,
   ChevronRight,
   Edit3,
+  Eye,
+  EyeOff,
   FileText,
   HelpCircle,
   Landmark,
+  Lock,
   LogOut,
   Share2,
   Wallet,
@@ -42,6 +45,11 @@ export default function UserProfileScreen({ navigation }) {
 
   const [editing, setEditing] = useState(false);
   const [termsVisible, setTermsVisible] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [form, setForm] = useState({
     fullName: '',
     state: '',
@@ -60,6 +68,35 @@ export default function UserProfileScreen({ navigation }) {
     queryFn: userMobileService.getActiveTerms,
     enabled: termsVisible,
   });
+
+  const changePasswordMutation = useMutation({
+    mutationFn: userMobileService.changePassword,
+    onSuccess: () => {
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      Alert.alert('Success', 'Your password has been updated.');
+    },
+    onError: (err) => {
+      Alert.alert('Password Update Failed', err?.response?.data?.message || 'Unable to update password.');
+    },
+  });
+
+  const handleChangePassword = () => {
+    if (!currentPassword || !newPassword) {
+      Alert.alert('Validation Error', 'Please enter both current and new password.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      Alert.alert('Validation Error', 'New password must be at least 8 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      Alert.alert('Validation Error', 'New passwords do not match.');
+      return;
+    }
+    changePasswordMutation.mutate({ currentPassword, newPassword });
+  };
 
   const u = profile || authUser || {};
 
@@ -305,6 +342,60 @@ export default function UserProfileScreen({ navigation }) {
         </View>
       </View>
 
+      {/* Change Password */}
+      <View style={styles.card}>
+        <View style={styles.sectionHeaderRow}>
+          <Lock color={COLORS.navy} size={18} />
+          <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>Security & Password</Text>
+        </View>
+        <Text style={styles.label}>Current Password</Text>
+        <View style={styles.passwordInputRow}>
+          <TextInput
+            style={styles.passwordInput}
+            value={currentPassword}
+            onChangeText={setCurrentPassword}
+            placeholder="Enter current password"
+            placeholderTextColor="#64748B"
+            secureTextEntry={!showCurrentPassword}
+          />
+          <TouchableOpacity onPress={() => setShowCurrentPassword((v) => !v)} style={styles.eyeBtn}>
+            {showCurrentPassword ? <EyeOff color="#64748B" size={18} /> : <Eye color="#64748B" size={18} />}
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.label}>New Password</Text>
+        <View style={styles.passwordInputRow}>
+          <TextInput
+            style={styles.passwordInput}
+            value={newPassword}
+            onChangeText={setNewPassword}
+            placeholder="Minimum 8 characters"
+            placeholderTextColor="#64748B"
+            secureTextEntry={!showNewPassword}
+          />
+          <TouchableOpacity onPress={() => setShowNewPassword((v) => !v)} style={styles.eyeBtn}>
+            {showNewPassword ? <EyeOff color="#64748B" size={18} /> : <Eye color="#64748B" size={18} />}
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.label}>Confirm New Password</Text>
+        <TextInput
+          style={[styles.input, { color: '#15263B' }]}
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+          placeholder="Re-enter new password"
+          placeholderTextColor="#64748B"
+          secureTextEntry
+        />
+
+        <PrimaryButton
+          title={changePasswordMutation.isPending ? 'Updating...' : 'Update Password'}
+          onPress={handleChangePassword}
+          disabled={changePasswordMutation.isPending}
+          style={{ marginTop: 14 }}
+        />
+      </View>
+
       {/* Quick Account Links */}
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Account & Support</Text>
@@ -487,4 +578,21 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   termsBody: { fontSize: 13, color: COLORS.textPrimary, lineHeight: 20, marginTop: 10 },
+  sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+  passwordInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.bg,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontSize: 14,
+    color: '#15263B',
+  },
+  eyeBtn: { paddingHorizontal: 12, paddingVertical: 9 },
 });

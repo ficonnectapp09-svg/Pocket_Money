@@ -3,7 +3,6 @@ import UserLayout, { ProtectedLayout } from '../components/layout/UserLayout';
 import LoginPage from '../modules/auth/LoginPage';
 import RegisterPage from '../modules/auth/RegisterPage';
 import DashboardPage from '../modules/dashboard/DashboardPage';
-import CategoriesPage from '../modules/categories/CategoriesPage';
 import ProjectsPage from '../modules/projects/ProjectsPage';
 import ProjectDetailPage from '../modules/projects/ProjectDetailPage';
 import SubmitLeadPage from '../modules/leads/SubmitLeadPage';
@@ -30,7 +29,6 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<DashboardPage />} />
-        <Route path="categories" element={<CategoriesPage />} />
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="projects/:id" element={<ProjectDetailPage />} />
         <Route path="leads/submit" element={<SubmitLeadPage />} />
