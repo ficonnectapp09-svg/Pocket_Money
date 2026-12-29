@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
+import { ArrowRight, Briefcase, CheckCircle2, Coins, FileText } from 'lucide-react';
 import { userService } from '../../services/userService';
+import StatusBadge from '../../components/common/StatusBadge';
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
@@ -9,47 +11,92 @@ export default function ProjectDetailPage() {
     queryFn: () => userService.getProjectById(id),
   });
 
-  if (isLoading) return <div className="py-12 text-center text-sm text-slate-500">Loading project...</div>;
-  if (isError) return <div className="p-6 text-rose-700">Failed to load project. <button onClick={refetch} className="underline">Retry</button></div>;
+  if (isLoading) return <div className="py-12 text-center text-sm text-[#64748B]">Loading project...</div>;
+  if (isError) {
+    return (
+      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-700">
+        Failed to load project. <button onClick={refetch} className="underline ml-1 cursor-pointer">Retry</button>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-      <div className="flex items-start justify-between gap-4">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-slate-500">{project.categoryId?.name}</p>
-          <h1 className="text-2xl font-bold text-slate-900 mt-1">{project.name}</h1>
-        </div>
-        {project.effectiveReward && (
-          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-right">
-            <p className="text-[11px] uppercase text-emerald-700 font-medium">Reward</p>
-            <p className="text-xl font-bold text-emerald-700">₹{project.effectiveReward.amount}</p>
+          <div className="flex items-center gap-2 text-xs font-medium text-[#64748B] mb-1">
+            <Link to="/projects" className="hover:text-[#047857]">Projects</Link>
+            <span>/</span>
+            <span className="text-[#101828] font-semibold">{project.projectCode}</span>
           </div>
-        )}
+          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#101828]">{project.name}</h1>
+        </div>
+        <StatusBadge status={project.status} />
       </div>
 
-      <p className="text-sm text-slate-700">{project.description}</p>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left 8 cols */}
+        <div className="lg:col-span-8 rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-5">
+          <div className="flex items-start gap-4">
+            {project.imageUrl || project.bannerUrl ? (
+              <img
+                src={project.imageUrl || project.bannerUrl}
+                alt={project.name}
+                className="h-20 w-24 rounded-xl object-cover border border-[#E2E8F0] shrink-0"
+              />
+            ) : (
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#047857]">
+                <Briefcase className="h-7 w-7" />
+              </div>
+            )}
+            <div>
+              <span className="inline-flex items-center rounded-md bg-[#047857] px-2.5 py-0.5 text-[11px] font-bold uppercase text-white">
+                {project.projectCode}
+              </span>
+              <p className="mt-2 text-sm text-[#64748B] leading-relaxed">
+                {project.description || 'Refer eligible customers for this project.'}
+              </p>
+            </div>
+          </div>
 
-      {project.eligibilityConditions && (
-        <div className="rounded-lg bg-slate-50 p-4 text-sm">
-          <p className="font-semibold text-slate-900">Eligibility Criteria</p>
-          <p className="mt-1 text-slate-600">{project.eligibilityConditions}</p>
+          {project.eligibilityConditions && (
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-sm">
+              <p className="flex items-center gap-2 font-bold text-[#101828]">
+                <CheckCircle2 className="h-4 w-4 text-[#047857]" /> Eligibility Criteria
+              </p>
+              <p className="mt-1.5 text-[#64748B]">{project.eligibilityConditions}</p>
+            </div>
+          )}
+
+          {project.termsAndConditions && (
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-sm">
+              <p className="flex items-center gap-2 font-bold text-[#101828]">
+                <FileText className="h-4 w-4 text-[#64748B]" /> Terms &amp; Conditions
+              </p>
+              <p className="mt-1.5 text-[#64748B]">{project.termsAndConditions}</p>
+            </div>
+          )}
         </div>
-      )}
 
-      {project.termsAndConditions && (
-        <div className="rounded-lg bg-slate-50 p-4 text-sm">
-          <p className="font-semibold text-slate-900">Terms & Conditions</p>
-          <p className="mt-1 text-slate-600">{project.termsAndConditions}</p>
+        {/* Right 4 cols */}
+        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#064E3B] to-[#032F29] p-6 text-white space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-200">Reward Per Lead</span>
+            <Coins className="h-5 w-5 text-[#FFC400]" />
+          </div>
+          <p className="text-3xl font-extrabold tabular-nums">
+            {project.effectiveReward ? `₹${project.effectiveReward.amount}` : 'Configured on Review'}
+          </p>
+          <p className="text-xs text-emerald-100 leading-relaxed">
+            Rewards are credited to your wallet immediately after Manager verification and approval.
+          </p>
+          <Link
+            to={`/leads/submit/${project._id}`}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFC400] px-5 py-3 text-sm font-bold text-[#032F29] hover:bg-[#eab308] transition"
+          >
+            Submit Customer Lead <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-      )}
-
-      <div className="pt-2">
-        <Link
-          to={`/leads/submit/${project._id}`}
-          className="inline-flex rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700"
-        >
-          Submit Customer Lead
-        </Link>
       </div>
     </div>
   );

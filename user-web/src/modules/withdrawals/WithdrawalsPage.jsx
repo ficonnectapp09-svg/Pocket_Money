@@ -41,98 +41,104 @@ export default function WithdrawalsPage() {
         <p className="text-sm text-[#64748B]">Request payouts to your verified bank account or UPI</p>
       </div>
 
-      {!canWithdraw ? (
-        <div className="max-w-lg rounded-2xl border border-amber-200 bg-[#FFFBEB] p-6 space-y-3">
-          <p className="text-sm font-semibold text-amber-800">
-            {vStatus === 'Pending Review'
-              ? 'Your bank details are under review. You can request a withdrawal after verification.'
-              : 'Add your bank details to request a withdrawal.'}
-          </p>
-          <Link
-            to="/bank-details"
-            className="inline-flex items-center rounded-full bg-[#064E3B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#032F29]"
-          >
-            {vStatus === 'Pending Review' ? 'View Bank Status' : 'Add Bank Details'}
-          </Link>
-        </div>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            mutation.mutate({ amount: Number(amount), payoutMethod });
-          }}
-          className="max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4"
-        >
-          <div className="flex justify-between items-center rounded-xl bg-[#ECFDF5] px-4 py-3 text-sm">
-            <span className="font-medium text-[#064E3B]">Available Balance</span>
-            <span className="font-extrabold text-[#047857] tabular-nums">₹{wallet?.availableBalance ?? 0}</span>
-          </div>
-          {error && <p className="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl">{error}</p>}
-          <div>
-            <label className="block text-xs font-bold text-[#101828] mb-1.5">Amount (INR)</label>
-            <input
-              required
-              type="number"
-              min={1}
-              placeholder="Enter amount"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-[#101828] mb-1.5">Payout Method</label>
-            <select
-              value={payoutMethod}
-              onChange={(e) => setPayoutMethod(e.target.value)}
-              className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left 5 cols: Request Form / Bank Status */}
+        <div className="lg:col-span-5">
+          {!canWithdraw ? (
+            <div className="rounded-2xl border border-amber-200 bg-[#FFFBEB] p-6 space-y-3">
+              <p className="text-sm font-semibold text-amber-800">
+                {vStatus === 'Pending Review'
+                  ? 'Your bank details are under review. You can request a withdrawal after verification.'
+                  : 'Add your bank details to request a withdrawal.'}
+              </p>
+              <Link
+                to="/bank-details"
+                className="inline-flex items-center rounded-full bg-[#064E3B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#032F29]"
+              >
+                {vStatus === 'Pending Review' ? 'View Bank Status' : 'Add Bank Details'}
+              </Link>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                mutation.mutate({ amount: Number(amount), payoutMethod });
+              }}
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4"
             >
-              <option value="BANK_TRANSFER">Bank Transfer (NEFT/IMPS)</option>
-              <option value="UPI">UPI</option>
-            </select>
-          </div>
-          <Button type="submit" variant="gold" disabled={mutation.isPending} className="w-full">
-            {mutation.isPending ? 'Submitting...' : 'Request Withdrawal'}
-          </Button>
-        </form>
-      )}
-
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E8F0] font-bold text-sm text-[#101828]">
-          Withdrawal History
+              <div className="flex justify-between items-center rounded-xl bg-[#ECFDF5] px-4 py-3 text-sm">
+                <span className="font-medium text-[#064E3B]">Available Balance</span>
+                <span className="font-extrabold text-[#047857] tabular-nums">₹{wallet?.availableBalance ?? 0}</span>
+              </div>
+              {error && <p className="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl">{error}</p>}
+              <div>
+                <label className="block text-xs font-bold text-[#101828] mb-1.5">Amount (INR)</label>
+                <input
+                  required
+                  type="number"
+                  min={1}
+                  placeholder="Enter amount"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#101828] mb-1.5">Payout Method</label>
+                <select
+                  value={payoutMethod}
+                  onChange={(e) => setPayoutMethod(e.target.value)}
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                >
+                  <option value="BANK_TRANSFER">Bank Transfer (NEFT/IMPS)</option>
+                  <option value="UPI">UPI</option>
+                </select>
+              </div>
+              <Button type="submit" variant="gold" disabled={mutation.isPending} className="w-full">
+                {mutation.isPending ? 'Submitting...' : 'Request Withdrawal'}
+              </Button>
+            </form>
+          )}
         </div>
-        {isLoading ? (
-          <p className="p-6 text-sm text-[#64748B]">Loading withdrawals...</p>
-        ) : !withdrawals.length ? (
-          <p className="p-8 text-center text-sm text-[#64748B]">No withdrawal requests yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[#F8FAFC] text-[11px] uppercase tracking-wider text-[#64748B]">
-                <tr>
-                  <th className="px-4 py-3">Withdrawal ID</th>
-                  <th className="px-4 py-3">Method</th>
-                  <th className="px-4 py-3 text-right">Amount</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">UTR / Reference</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {withdrawals.map((w) => (
-                  <tr key={w._id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#047857]">{w.withdrawalId}</td>
-                    <td className="px-4 py-3 text-[#101828]">{w.payoutMethod}</td>
-                    <td className="px-4 py-3 text-right font-bold text-[#101828] tabular-nums">₹{w.amount}</td>
-                    <td className="px-4 py-3"><StatusBadge status={w.status} /></td>
-                    <td className="px-4 py-3 text-xs text-[#64748B]">
-                      {w.paymentRecordId?.utrOrReference || w.rejectionReason || '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+
+        {/* Right 7 cols: Withdrawal History */}
+        <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E8F0] font-bold text-sm text-[#101828]">
+            Withdrawal History
           </div>
-        )}
+          {isLoading ? (
+            <p className="p-6 text-sm text-[#64748B]">Loading withdrawals...</p>
+          ) : !withdrawals.length ? (
+            <p className="p-8 text-center text-sm text-[#64748B]">No withdrawal requests yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#F8FAFC] text-[11px] uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th className="px-4 py-3">Withdrawal ID</th>
+                    <th className="px-4 py-3">Method</th>
+                    <th className="px-4 py-3 text-right">Amount</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">UTR / Reference</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {withdrawals.map((w) => (
+                    <tr key={w._id} className="hover:bg-[#F8FAFC]">
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#047857]">{w.withdrawalId}</td>
+                      <td className="px-4 py-3 text-[#101828]">{w.payoutMethod}</td>
+                      <td className="px-4 py-3 text-right font-bold text-[#101828] tabular-nums">₹{w.amount}</td>
+                      <td className="px-4 py-3"><StatusBadge status={w.status} /></td>
+                      <td className="px-4 py-3 text-xs text-[#64748B]">
+                        {w.paymentRecordId?.utrOrReference || w.rejectionReason || '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

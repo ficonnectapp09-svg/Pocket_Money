@@ -54,9 +54,10 @@ export default function SettingsPage() {
   if (isLoading) return <Loader label="Loading settings..." />;
 
   return (
-    <div className="space-y-5 max-w-xl">
+    <div className="space-y-6">
       <PageHeader title="Platform Settings" subtitle="Configure withdrawal limits and payout policies" breadcrumb={['Settings']} />
-      {msg && <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800">{msg}</div>}
+      {msg && <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-800">{msg}</div>}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -161,6 +162,7 @@ export default function SettingsPage() {
             {pwMutation.isPending ? 'Updating...' : 'Change Password'}
           </Button>
         </form>
+      </div>
       </div>
     </div>
   );

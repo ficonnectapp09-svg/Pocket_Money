@@ -14,7 +14,7 @@ export default function AdminLayout() {
       <div className="flex-1 h-[100dvh] min-w-0 min-h-0 flex flex-col overflow-hidden">
         <Topbar onMenuClick={() => setSidebarOpen(true)} />
         <main className="main-scroll flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overflow-x-hidden">
-          <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-[1600px]">
             <Outlet />
           </div>
         </main>

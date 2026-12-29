@@ -43,15 +43,18 @@ export default function ManagerPage() {
   if (isError) return <ErrorState message="Failed to load Manager account" onRetry={refetch} />;
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Single Common Manager</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Single Common Manager</h1>
         <p className="text-sm text-slate-500">
-          Platform rule: Exactly ONE Manager verifies leads across all categories and projects.
+          Platform rule: Exactly ONE Manager verifies leads across all active projects.
         </p>
       </div>
 
-      {msg && <div className="rounded-lg bg-indigo-50 border border-indigo-200 px-4 py-2 text-sm text-indigo-800">{msg}</div>}
+      {msg && <div className="rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-sm text-blue-800">{msg}</div>}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7">
 
       {!manager ? (
         <form
@@ -140,6 +143,20 @@ export default function ManagerPage() {
           </form>
         </div>
       )}
+        </div>
+
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+          <h2 className="text-base font-bold text-slate-900">Single-Manager Governance</h2>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Pocket Money enforces a single common Manager account platform-wide. All user-submitted leads and bank verification requests route to this centralized queue.
+          </p>
+          <ul className="space-y-2 text-xs text-slate-700 pt-2 border-t border-slate-100">
+            <li>• Lead Verification: Approve, Reject, Mark Duplicate, Request Info</li>
+            <li>• Bank Verification: Approve or Reject user bank/UPI updates</li>
+            <li>• Real-time Sync: Status changes reflect immediately across web &amp; mobile</li>
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }

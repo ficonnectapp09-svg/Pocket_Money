@@ -28,21 +28,27 @@ export default function ProfilePage() {
   });
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-        <h1 className="text-xl font-bold text-slate-900">Manager Profile</h1>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-600 pt-2">
-          <p><span className="font-medium text-slate-900">Name:</span> {user?.fullName}</p>
-          <p><span className="font-medium text-slate-900">Email:</span> {user?.email}</p>
-          <p><span className="font-medium text-slate-900">Mobile:</span> {user?.mobile || '—'}</p>
-          <p><span className="font-medium text-slate-900">Role:</span> Single Common Manager</p>
-          <p><span className="font-medium text-slate-900">Status:</span> {user?.status || 'ACTIVE'}</p>
-          <p><span className="font-medium text-slate-900">Approval Rate:</span> {dash?.approvalRate ?? 0}%</p>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-stone-900">Manager Profile &amp; Security</h1>
+        <p className="text-sm text-stone-500">Single Common Manager account details and password management</p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <h2 className="text-base font-semibold text-slate-900">Security &amp; Change Password</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="rounded-2xl border border-orange-100 bg-white p-6 space-y-4">
+          <h2 className="text-base font-bold text-stone-900">Account Overview</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-stone-600 pt-1">
+            <p><span className="font-semibold text-stone-900">Name:</span> {user?.fullName}</p>
+            <p><span className="font-semibold text-stone-900">Email:</span> {user?.email}</p>
+            <p><span className="font-semibold text-stone-900">Mobile:</span> {user?.mobile || '—'}</p>
+            <p><span className="font-semibold text-stone-900">Role:</span> Single Common Manager</p>
+            <p><span className="font-semibold text-stone-900">Status:</span> {user?.status || 'ACTIVE'}</p>
+            <p><span className="font-semibold text-stone-900">Approval Rate:</span> {dash?.approvalRate ?? 0}%</p>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-orange-100 bg-white p-6 space-y-4">
+          <h2 className="text-base font-bold text-stone-900">Security &amp; Change Password</h2>
         {pwMsg && <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800">{pwMsg}</div>}
         {pwErr && <div className="rounded-lg bg-rose-50 border border-rose-200 px-4 py-2 text-sm text-rose-700">{pwErr}</div>}
         <form
@@ -83,11 +89,12 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={pwMutation.isPending}
-            className="rounded-lg bg-[#082B50] px-4 py-2 text-sm font-semibold text-white hover:bg-[#145A91] disabled:opacity-50"
+            className="rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#9A3412] disabled:opacity-50 cursor-pointer transition"
           >
             {pwMutation.isPending ? 'Updating...' : 'Change Password'}
           </button>
         </form>
+        </div>
       </div>
     </div>
   );

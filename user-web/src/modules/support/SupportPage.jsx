@@ -22,63 +22,70 @@ export default function SupportPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold text-[#15263B]">Support & Help Desk</h1>
+      <div>
+        <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#101828]">Support &amp; Help Desk</h1>
+        <p className="text-sm text-[#64748B]">Raise a ticket or track responses from the support team</p>
+      </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          mutation.mutate(form);
-        }}
-        className="max-w-xl rounded-xl border border-slate-200 bg-white p-6 space-y-3"
-      >
-        <h2 className="text-sm font-semibold text-[#15263B]">Raise a Support Ticket</h2>
-        <input
-          required
-          placeholder="Subject"
-          value={form.subject}
-          onChange={(e) => setForm({ ...form, subject: e.target.value })}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-        />
-        <select
-          value={form.category}
-          onChange={(e) => setForm({ ...form, category: e.target.value })}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            mutation.mutate(form);
+          }}
+          className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4"
         >
-          <option value="GENERAL">General</option>
-          <option value="LEAD_VERIFICATION">Lead Verification</option>
-          <option value="WALLET_PAYOUT">Wallet & Payout</option>
-        </select>
-        <textarea
-          required
-          placeholder="Describe your issue..."
-          value={form.description}
-          onChange={(e) => setForm({ ...form, description: e.target.value })}
-          rows={3}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-        />
-        <Button type="submit" disabled={mutation.isPending}>Submit Ticket</Button>
-      </form>
+          <h2 className="text-base font-bold text-[#101828]">Raise a Support Ticket</h2>
+          <input
+            required
+            placeholder="Subject"
+            value={form.subject}
+            onChange={(e) => setForm({ ...form, subject: e.target.value })}
+            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-white focus:outline-none"
+          />
+          <select
+            value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}
+            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-white focus:outline-none"
+          >
+            <option value="GENERAL">General</option>
+            <option value="LEAD_VERIFICATION">Lead Verification</option>
+            <option value="WALLET_PAYOUT">Wallet &amp; Payout</option>
+          </select>
+          <textarea
+            required
+            placeholder="Describe your issue..."
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            rows={4}
+            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-white focus:outline-none"
+          />
+          <Button type="submit" disabled={mutation.isPending} className="w-full">
+            {mutation.isPending ? 'Submitting...' : 'Submit Ticket'}
+          </Button>
+        </form>
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-200 text-sm font-semibold text-[#15263B]">My Tickets</div>
-        {isLoading ? (
-          <p className="p-6 text-sm text-[#64748B]">Loading tickets...</p>
-        ) : !tickets.length ? (
-          <p className="p-6 text-sm text-[#64748B]">No support tickets yet.</p>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {tickets.map((t) => (
-              <li key={t._id} className="p-4 flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-mono text-[#64748B]">{t.ticketId}</p>
-                  <p className="text-sm font-semibold text-[#15263B]">{t.subject}</p>
-                  {t.adminReply && <p className="text-xs text-emerald-700 mt-1">Reply: {t.adminReply}</p>}
-                </div>
-                <StatusBadge status={t.status} />
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E8F0] text-sm font-bold text-[#101828]">My Tickets</div>
+          {isLoading ? (
+            <p className="p-6 text-sm text-[#64748B]">Loading tickets...</p>
+          ) : !tickets.length ? (
+            <p className="p-8 text-center text-sm text-[#64748B]">No support tickets yet.</p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {tickets.map((t) => (
+                <li key={t._id} className="p-4 flex items-start justify-between gap-4 hover:bg-[#F8FAFC]">
+                  <div>
+                    <p className="text-xs font-mono font-semibold text-[#047857]">{t.ticketId}</p>
+                    <p className="text-sm font-bold text-[#101828] mt-0.5">{t.subject}</p>
+                    {t.adminReply && <p className="text-xs text-[#047857] mt-1">Reply: {t.adminReply}</p>}
+                  </div>
+                  <StatusBadge status={t.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   );
