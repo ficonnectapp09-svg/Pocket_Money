@@ -86,9 +86,9 @@ export default function SubmitLeadPage() {
             key={label}
             className={`rounded-lg px-3 py-2 text-xs font-semibold border ${
               idx === step
-                ? 'bg-[#064E3B] text-[#FFC400] border-[#064E3B]'
+                ? 'bg-[#062B50] text-[#FFC900] border-[#062B50]'
                 : idx < step
-                ? 'bg-[#ECFDF5] text-[#047857] border-emerald-200'
+                ? 'bg-[#EFF6FF] text-[#145A91] border-blue-200'
                 : 'bg-white text-[#64748B] border-[#E2E8F0]'
             }`}
           >

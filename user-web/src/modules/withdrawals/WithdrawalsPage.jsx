@@ -66,9 +66,9 @@ export default function WithdrawalsPage() {
               }}
               className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4"
             >
-              <div className="flex justify-between items-center rounded-xl bg-[#ECFDF5] px-4 py-3 text-sm">
-                <span className="font-medium text-[#064E3B]">Available Balance</span>
-                <span className="font-extrabold text-[#047857] tabular-nums">₹{wallet?.availableBalance ?? 0}</span>
+              <div className="flex justify-between items-center rounded-xl bg-[#EFF6FF] px-4 py-3 text-sm">
+                <span className="font-medium text-[#062B50]">Available Balance</span>
+                <span className="font-extrabold text-[#145A91] tabular-nums">₹{wallet?.availableBalance ?? 0}</span>
               </div>
               {error && <p className="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl">{error}</p>}
               <div>
@@ -125,7 +125,7 @@ export default function WithdrawalsPage() {
                 <tbody className="divide-y divide-slate-100">
                   {withdrawals.map((w) => (
                     <tr key={w._id} className="hover:bg-[#F8FAFC]">
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#047857]">{w.withdrawalId}</td>
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#145A91]">{w.withdrawalId}</td>
                       <td className="px-4 py-3 text-[#101828]">{w.payoutMethod}</td>
                       <td className="px-4 py-3 text-right font-bold text-[#101828] tabular-nums">₹{w.amount}</td>
                       <td className="px-4 py-3"><StatusBadge status={w.status} /></td>

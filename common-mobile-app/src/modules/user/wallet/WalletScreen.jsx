@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowDown, BarChart3, ChevronRight, Landmark } from 'lucide-react-native';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import {
   EarnInput,
@@ -54,14 +55,38 @@ export default function WalletScreen({ navigation }) {
       <EarnWalletHeroCard
         label="Available Balance"
         amount={wallet?.availableBalance ?? 0}
-        subtitle={`Earned: ₹${wallet?.totalEarned ?? 0} • Reserved: ₹${wallet?.reservedWithdrawal ?? 0} • Paid: ₹${wallet?.totalWithdrawn ?? 0}`}
+        subtitle={`Reserved: ₹${wallet?.reservedWithdrawal ?? 0}`}
       />
 
-      <View style={styles.card}>
-        <View style={styles.rowBetween}>
-          <Text style={styles.sectionTitle}>Request Withdrawal</Text>
-          <EarnStatusBadge status={vStatus} />
+      {/* Pastel Summary Cards */}
+      <View style={styles.summaryRow}>
+        <View style={[styles.summaryCard, { backgroundColor: '#EFF6FF', borderColor: '#DBEAFE' }]}>
+          <BarChart3 size={20} color={USER_COLORS.blue} />
+          <Text style={styles.sumLbl}>Total Earnings</Text>
+          <Text style={styles.sumVal}>₹{Number(wallet?.totalEarned ?? 0).toLocaleString('en-IN')}</Text>
         </View>
+        <View style={[styles.summaryCard, { backgroundColor: '#FFFBEB', borderColor: '#FEF3C7' }]}>
+          <ArrowDown size={20} color={USER_COLORS.warning} />
+          <Text style={styles.sumLbl}>Total Withdrawn</Text>
+          <Text style={styles.sumVal}>₹{Number(wallet?.totalWithdrawn ?? 0).toLocaleString('en-IN')}</Text>
+        </View>
+      </View>
+
+      {/* Bank / UPI Details Shortcut */}
+      <TouchableOpacity style={styles.menuRow} onPress={() => navigation.navigate('BankDetails')}>
+        <View style={styles.menuLeft}>
+          <Landmark size={18} color={USER_COLORS.primary} />
+          <Text style={styles.menuLabel}>Bank / UPI Details</Text>
+        </View>
+        <View style={styles.menuRight}>
+          <EarnStatusBadge status={vStatus} />
+          <ChevronRight size={17} color={USER_COLORS.textSecondary} />
+        </View>
+      </TouchableOpacity>
+
+      {/* Withdraw Money Card */}
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>Withdraw Money</Text>
         {!canWithdraw ? (
           <View>
             <Text style={styles.note}>
@@ -118,6 +143,7 @@ export default function WalletScreen({ navigation }) {
         )}
       </View>
 
+      {/* Withdrawal History */}
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Withdrawal History</Text>
         {!withdrawals.length ? (
@@ -144,6 +170,31 @@ export default function WalletScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: USER_COLORS.bg, padding: 16 },
+  summaryRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  summaryCard: {
+    flex: 1,
+    borderRadius: USER_RADIUS.lg,
+    padding: 14,
+    alignItems: 'center',
+    borderWidth: 1,
+    gap: 4,
+  },
+  sumLbl: { fontSize: 11, fontWeight: '600', color: USER_COLORS.textSecondary, marginTop: 2 },
+  sumVal: { fontSize: 17, fontWeight: '800', color: USER_COLORS.textPrimary },
+  menuRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.lg,
+    padding: 14,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
+  menuLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  menuLabel: { fontSize: 14, fontWeight: '700', color: USER_COLORS.textPrimary },
+  menuRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   card: {
     backgroundColor: USER_COLORS.surface,
     borderRadius: USER_RADIUS.lg,
@@ -152,12 +203,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: USER_COLORS.borderMuted,
   },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: USER_COLORS.primary },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: USER_COLORS.primary, marginBottom: 12 },
   chipsRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   chip: {
     flex: 1,
-    backgroundColor: USER_COLORS.accentSoft,
+    backgroundColor: '#EFF6FF',
     borderRadius: USER_RADIUS.sm,
     paddingVertical: 8,
     alignItems: 'center',

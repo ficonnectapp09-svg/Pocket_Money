@@ -55,13 +55,13 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-r from-[#032F29] to-[#064E3B] p-6 text-white flex items-center gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFC400] text-lg font-extrabold text-[#032F29]">
+      <div className="rounded-2xl bg-gradient-to-r from-[#062B50] to-[#0B3B6E] p-6 text-white flex items-center gap-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFC900] text-lg font-extrabold text-[#062B50]">
           {(profile?.fullName || 'PM').slice(0, 2).toUpperCase()}
         </div>
         <div>
           <h1 className="text-xl font-extrabold">{profile?.fullName || 'Partner'}</h1>
-          <p className="text-xs text-emerald-200 mt-0.5">
+          <p className="text-xs text-slate-200 mt-0.5">
             ID: {profile?.userId} • Referral Code: {profile?.ownReferralCode}
           </p>
         </div>
@@ -80,7 +80,7 @@ export default function ProfilePage() {
 
         <form id="security" onSubmit={handlePasswordSubmit} className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-[#047857]" />
+            <Lock className="h-5 w-5 text-[#062B50]" />
             <h2 className="text-lg font-bold text-[#101828]">Security &amp; Change Password</h2>
           </div>
 
@@ -153,7 +153,7 @@ export default function ProfilePage() {
         <button
           type="submit"
           disabled={changePasswordMutation.isPending}
-          className="rounded-full bg-[#064E3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#032F29] disabled:opacity-60 transition cursor-pointer"
+          className="rounded-full bg-[#062B50] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#031D36] disabled:opacity-60 transition cursor-pointer"
         >
           {changePasswordMutation.isPending ? 'Updating...' : 'Update Password'}
         </button>

@@ -14,6 +14,7 @@ import {
   FileText,
   Send,
   Users,
+  Wallet,
 } from 'lucide-react-native';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import { useAuth } from '../../../context/AuthContext';
@@ -30,16 +31,16 @@ export default function UserDashboardScreen({ navigation }) {
   });
 
   if (isLoading) return <EarnSkeletonList count={5} />;
-  if (isError) return <EarnErrorState message="Unable to load your Pocket Earn home." onRetry={refetch} />;
+  if (isError) return <EarnErrorState message="Unable to load your home dashboard." onRetry={refetch} />;
 
   const wallet = data?.wallet || {};
   const leads = data?.leads || {};
 
   const kpis = [
-    { label: 'Total Referrals', value: leads.total ?? 0, icon: Users, bg: '#CCFBF1', color: '#0D9488' },
-    { label: 'Approved', value: leads.approved ?? 0, icon: CheckCircle2, bg: '#D1FAE5', color: '#059669' },
-    { label: 'Pending', value: leads.pending ?? 0, icon: Clock, bg: '#FEF3C7', color: '#D97706' },
-    { label: 'Earnings', value: `₹${Number(wallet.totalEarned ?? 0).toLocaleString('en-IN')}`, icon: Coins, bg: '#FEF9C3', color: '#CA8A04' },
+    { label: 'Total Referrals', value: leads.total ?? 0, icon: Users, bg: '#EFF6FF', color: '#2563EB' },
+    { label: 'Approved', value: leads.approved ?? 0, icon: CheckCircle2, bg: '#ECFDF5', color: '#16A34A' },
+    { label: 'Pending', value: leads.pending ?? 0, icon: Clock, bg: '#FFFBEB', color: '#D97706' },
+    { label: 'Total Earnings', value: `₹${Number(wallet.totalEarned ?? 0).toLocaleString('en-IN')}`, icon: Coins, bg: '#F5F3FF', color: '#7C3AED' },
   ];
 
   return (
@@ -49,52 +50,57 @@ export default function UserDashboardScreen({ navigation }) {
         contentContainerStyle={{ paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
       >
-        {/* Deep Emerald Hero Header */}
-        <View style={styles.emeraldHero}>
-          <View style={styles.topBar}>
-            <BrandLogo darkBackground width={132} height={22} />
-            <View style={styles.topActions}>
-              <TouchableOpacity style={styles.topIconBtn} onPress={() => navigation.navigate('Notifications')}>
-                <Bell size={17} color="#FFFFFF" />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.topAvatar} onPress={() => navigation.navigate('UserProfile')}>
-                <Text style={styles.topAvatarText}>{(user?.fullName || 'P').slice(0, 2).toUpperCase()}</Text>
-              </TouchableOpacity>
-            </View>
+        {/* Crisp White Top Bar */}
+        <View style={styles.topBar}>
+          <BrandLogo darkBackground={false} width={140} height={26} />
+          <View style={styles.topActions}>
+            <TouchableOpacity style={styles.topIconBtn} onPress={() => navigation.navigate('Notifications')}>
+              <Bell size={18} color={USER_COLORS.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.topAvatar} onPress={() => navigation.navigate('UserProfile')}>
+              <Text style={styles.topAvatarText}>{(user?.fullName || 'P').slice(0, 2).toUpperCase()}</Text>
+            </TouchableOpacity>
           </View>
+        </View>
 
+        {/* Deep Blue/Navy Hero Block with Embedded White Wallet Card */}
+        <View style={styles.navyHero}>
           <Text style={styles.greet}>Hi {user?.fullName?.split(' ')[0] || 'Partner'}!</Text>
-          <Text style={styles.subGreet}>Refer projects and earn rewards</Text>
+          <Text style={styles.subGreet}>Refer projects and earn real rewards.</Text>
 
-          {/* Wallet Balance Card */}
           <View style={styles.walletCard}>
             <View style={styles.walletTop}>
-              <View>
-                <Text style={styles.walletLbl}>Wallet Balance</Text>
-                <Text style={styles.walletVal}>
-                  {hideBalance ? '₹ •••••' : `₹${Number(wallet.availableBalance ?? 0).toLocaleString('en-IN')}`}
-                </Text>
+              <View style={styles.walletLeft}>
+                <View style={styles.walletIconBox}>
+                  <Wallet size={20} color={USER_COLORS.primary} />
+                </View>
+                <View>
+                  <Text style={styles.walletLbl}>Wallet Balance</Text>
+                  <Text style={styles.walletVal}>
+                    {hideBalance ? '₹ •••••' : `₹${Number(wallet.availableBalance ?? 0).toLocaleString('en-IN')}`}
+                  </Text>
+                </View>
               </View>
               <TouchableOpacity onPress={() => setHideBalance((v) => !v)} style={styles.eyeBtn}>
-                {hideBalance ? <EyeOff size={18} color="#A7F3D0" /> : <Eye size={18} color="#A7F3D0" />}
+                {hideBalance ? <EyeOff size={18} color="#64748B" /> : <Eye size={18} color="#64748B" />}
               </TouchableOpacity>
             </View>
 
             <View style={styles.walletBtns}>
               <TouchableOpacity style={styles.withdrawBtn} onPress={() => navigation.navigate('UserWallet')}>
-                <Send size={14} color="#064E3B" />
+                <Send size={14} color={USER_COLORS.primary} />
                 <Text style={styles.withdrawText}>Withdraw</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.historyBtn} onPress={() => navigation.navigate('UserWallet')}>
-                <FileText size={14} color="#FFFFFF" />
-                <Text style={styles.historyText}>Transaction History</Text>
+                <FileText size={14} color={USER_COLORS.primary} />
+                <Text style={styles.historyText}>Transactions</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
 
         <View style={styles.body}>
-          {/* 4 KPI Cards */}
+          {/* 4 Pastel KPI Cards */}
           <View style={styles.kpiGrid}>
             {kpis.map(({ label, value, icon: Icon, bg, color }) => (
               <TouchableOpacity key={label} style={styles.kpiCard} onPress={() => navigation.navigate('MyLeads')}>
@@ -102,8 +108,8 @@ export default function UserDashboardScreen({ navigation }) {
                   <Icon size={17} color={color} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.kpiLbl}>{label}</Text>
-                  <Text style={styles.kpiVal}>{value}</Text>
+                  <Text style={styles.kpiLbl} numberOfLines={1}>{label}</Text>
+                  <Text style={styles.kpiVal} numberOfLines={1}>{value}</Text>
                 </View>
               </TouchableOpacity>
             ))}
@@ -113,7 +119,7 @@ export default function UserDashboardScreen({ navigation }) {
           <View style={styles.secHeader}>
             <Text style={styles.secTitle}>Available Projects</Text>
             <TouchableOpacity onPress={() => navigation.navigate('UserProjects')}>
-              <Text style={styles.viewAll}>View All</Text>
+              <Text style={styles.viewAll}>View All →</Text>
             </TouchableOpacity>
           </View>
 
@@ -126,7 +132,7 @@ export default function UserDashboardScreen({ navigation }) {
                 onPress={() => navigation.navigate('ProjectDetail', { id: proj._id, name: proj.name })}
               >
                 <View style={styles.projIconBox}>
-                  <Briefcase size={22} color="#059669" />
+                  <Briefcase size={22} color={USER_COLORS.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.projName} numberOfLines={1}>{proj.name}</Text>
@@ -154,7 +160,7 @@ export default function UserDashboardScreen({ navigation }) {
             <View style={styles.secHeader}>
               <Text style={styles.secTitle}>Recent Referrals</Text>
               <TouchableOpacity onPress={() => navigation.navigate('MyLeads')}>
-                <Text style={styles.viewAll}>View All</Text>
+                <Text style={styles.viewAll}>View All →</Text>
               </TouchableOpacity>
             </View>
             {(data?.recentLeads || []).length === 0 ? (
@@ -188,49 +194,65 @@ export default function UserDashboardScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#064E3B' },
-  container: { flex: 1, backgroundColor: '#F0FDF4' },
-  emeraldHero: {
-    backgroundColor: '#064E3B',
+  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
+  container: { flex: 1, backgroundColor: USER_COLORS.bg },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 22,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: USER_COLORS.borderMuted,
   },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  topActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   topIconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
   topAvatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#059669',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: USER_COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#A7F3D0',
   },
   topAvatarText: { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
-  greet: { fontSize: 21, fontWeight: '800', color: '#FFFFFF', marginTop: 14 },
-  subGreet: { fontSize: 12, color: '#A7F3D0', marginTop: 2, marginBottom: 14 },
+  navyHero: {
+    backgroundColor: USER_COLORS.primary,
+    paddingHorizontal: 16,
+    paddingTop: 18,
+    paddingBottom: 22,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  greet: { fontSize: 22, fontWeight: '800', color: '#FFFFFF' },
+  subGreet: { fontSize: 12, color: '#CBD5E1', marginTop: 3, marginBottom: 16 },
   walletCard: {
-    backgroundColor: '#065F46',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(167,243,208,0.25)',
   },
   walletTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  walletLbl: { fontSize: 12, color: '#A7F3D0', fontWeight: '600' },
-  walletVal: { fontSize: 28, fontWeight: '800', color: '#FFFFFF', marginTop: 4 },
+  walletLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  walletIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#EFF6FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  walletLbl: { fontSize: 11, color: USER_COLORS.textSecondary, fontWeight: '600' },
+  walletVal: { fontSize: 24, fontWeight: '800', color: USER_COLORS.textPrimary, marginTop: 2 },
   eyeBtn: { padding: 6 },
   walletBtns: { flexDirection: 'row', gap: 10, marginTop: 14 },
   withdrawBtn: {
@@ -239,22 +261,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: USER_COLORS.accent,
     borderRadius: 999,
     paddingVertical: 10,
   },
-  withdrawText: { fontSize: 13, fontWeight: '800', color: '#064E3B' },
+  withdrawText: { fontSize: 13, fontWeight: '800', color: USER_COLORS.primary },
   historyBtn: {
-    flex: 1.2,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.22)',
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
     borderRadius: 999,
     paddingVertical: 10,
   },
-  historyText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
+  historyText: { fontSize: 13, fontWeight: '700', color: USER_COLORS.primary },
   body: { padding: 16 },
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
   kpiCard: {
@@ -273,7 +297,7 @@ const styles = StyleSheet.create({
   kpiVal: { fontSize: 16, fontWeight: '800', color: USER_COLORS.textPrimary, marginTop: 2 },
   secHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   secTitle: { fontSize: 15, fontWeight: '800', color: USER_COLORS.textPrimary },
-  viewAll: { fontSize: 12, fontWeight: '700', color: USER_COLORS.accent },
+  viewAll: { fontSize: 12, fontWeight: '700', color: USER_COLORS.blue },
   projCard: {
     width: 280,
     flexDirection: 'row',
@@ -288,20 +312,20 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 14,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#EFF6FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   projName: { fontSize: 14, fontWeight: '800', color: USER_COLORS.textPrimary },
   projDesc: { fontSize: 11, color: USER_COLORS.textSecondary, marginTop: 3 },
   projFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  rewardPill: { backgroundColor: '#DCFCE7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
-  rewardText: { fontSize: 10, fontWeight: '800', color: '#064E3B' },
+  rewardPill: { backgroundColor: '#FEF3C7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  rewardText: { fontSize: 10, fontWeight: '800', color: USER_COLORS.primary },
   goBtn: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#059669',
+    backgroundColor: USER_COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -318,18 +342,18 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F0FDF4',
+    borderTopColor: USER_COLORS.bg,
   },
   refAvatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#EFF6FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  refAvatarText: { fontSize: 13, fontWeight: '800', color: '#064E3B' },
-  refId: { fontSize: 11, fontWeight: '800', color: USER_COLORS.accent },
+  refAvatarText: { fontSize: 13, fontWeight: '800', color: USER_COLORS.primary },
+  refId: { fontSize: 11, fontWeight: '800', color: USER_COLORS.blue },
   refName: { fontSize: 13, fontWeight: '700', color: USER_COLORS.textPrimary },
   refProj: { fontSize: 11, color: USER_COLORS.textSecondary },
   empty: { fontSize: 12, color: USER_COLORS.textSecondary, textAlign: 'center', paddingVertical: 12 },

@@ -106,23 +106,23 @@ export default function UserLayout() {
     .join('');
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#F8FAFC] flex flex-col">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#F5F7FA] flex flex-col">
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-[#032F29]/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="relative z-10 w-72 bg-[#032F29] text-white flex flex-col h-full p-5">
+          <div className="fixed inset-0 bg-[#062B50]/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="relative z-10 w-72 bg-[#062B50] text-white flex flex-col h-full p-5">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <div className="flex items-center gap-2.5">
                 <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-8 w-8 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
                 <div>
                   <p className="text-xs font-extrabold tracking-wide text-white leading-tight">FORGE INDIA</p>
-                  <p className="text-[10px] font-bold tracking-widest text-[#FFC400] leading-tight">CONNECT</p>
+                  <p className="text-[10px] font-bold tracking-widest text-[#FFC900] leading-tight">CONNECT</p>
                 </div>
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg p-1.5 text-emerald-100 hover:bg-white/10 cursor-pointer"
+                className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -137,7 +137,7 @@ export default function UserLayout() {
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                        isActive ? 'bg-[#047857] text-white font-semibold' : 'text-emerald-100 hover:bg-white/10'
+                        isActive ? 'bg-[#FFC900] text-[#062B50] font-bold' : 'text-slate-200 hover:bg-white/10'
                       }`
                     }
                   >
@@ -157,31 +157,37 @@ export default function UserLayout() {
         </div>
       )}
 
-      {/* Sticky 72px Header */}
-      <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] w-full shrink-0 bg-[#032F29] text-white border-b border-white/10">
+      {/* Crisp White Sticky Header */}
+      <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] w-full shrink-0 bg-white text-[#0F172A] border-b border-[#E2E8F0] shadow-2xs">
         <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-10">
           {/* Left: Logo + Tagline */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-xl p-1.5 sm:p-2 text-emerald-100 hover:bg-white/10 lg:hidden cursor-pointer shrink-0"
+              className="rounded-xl p-1.5 sm:p-2 text-[#062B50] hover:bg-slate-100 lg:hidden cursor-pointer shrink-0"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
             <BackButton />
-            <Link to="/" className="flex items-center gap-2 min-w-0">
-              <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
+            <Link to="/" className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/forge-logo.jpg"
+                alt="Forge India Connect"
+                className="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover ring-1 ring-[#E2E8F0] shrink-0"
+              />
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-bold tracking-tight text-white leading-none truncate">Forge India Connect</p>
-                <p className="text-[9px] sm:text-[10px] font-medium text-emerald-200/80 mt-0.5 leading-none truncate">
-                  Pocket Money • Refer &amp; Earn
+                <p className="text-xs sm:text-sm font-extrabold tracking-tight text-[#062B50] leading-none truncate">
+                  Pocket Money
+                </p>
+                <p className="text-[9px] sm:text-[11px] font-medium text-[#64748B] mt-0.5 leading-none truncate">
+                  Refer • Connect • Earn
                 </p>
               </div>
             </Link>
           </div>
 
-          {/* Centre: Outline Icon Navigation */}
+          {/* Centre: Outline Icon Navigation with Forge Yellow Active Pill */}
           <nav className="hidden lg:flex items-center gap-1">
             {TOP_NAV.map(({ to, label, icon: Icon }) => (
               <NavLink
@@ -189,10 +195,10 @@ export default function UserLayout() {
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                  `inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all ${
                     isActive
-                      ? 'bg-[#047857] text-white shadow-xs ring-1 ring-white/15'
-                      : 'text-emerald-100/90 hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#FFC900] text-[#062B50] shadow-2xs'
+                      : 'text-[#475569] hover:bg-slate-100 hover:text-[#062B50]'
                   }`
                 }
               >
@@ -206,25 +212,25 @@ export default function UserLayout() {
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <form
               onSubmit={handleSearch}
-              className="hidden xl:flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 w-64 focus-within:bg-white/15 focus-within:border-emerald-300/40 transition"
+              className="hidden xl:flex items-center gap-2 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-1.5 w-60 focus-within:border-[#145A91] focus-within:bg-white transition"
             >
-              <Search className="h-3.5 w-3.5 text-emerald-200 shrink-0" />
+              <Search className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search projects, leads..."
-                className="w-full bg-transparent text-xs text-white placeholder:text-emerald-100/60 focus:outline-none"
+                className="w-full bg-transparent text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
               />
-              <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-100">
-                Ctrl + K
+              <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-[#64748B]">
+                Ctrl+K
               </span>
             </form>
 
             <Link
               to="/notifications"
-              className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/10 text-emerald-100 hover:bg-white/20 transition shrink-0"
+              className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#062B50] hover:bg-slate-100 transition shrink-0"
               aria-label="Notifications"
             >
               <Bell className="h-4 w-4" />
@@ -239,24 +245,24 @@ export default function UserLayout() {
               <button
                 type="button"
                 onClick={() => setDropdownOpen((v) => !v)}
-                className="flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-2 sm:pl-1.5 sm:pr-3 hover:bg-white/20 transition cursor-pointer"
+                className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1.5 sm:pr-2.5 hover:bg-slate-100 transition cursor-pointer"
               >
-                <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#047857] text-xs font-bold text-white ring-1 ring-white/20">
+                <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#062B50] text-xs font-bold text-white">
                   {initials}
                 </div>
                 <div className="hidden sm:block text-left">
-                  <p className="text-xs font-bold text-white leading-tight max-w-[120px] truncate">
+                  <p className="text-xs font-bold text-[#0F172A] leading-tight max-w-[120px] truncate">
                     {user?.fullName || 'Partner'}
                   </p>
-                  <p className="text-[10px] text-emerald-200 leading-tight">Partner</p>
+                  <p className="text-[10px] text-[#64748B] leading-tight">Partner</p>
                 </div>
-                <ChevronDown className={`h-3.5 w-3.5 text-emerald-200 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`h-3.5 w-3.5 text-[#64748B] transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl text-[#101828] z-50">
+                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl text-[#0F172A] z-50">
                   <div className="px-3 py-2 border-b border-[#E2E8F0] mb-1">
-                    <p className="text-xs font-bold text-[#101828] truncate">{user?.fullName}</p>
+                    <p className="text-xs font-bold text-[#0F172A] truncate">{user?.fullName}</p>
                     <p className="text-[11px] text-[#64748B] truncate">{user?.mobile || user?.email}</p>
                   </div>
                   {DROPDOWN_ITEMS.map(({ to, label, icon: Icon }) => (
@@ -264,7 +270,7 @@ export default function UserLayout() {
                       key={to}
                       to={to}
                       onClick={() => setDropdownOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#101828] hover:bg-[#ECFDF5] hover:text-[#047857] transition"
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#EFF6FF] hover:text-[#062B50] transition"
                     >
                       <Icon className="h-4 w-4 text-[#64748B]" />
                       {label}

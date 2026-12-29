@@ -82,7 +82,7 @@ export default function RegisterScreen({ navigation }) {
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <View style={styles.brandBanner}>
             <BrandLogo darkBackground width={180} height={32} />
-            <Text style={styles.bannerTag}>Partner Onboarding • Pocket Earn</Text>
+            <Text style={styles.bannerTag}>Partner Onboarding • Pocket Money</Text>
           </View>
 
           <View style={styles.card}>
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: USER_COLORS.primary },
   scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 20 },
   brandBanner: { alignItems: 'center', marginBottom: 20 },
-  bannerTag: { color: '#A7F3D0', fontSize: 12, fontWeight: '700', marginTop: 6 },
+  bannerTag: { color: '#FFC900', fontSize: 12, fontWeight: '700', marginTop: 6 },
   card: { backgroundColor: USER_COLORS.surface, borderRadius: USER_RADIUS.xl, padding: 22 },
   title: { fontSize: 22, fontWeight: '800', color: USER_COLORS.textPrimary },
   subtitle: { fontSize: 13, color: USER_COLORS.textSecondary, marginTop: 4, marginBottom: 18 },
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   mockOtpBox: {
-    backgroundColor: USER_COLORS.accentSoft,
+    backgroundColor: '#FEF3C7',
     borderWidth: 1,
     borderColor: USER_COLORS.accent,
     borderRadius: USER_RADIUS.md,
@@ -193,5 +193,5 @@ const styles = StyleSheet.create({
   mockOtpText: { color: USER_COLORS.primary, fontSize: 15, fontWeight: '800', letterSpacing: 1 },
   otpActions: { flexDirection: 'row', gap: 10, marginTop: 10 },
   loginLink: { marginTop: 16, alignItems: 'center' },
-  loginLinkText: { fontSize: 13, fontWeight: '700', color: USER_COLORS.accent },
+  loginLinkText: { fontSize: 13, fontWeight: '700', color: USER_COLORS.blue },
 });

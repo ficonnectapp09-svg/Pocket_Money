@@ -33,31 +33,31 @@ export default function WalletPage() {
         </Link>
       </div>
 
-      {/* Premium Emerald Balance Hero */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#064E3B] to-[#032F29] p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      {/* Deep Navy Balance Hero */}
+      <div className="rounded-2xl bg-gradient-to-br from-[#062B50] to-[#031D36] p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-200">
-            <Wallet className="h-4 w-4 text-[#FFC400]" /> Available Withdrawal Balance
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+            <Wallet className="h-4 w-4 text-[#FFC900]" /> Available Withdrawal Balance
           </div>
-          <p className="mt-2 text-4xl font-extrabold tabular-nums">
+          <p className="mt-2 text-4xl font-extrabold text-[#FFC900] tabular-nums">
             ₹{Number(wallet?.availableBalance ?? 0).toLocaleString('en-IN')}
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="rounded-xl bg-white/10 px-4 py-3">
-            <p className="text-[11px] text-emerald-200">Total Earned</p>
+            <p className="text-[11px] text-slate-300">Total Earned</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalEarned ?? 0}</p>
           </div>
           <div className="rounded-xl bg-white/10 px-4 py-3">
-            <p className="text-[11px] text-emerald-200">Pending</p>
-            <p className="mt-1 text-lg font-bold tabular-nums text-[#FFC400]">₹{wallet?.pendingRewards ?? 0}</p>
+            <p className="text-[11px] text-slate-300">Pending</p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-[#FFC900]">₹{wallet?.pendingRewards ?? 0}</p>
           </div>
           <div className="rounded-xl bg-white/10 px-4 py-3">
-            <p className="text-[11px] text-emerald-200">Reserved</p>
+            <p className="text-[11px] text-slate-300">Reserved</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.reservedWithdrawal ?? 0}</p>
           </div>
           <div className="rounded-xl bg-white/10 px-4 py-3">
-            <p className="text-[11px] text-emerald-200">Withdrawn</p>
+            <p className="text-[11px] text-slate-300">Withdrawn</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalWithdrawn ?? 0}</p>
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function WalletPage() {
               <tbody className="divide-y divide-slate-100">
                 {txns.map((t) => (
                   <tr key={t._id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#047857]">{t.transactionId}</td>
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#145A91]">{t.transactionId}</td>
                     <td className="px-4 py-3 font-semibold text-[#101828]">{t.type}</td>
                     <td className="px-4 py-3 text-[#64748B]">{t.description}</td>
                     <td className="px-4 py-3 text-right font-bold text-[#047857] tabular-nums">₹{t.amount}</td>

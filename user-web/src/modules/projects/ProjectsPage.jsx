@@ -51,7 +51,7 @@ export default function ProjectsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search projects by name or code..."
-            className="w-full rounded-full border border-[#E2E8F0] bg-white pl-10 pr-4 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:outline-none"
+            className="w-full rounded-full border border-[#E2E8F0] bg-white pl-10 pr-4 py-2.5 text-sm text-[#0F172A] focus:border-[#145A91] focus:outline-none"
           />
         </div>
       </div>
@@ -65,11 +65,11 @@ export default function ProjectsPage() {
           {filtered.map((p) => (
             <div
               key={p._id}
-              className="rounded-2xl border border-[#E2E8F0] bg-white p-5 flex flex-col justify-between hover:border-[#047857]/50 hover:shadow-sm transition"
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-5 flex flex-col justify-between hover:border-[#145A91]/50 hover:shadow-sm transition"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="inline-flex items-center rounded-md bg-[#047857] px-2.5 py-0.5 text-[11px] font-bold uppercase text-white">
+                  <span className="inline-flex items-center rounded-md bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#145A91]">
                     {p.projectCode}
                   </span>
                   <StatusBadge status={p.status} />
@@ -83,12 +83,12 @@ export default function ProjectsPage() {
                       className="h-16 w-20 rounded-xl object-cover border border-[#E2E8F0] shrink-0"
                     />
                   ) : (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#047857]">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#062B50]">
                       <Briefcase className="h-7 w-7" />
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-bold text-[#101828]">{p.name}</h2>
+                    <h2 className="text-base font-bold text-[#0F172A]">{p.name}</h2>
                     <p className="mt-1 text-xs text-[#64748B] line-clamp-3">
                       {p.description || p.eligibilityConditions || 'Refer eligible customers for this project.'}
                     </p>
@@ -96,9 +96,9 @@ export default function ProjectsPage() {
                 </div>
 
                 {p.effectiveReward && (
-                  <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#FFFBEB] border border-amber-200/70 px-3 py-2">
+                  <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#FEF9C3] border border-amber-200/80 px-3 py-2">
                     <Coins className="h-4 w-4 text-amber-600 shrink-0" />
-                    <span className="text-xs font-bold text-[#101828] tabular-nums">
+                    <span className="text-xs font-bold text-[#062B50] tabular-nums">
                       Reward: ₹{p.effectiveReward.amount} / Lead
                     </span>
                   </div>
@@ -106,12 +106,12 @@ export default function ProjectsPage() {
               </div>
 
               <div className="mt-4 pt-3.5 border-t border-slate-100 flex justify-between items-center">
-                <Link to={`/projects/${p._id}`} className="text-xs font-semibold text-[#64748B] hover:text-[#101828]">
+                <Link to={`/projects/${p._id}`} className="text-xs font-semibold text-[#64748B] hover:text-[#062B50]">
                   View Details
                 </Link>
                 <Link
                   to={`/leads/submit/${p._id}`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#064E3B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#032F29] transition"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#062B50] px-4 py-2 text-xs font-semibold text-white hover:bg-[#031D36] transition"
                 >
                   Refer Now <ArrowRight className="h-3.5 w-3.5" />
                 </Link>

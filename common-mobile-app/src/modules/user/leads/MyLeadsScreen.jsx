@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react-native';
+import { ChevronRight, Plus, Search, User } from 'lucide-react-native';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import {
   EarnEmptyState,
@@ -20,16 +20,6 @@ import {
   EarnStatusBadge,
 } from '../../../components/user/PocketEarnUI';
 import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
-
-const STATUS_FILTERS = [
-  { label: 'All', value: 'ALL' },
-  { label: 'Pending', value: 'Pending' },
-  { label: 'Under Verification', value: 'Under Verification' },
-  { label: 'Approved', value: 'Approved' },
-  { label: 'Rejected', value: 'Rejected' },
-  { label: 'Duplicate', value: 'Duplicate' },
-  { label: 'Info Needed', value: 'Additional Information Required' },
-];
 
 export default function MyLeadsScreen({ navigation }) {
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -43,15 +33,25 @@ export default function MyLeadsScreen({ navigation }) {
   const leads = useMemo(() => (Array.isArray(data) ? data : data?.items || []), [data]);
 
   const counts = useMemo(() => {
-    const c = { total: leads.length, pending: 0, approved: 0, rejected: 0 };
+    const c = { total: leads.length, pending: 0, approved: 0, rejected: 0, duplicate: 0 };
     leads.forEach((l) => {
       if (['Pending', 'Submitted', 'Pending Assignment', 'Under Verification', 'Additional Information Required'].includes(l.status)) {
         c.pending += 1;
       } else if (l.status === 'Approved') c.approved += 1;
-      else if (['Rejected', 'Duplicate'].includes(l.status)) c.rejected += 1;
+      else if (l.status === 'Rejected') c.rejected += 1;
+      else if (l.status === 'Duplicate') c.duplicate += 1;
     });
     return c;
   }, [leads]);
+
+  const STATUS_FILTERS = [
+    { label: `All (${counts.total})`, value: 'ALL' },
+    { label: `Approved (${counts.approved})`, value: 'Approved' },
+    { label: `Pending (${counts.pending})`, value: 'Pending' },
+    { label: 'Rejected', value: 'Rejected' },
+    { label: 'Duplicate', value: 'Duplicate' },
+    { label: 'Info Needed', value: 'Additional Information Required' },
+  ];
 
   const filtered = useMemo(() => {
     return leads.filter((l) => {
@@ -59,7 +59,7 @@ export default function MyLeadsScreen({ navigation }) {
         statusFilter === 'ALL'
           ? true
           : statusFilter === 'Pending'
-          ? ['Pending', 'Submitted', 'Pending Assignment'].includes(l.status)
+          ? ['Pending', 'Submitted', 'Pending Assignment', 'Under Verification'].includes(l.status)
           : l.status === statusFilter;
 
       const q = searchText.trim().toLowerCase();
@@ -89,30 +89,16 @@ export default function MyLeadsScreen({ navigation }) {
           <Search size={16} color={USER_COLORS.textSecondary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search referral ID, customer, project..."
+            placeholder="Search by Lead ID or customer..."
             placeholderTextColor={USER_COLORS.textSecondary}
             value={searchText}
             onChangeText={setSearchText}
           />
         </View>
         <TouchableOpacity style={styles.addBtn} onPress={() => navigation.navigate('SubmitLead')}>
-          <Plus size={18} color={USER_COLORS.white} />
+          <Plus size={18} color={USER_COLORS.primary} />
           <Text style={styles.addBtnText}>Refer</Text>
         </TouchableOpacity>
-      </View>
-
-      <View style={styles.summaryRow}>
-        {[
-          { label: 'Total', val: counts.total, color: USER_COLORS.primary },
-          { label: 'In Review', val: counts.pending, color: USER_COLORS.warning },
-          { label: 'Approved', val: counts.approved, color: USER_COLORS.success },
-          { label: 'Closed', val: counts.rejected, color: USER_COLORS.danger },
-        ].map((s) => (
-          <View key={s.label} style={styles.summaryPill}>
-            <Text style={[styles.sumVal, { color: s.color }]}>{s.val}</Text>
-            <Text style={styles.sumLbl}>{s.label}</Text>
-          </View>
-        ))}
       </View>
 
       <ScrollView
@@ -160,47 +146,38 @@ export default function MyLeadsScreen({ navigation }) {
           </View>
         }
         renderItem={({ item }) => {
-          const mobile = item.customer?.mobile ? `••••••${String(item.customer.mobile).slice(-4)}` : '—';
           const rewardAmt = item.rewardSnapshot?.amount ?? 0;
-          const rewardStatus = item.rewardCredited
-            ? 'Credited'
-            : ['Rejected', 'Duplicate', 'Cancelled'].includes(item.status)
-            ? 'Not Credited'
-            : 'Pending';
           return (
             <TouchableOpacity
               activeOpacity={0.85}
               style={styles.card}
               onPress={() => navigation.navigate('LeadDetail', { leadId: item._id })}
             >
-              <View style={styles.cardTop}>
-                <Text style={styles.leadId}>{item.leadId}</Text>
-                <EarnStatusBadge status={item.status} />
-              </View>
-              <Text style={styles.customerName}>
-                {item.customer?.fullName || 'Customer'} ({mobile})
-              </Text>
-              <Text style={styles.projectName}>{item.projectId?.name || 'Project'}</Text>
-              {item.duplicateReason ? (
-                <Text style={styles.dupText} numberOfLines={2}>
-                  Duplicate Reason: {item.duplicateReason}
-                </Text>
-              ) : item.publicRemarks ? (
-                <Text style={styles.remarkText} numberOfLines={1}>
-                  {item.publicRemarks}
-                </Text>
-              ) : null}
-              <View style={styles.cardFooter}>
-                <Text style={styles.dateText}>
-                  {new Date(item.createdAt).toLocaleDateString('en-IN', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </Text>
-                <Text style={styles.rewardText}>
-                  ₹{rewardAmt} • {rewardStatus} →
-                </Text>
+              <View style={styles.cardRow}>
+                <View style={styles.avatar}>
+                  <User size={18} color={USER_COLORS.blue} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.leadId}>{item.leadId}</Text>
+                  <Text style={styles.customerName}>{item.customer?.fullName || 'Customer'}</Text>
+                  <Text style={styles.projectName}>{item.projectId?.name || 'Project'}</Text>
+                  <Text style={styles.dateText}>
+                    {new Date(item.createdAt).toLocaleString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </Text>
+                </View>
+                <View style={styles.rightCol}>
+                  <EarnStatusBadge status={item.status} />
+                  <View style={styles.amtRow}>
+                    <Text style={styles.rewardText}>₹{rewardAmt}</Text>
+                    <ChevronRight size={15} color={USER_COLORS.textSecondary} />
+                  </View>
+                </View>
               </View>
             </TouchableOpacity>
           );
@@ -234,30 +211,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  addBtnText: { fontSize: 13, fontWeight: '800', color: USER_COLORS.white },
-  summaryRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, marginTop: 10 },
-  summaryPill: {
-    flex: 1,
-    backgroundColor: USER_COLORS.surface,
-    borderRadius: USER_RADIUS.md,
-    paddingVertical: 8,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: USER_COLORS.borderMuted,
-  },
-  sumVal: { fontSize: 16, fontWeight: '800' },
-  sumLbl: { fontSize: 10, color: USER_COLORS.textSecondary, fontWeight: '600' },
-  filterRow: { maxHeight: 42, marginTop: 10 },
+  addBtnText: { fontSize: 13, fontWeight: '800', color: USER_COLORS.primary },
+  filterRow: { maxHeight: 44, marginTop: 10 },
   pill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
     borderRadius: 999,
     backgroundColor: USER_COLORS.surface,
     borderWidth: 1,
     borderColor: USER_COLORS.borderMuted,
   },
-  pillActive: { backgroundColor: USER_COLORS.accent, borderColor: USER_COLORS.accent },
-  pillText: { fontSize: 12, fontWeight: '600', color: USER_COLORS.textPrimary },
+  pillActive: { backgroundColor: USER_COLORS.primary, borderColor: USER_COLORS.primary },
+  pillText: { fontSize: 12, fontWeight: '700', color: USER_COLORS.textPrimary },
   pillTextActive: { color: USER_COLORS.white },
   card: {
     backgroundColor: USER_COLORS.surface,
@@ -267,21 +232,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: USER_COLORS.borderMuted,
   },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  leadId: { fontSize: 11, fontWeight: '800', color: USER_COLORS.accent },
-  customerName: { fontSize: 15, fontWeight: '800', color: USER_COLORS.textPrimary, marginTop: 5 },
-  projectName: { fontSize: 12, color: USER_COLORS.textSecondary, marginTop: 2 },
-  dupText: { fontSize: 12, color: USER_COLORS.danger, marginTop: 6, fontWeight: '600' },
-  remarkText: { fontSize: 12, color: USER_COLORS.primary, marginTop: 6, fontStyle: 'italic' },
-  cardFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#EFF6FF',
     alignItems: 'center',
-    marginTop: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: USER_COLORS.bg,
+    justifyContent: 'center',
   },
-  dateText: { fontSize: 11, color: USER_COLORS.textSecondary },
-  rewardText: { fontSize: 12, fontWeight: '800', color: USER_COLORS.primary },
+  leadId: { fontSize: 11, fontWeight: '800', color: USER_COLORS.blue },
+  customerName: { fontSize: 15, fontWeight: '800', color: USER_COLORS.textPrimary, marginTop: 1 },
+  projectName: { fontSize: 12, color: USER_COLORS.textSecondary, marginTop: 1 },
+  dateText: { fontSize: 10, color: USER_COLORS.textSecondary, marginTop: 3 },
+  rightCol: { alignItems: 'flex-end', gap: 8 },
+  amtRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  rewardText: { fontSize: 14, fontWeight: '800', color: USER_COLORS.textPrimary },
 });

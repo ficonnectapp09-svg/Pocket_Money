@@ -45,12 +45,12 @@ export default function ProjectDetailPage() {
                 className="h-20 w-24 rounded-xl object-cover border border-[#E2E8F0] shrink-0"
               />
             ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#047857]">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#062B50]">
                 <Briefcase className="h-7 w-7" />
               </div>
             )}
             <div>
-              <span className="inline-flex items-center rounded-md bg-[#047857] px-2.5 py-0.5 text-[11px] font-bold uppercase text-white">
+              <span className="inline-flex items-center rounded-md bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#145A91]">
                 {project.projectCode}
               </span>
               <p className="mt-2 text-sm text-[#64748B] leading-relaxed">
@@ -79,20 +79,20 @@ export default function ProjectDetailPage() {
         </div>
 
         {/* Right 4 cols */}
-        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#064E3B] to-[#032F29] p-6 text-white space-y-4">
+        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#062B50] to-[#031D36] p-6 text-white space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-200">Reward Per Lead</span>
-            <Coins className="h-5 w-5 text-[#FFC400]" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">Reward Per Lead</span>
+            <Coins className="h-5 w-5 text-[#FFC900]" />
           </div>
-          <p className="text-3xl font-extrabold tabular-nums">
+          <p className="text-3xl font-extrabold text-[#FFC900] tabular-nums">
             {project.effectiveReward ? `₹${project.effectiveReward.amount}` : 'Configured on Review'}
           </p>
-          <p className="text-xs text-emerald-100 leading-relaxed">
+          <p className="text-xs text-slate-200 leading-relaxed">
             Rewards are credited to your wallet immediately after Manager verification and approval.
           </p>
           <Link
             to={`/leads/submit/${project._id}`}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFC400] px-5 py-3 text-sm font-bold text-[#032F29] hover:bg-[#eab308] transition"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFC900] px-5 py-3 text-sm font-extrabold text-[#062B50] hover:bg-[#eab800] transition"
           >
             Submit Customer Lead <ArrowRight className="h-4 w-4" />
           </Link>

@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Briefcase, ClipboardList, Home, User, Wallet } from 'lucide-react-native';
+import { Briefcase, Home, User, Users, Wallet } from 'lucide-react-native';
 import UserDashboardScreen from '../modules/user/dashboard/UserDashboardScreen';
 import ProjectsScreen from '../modules/user/projects/ProjectsScreen';
 import MyLeadsScreen from '../modules/user/leads/MyLeadsScreen';
@@ -12,14 +12,14 @@ import { USER_COLORS } from '../theme/userTokens';
 
 const Tab = createBottomTabNavigator();
 
-function EarnTabIcon({ focused, children }) {
+function NavTabIcon({ focused, children }) {
   return (
     <View
       style={{
         paddingHorizontal: 14,
         paddingVertical: 5,
-        borderRadius: 999,
-        backgroundColor: focused ? USER_COLORS.accentSoft : 'transparent',
+        borderRadius: 12,
+        backgroundColor: focused ? '#FEF3C7' : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -34,7 +34,7 @@ export default function UserTabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: USER_COLORS.primary,
+        tabBarActiveTintColor: '#D97706',
         tabBarInactiveTintColor: USER_COLORS.textSecondary,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700', marginBottom: 2 },
         tabBarStyle: {
@@ -64,9 +64,9 @@ export default function UserTabNavigator() {
           title: 'Home',
           headerShown: false,
           tabBarIcon: ({ color, size, focused }) => (
-            <EarnTabIcon focused={focused}>
-              <Home color={focused ? USER_COLORS.accent : color} size={size} />
-            </EarnTabIcon>
+            <NavTabIcon focused={focused}>
+              <Home color={focused ? '#D97706' : color} size={size} />
+            </NavTabIcon>
           ),
         }}
       />
@@ -76,9 +76,9 @@ export default function UserTabNavigator() {
         options={{
           title: 'Projects',
           tabBarIcon: ({ color, size, focused }) => (
-            <EarnTabIcon focused={focused}>
-              <Briefcase color={focused ? USER_COLORS.accent : color} size={size} />
-            </EarnTabIcon>
+            <NavTabIcon focused={focused}>
+              <Briefcase color={focused ? '#D97706' : color} size={size} />
+            </NavTabIcon>
           ),
         }}
       />
@@ -88,9 +88,9 @@ export default function UserTabNavigator() {
         options={{
           title: 'Referrals',
           tabBarIcon: ({ color, size, focused }) => (
-            <EarnTabIcon focused={focused}>
-              <ClipboardList color={focused ? USER_COLORS.accent : color} size={size} />
-            </EarnTabIcon>
+            <NavTabIcon focused={focused}>
+              <Users color={focused ? '#D97706' : color} size={size} />
+            </NavTabIcon>
           ),
         }}
       />
@@ -100,9 +100,9 @@ export default function UserTabNavigator() {
         options={{
           title: 'Wallet',
           tabBarIcon: ({ color, size, focused }) => (
-            <EarnTabIcon focused={focused}>
-              <Wallet color={focused ? USER_COLORS.accent : color} size={size} />
-            </EarnTabIcon>
+            <NavTabIcon focused={focused}>
+              <Wallet color={focused ? '#D97706' : color} size={size} />
+            </NavTabIcon>
           ),
         }}
       />
@@ -112,9 +112,9 @@ export default function UserTabNavigator() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size, focused }) => (
-            <EarnTabIcon focused={focused}>
-              <User color={focused ? USER_COLORS.accent : color} size={size} />
-            </EarnTabIcon>
+            <NavTabIcon focused={focused}>
+              <User color={focused ? '#D97706' : color} size={size} />
+            </NavTabIcon>
           ),
         }}
       />

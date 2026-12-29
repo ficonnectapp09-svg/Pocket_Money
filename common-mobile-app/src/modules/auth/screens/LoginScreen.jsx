@@ -32,8 +32,8 @@ export default function LoginScreen({ navigation }) {
           <View style={styles.brandBanner}>
             <BrandLogo darkBackground width={192} height={34} />
             <View style={styles.tagPill}>
-              <Sparkles size={13} color="#A7F3D0" />
-              <Text style={styles.bannerTag}>POCKET EARN • REFER &amp; EARN</Text>
+              <Sparkles size={13} color="#FFC900" />
+              <Text style={styles.bannerTag}>POCKET MONEY • REFER &amp; EARN</Text>
             </View>
           </View>
 
@@ -102,12 +102,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginTop: 10,
-    backgroundColor: 'rgba(5, 150, 105, 0.28)',
+    backgroundColor: 'rgba(255, 201, 0, 0.16)',
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 999,
   },
-  bannerTag: { color: '#A7F3D0', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
+  bannerTag: { color: '#FFC900', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
   card: { backgroundColor: USER_COLORS.surface, borderRadius: USER_RADIUS.xl, padding: 22 },
   title: { fontSize: 22, fontWeight: '800', color: USER_COLORS.textPrimary },
   subtitle: { fontSize: 13, color: USER_COLORS.textSecondary, marginTop: 4, marginBottom: 18 },
@@ -132,5 +132,5 @@ const styles = StyleSheet.create({
   },
   demoButtonText: { fontSize: 12, fontWeight: '700', color: USER_COLORS.primary },
   registerLink: { marginTop: 16, alignItems: 'center' },
-  registerLinkText: { fontSize: 13, fontWeight: '700', color: USER_COLORS.accent },
+  registerLinkText: { fontSize: 13, fontWeight: '700', color: USER_COLORS.blue },
 });

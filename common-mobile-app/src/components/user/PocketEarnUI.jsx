@@ -20,7 +20,7 @@ export function EarnPrimaryButton({ title, onPress, disabled = false, loading = 
       style={[styles.primaryBtn, (disabled || loading) && styles.disabled, style]}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={USER_COLORS.white} />
+        <ActivityIndicator size="small" color={USER_COLORS.primary} />
       ) : (
         <Text style={styles.primaryBtnText}>{title}</Text>
       )}
@@ -60,8 +60,8 @@ export function EarnStatusBadge({ status }) {
     bg = USER_COLORS.dangerBg;
     color = USER_COLORS.danger;
   } else if (['Duplicate'].includes(label)) {
-    bg = USER_COLORS.infoBg;
-    color = USER_COLORS.info;
+    bg = '#F3E8FF';
+    color = '#7C3AED';
   }
 
   return (
@@ -143,11 +143,19 @@ export function EarnWalletHeroCard({
   secondaryLabel,
   onSecondaryPress,
 }) {
+  const [hidden, setHidden] = useState(false);
   return (
     <View style={styles.heroCard}>
       <View style={styles.decorOrb} />
-      <Text style={styles.heroLabel}>{label}</Text>
-      <Text style={styles.heroValue}>₹{Number(amount || 0).toLocaleString('en-IN')}</Text>
+      <View style={styles.heroTop}>
+        <Text style={styles.heroLabel}>{label}</Text>
+        <TouchableOpacity onPress={() => setHidden((v) => !v)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          {hidden ? <EyeOff size={18} color="#CBD5E1" /> : <Eye size={18} color="#CBD5E1" />}
+        </TouchableOpacity>
+      </View>
+      <Text style={styles.heroValue}>
+        {hidden ? '₹ •••••' : `₹${Number(amount || 0).toLocaleString('en-IN')}`}
+      </Text>
       {subtitle ? <Text style={styles.heroSub}>{subtitle}</Text> : null}
 
       {(primaryLabel || secondaryLabel) && (
@@ -223,7 +231,7 @@ export function EarnEmptyState({ title = 'Nothing here yet', subtitle = 'Start r
   return (
     <View style={styles.stateBox}>
       <View style={styles.stateIcon}>
-        <Inbox size={26} color={USER_COLORS.accent} />
+        <Inbox size={26} color={USER_COLORS.primary} />
       </View>
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateSub}>{subtitle}</Text>
@@ -260,19 +268,19 @@ export function EarnSkeletonList({ count = 4 }) {
 const styles = StyleSheet.create({
   primaryBtn: {
     backgroundColor: USER_COLORS.accent,
-    borderRadius: USER_RADIUS.lg,
+    borderRadius: 999,
     paddingVertical: 13,
     paddingHorizontal: 18,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
   },
-  primaryBtnText: { color: USER_COLORS.white, fontSize: 14, fontWeight: '700' },
+  primaryBtnText: { color: USER_COLORS.primary, fontSize: 14, fontWeight: '800' },
   secondaryBtn: {
     backgroundColor: USER_COLORS.surface,
     borderWidth: 1,
     borderColor: USER_COLORS.border,
-    borderRadius: USER_RADIUS.lg,
+    borderRadius: 999,
     paddingVertical: 12,
     paddingHorizontal: 18,
     alignItems: 'center',
@@ -303,7 +311,7 @@ const styles = StyleSheet.create({
     backgroundColor: USER_COLORS.surfaceMuted,
   },
   inputMultiline: { minHeight: 88, textAlignVertical: 'top' },
-  inputFocused: { borderColor: USER_COLORS.accent, backgroundColor: USER_COLORS.surface },
+  inputFocused: { borderColor: USER_COLORS.blue, backgroundColor: USER_COLORS.surface },
   inputError: { borderColor: USER_COLORS.danger },
   fieldError: { fontSize: 11, color: USER_COLORS.danger, marginTop: 4, fontWeight: '600' },
   pwdRow: {
@@ -329,26 +337,27 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: 'rgba(5, 150, 105, 0.25)',
+    backgroundColor: 'rgba(20, 90, 145, 0.35)',
     top: -40,
     right: -30,
   },
-  heroLabel: { fontSize: 12, fontWeight: '700', color: '#A7F3D0', letterSpacing: 0.4 },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  heroLabel: { fontSize: 12, fontWeight: '700', color: '#CBD5E1', letterSpacing: 0.4 },
   heroValue: { fontSize: 32, fontWeight: '800', color: USER_COLORS.white, marginTop: 6 },
-  heroSub: { fontSize: 12, color: '#D1FAE5', marginTop: 4 },
+  heroSub: { fontSize: 12, color: '#CBD5E1', marginTop: 4 },
   heroBtns: { flexDirection: 'row', gap: 10, marginTop: 16 },
   heroPrimaryBtn: {
     flex: 1,
     backgroundColor: USER_COLORS.accent,
-    borderRadius: USER_RADIUS.md,
+    borderRadius: 999,
     paddingVertical: 11,
     alignItems: 'center',
   },
-  heroPrimaryText: { color: USER_COLORS.white, fontSize: 13, fontWeight: '800' },
+  heroPrimaryText: { color: USER_COLORS.primary, fontSize: 13, fontWeight: '800' },
   heroSecBtn: {
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.14)',
-    borderRadius: USER_RADIUS.md,
+    borderRadius: 999,
     paddingVertical: 11,
     alignItems: 'center',
   },
@@ -373,7 +382,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 18,
-    backgroundColor: USER_COLORS.accentSoft,
+    backgroundColor: USER_COLORS.infoBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -387,6 +396,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: USER_COLORS.borderMuted,
   },
-  skeletonLg: { height: 14, width: '65%', borderRadius: 6, backgroundColor: USER_COLORS.accentSoft, marginBottom: 8 },
+  skeletonLg: { height: 14, width: '65%', borderRadius: 6, backgroundColor: USER_COLORS.infoBg, marginBottom: 8 },
   skeletonSm: { height: 10, width: '40%', borderRadius: 6, backgroundColor: USER_COLORS.bg },
 });

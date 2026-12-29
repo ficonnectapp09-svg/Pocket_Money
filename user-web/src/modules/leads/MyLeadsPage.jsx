@@ -51,7 +51,7 @@ export default function MyLeadsPage() {
 
         <Link
           to="/leads/submit"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#064E3B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#032F29] transition"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#062B50] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#031D36] transition"
         >
           <Plus className="h-4 w-4" /> Submit a Referral
         </Link>
@@ -77,8 +77,8 @@ export default function MyLeadsPage() {
               onClick={() => setStatusFilter(s)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 statusFilter === s
-                  ? 'bg-[#047857] text-white'
-                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#047857]'
+                  ? 'bg-[#FFC900] text-[#062B50] font-bold'
+                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#062B50]'
               }`}
             >
               {s === 'Additional Information Required' ? 'Info Needed' : s}
@@ -108,7 +108,7 @@ export default function MyLeadsPage() {
             <tbody className="divide-y divide-slate-100">
               {filtered.map((l) => (
                 <tr key={l._id} className="hover:bg-[#F8FAFC] transition">
-                  <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#047857]">{l.leadId}</td>
+                  <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#145A91]">{l.leadId}</td>
                   <td className="px-4 py-3.5 font-semibold text-[#101828]">
                     <span className="inline-flex items-center gap-1.5">
                       <User className="h-3.5 w-3.5 text-[#64748B]" />

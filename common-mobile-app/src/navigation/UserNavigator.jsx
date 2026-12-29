@@ -28,11 +28,11 @@ export default function UserNavigator() {
       })}
     >
       <Stack.Screen name="UserTabs" component={UserTabNavigator} options={{ headerShown: false }} />
-      <Stack.Screen name="SubmitLead" component={SubmitLeadScreen} options={{ title: 'Submit Referral' }} />
+      <Stack.Screen name="SubmitLead" component={SubmitLeadScreen} options={{ title: 'Submit a Referral' }} />
       <Stack.Screen name="LeadDetail" component={LeadDetailScreen} options={{ title: 'Referral Details' }} />
       <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={{ title: 'Project Details' }} />
-      <Stack.Screen name="UserWallet" component={WalletScreen} options={{ title: 'Wallet & Withdrawals' }} />
-      <Stack.Screen name="BankDetails" component={BankDetailsScreen} options={{ title: 'Bank & UPI Details' }} />
+      <Stack.Screen name="UserWallet" component={WalletScreen} options={{ title: 'My Wallet' }} />
+      <Stack.Screen name="BankDetails" component={BankDetailsScreen} options={{ title: 'Bank / UPI Details' }} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Notifications' }} />
       <Stack.Screen name="Support" component={SupportScreen} options={{ title: 'Support & Help' }} />
     </Stack.Navigator>

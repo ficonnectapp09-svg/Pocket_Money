@@ -98,7 +98,7 @@ export default function BankDetailsPage() {
           )}
 
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#047857]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#145A91]">
               <Landmark className="h-4 w-4" /> Saved Bank Account
             </div>
             {bank.accountNumberMasked ? (
@@ -114,11 +114,11 @@ export default function BankDetailsPage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-emerald-100 bg-[#ECFDF5] p-5 text-xs text-[#064E3B] space-y-1.5">
+          <div className="rounded-2xl border border-blue-100 bg-[#EFF6FF] p-5 text-xs text-[#062B50] space-y-1.5">
             <p className="flex items-center gap-1.5 font-bold">
-              <ShieldCheck className="h-4 w-4 text-[#047857]" /> Verification Policy
+              <ShieldCheck className="h-4 w-4 text-[#145A91]" /> Verification Policy
             </p>
-            <p className="text-[#047857]">
+            <p className="text-[#145A91]">
               Ensure account holder name matches your registered profile. All payout changes require single Manager review.
             </p>
           </div>

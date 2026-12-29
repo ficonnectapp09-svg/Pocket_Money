@@ -70,17 +70,17 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#032F29] via-[#064E3B] to-[#032F29] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#062B50] via-[#0B3B6E] to-[#031D36] flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl border border-white/15 bg-white p-8 shadow-2xl">
-        <div className="rounded-2xl bg-[#032F29] px-4 py-3.5 mb-6 flex items-center justify-between">
+        <div className="rounded-2xl bg-[#062B50] px-4 py-3.5 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
             <div>
               <p className="text-xs font-extrabold tracking-wide text-white leading-tight">FORGE INDIA</p>
-              <p className="text-[10px] font-bold tracking-widest text-[#FFC400] leading-tight">CONNECT</p>
+              <p className="text-[10px] font-bold tracking-widest text-[#FFC900] leading-tight">CONNECT</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC400]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
             <Sparkles className="h-3 w-3" /> Onboarding
           </span>
         </div>
@@ -178,7 +178,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-xs text-[#64748B]">
           Already have an account?{' '}
-          <Link to="/login" className="font-bold text-[#047857] hover:underline">
+          <Link to="/login" className="font-bold text-[#145A91] hover:underline">
             Sign in
           </Link>
         </p>

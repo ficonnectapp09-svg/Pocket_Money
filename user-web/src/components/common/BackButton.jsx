@@ -28,7 +28,7 @@ export default function BackButton({ fallback }) {
       onClick={handleBack}
       aria-label="Go Back"
       title="Go Back"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 active:scale-95 transition cursor-pointer shrink-0"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#062B50] hover:bg-[#EFF6FF] active:scale-95 transition cursor-pointer shrink-0"
     >
       <ArrowLeft className="h-4 w-4" />
     </button>
