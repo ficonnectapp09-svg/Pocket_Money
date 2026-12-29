@@ -215,7 +215,7 @@ export default function AdminDrawerNavigator() {
               ),
       })}
     >
-      <Drawer.Screen name="Home" component={AdminTabNavigator} options={{ title: 'Forge India Connect' }} />
+      <Drawer.Screen name="Home" component={AdminTabNavigator} options={{ headerShown: false }} />
       <Drawer.Screen name="Projects" component={ProjectsScreen} />
       <Drawer.Screen name="Rewards" component={RewardsScreen} options={{ title: 'Dynamic Rewards' }} />
       <Drawer.Screen name="Manager" component={ManagerScreen} options={{ title: 'Single Manager' }} />

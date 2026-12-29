@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Crown,
   LogOut,
+  Menu,
   Users,
 } from 'lucide-react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -73,7 +74,16 @@ export default function DashboardScreen({ navigation }) {
         {/* Deep Navy Hero Header */}
         <View style={styles.navyHero}>
           <View style={styles.heroTopBar}>
-            <BrandLogo darkBackground width={132} height={22} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <TouchableOpacity
+                style={styles.heroIconBtn}
+                onPress={() => navigation.getParent()?.openDrawer?.()}
+                accessibilityLabel="Open navigation drawer"
+              >
+                <Menu size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+              <BrandLogo darkBackground width={132} height={22} />
+            </View>
             <View style={styles.heroActions}>
               <TouchableOpacity style={styles.heroIconBtn} onPress={() => navigation.navigate('Notifications')}>
                 <Bell size={17} color="#FFFFFF" />
@@ -126,7 +136,7 @@ export default function DashboardScreen({ navigation }) {
                   <Icon size={17} color={color} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.kpiLbl} numberOfLines={1}>{label}</Text>
+                  <Text style={styles.kpiLbl} numberOfLines={2}>{label}</Text>
                   <Text style={styles.kpiVal} numberOfLines={1}>{value}</Text>
                 </View>
               </TouchableOpacity>
@@ -294,7 +304,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   kpiIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  kpiLbl: { fontSize: 11, color: COLORS.textSecondary, fontWeight: '600' },
+  kpiLbl: { fontSize: 10.5, lineHeight: 13, color: COLORS.textSecondary, fontWeight: '600' },
   kpiVal: { fontSize: 16, fontWeight: '800', color: COLORS.textPrimary, marginTop: 2 },
   card: {
     backgroundColor: '#FFFFFF',

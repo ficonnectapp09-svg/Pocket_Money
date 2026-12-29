@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Banknote, ClipboardList, LayoutDashboard, Menu, Users } from 'lucide-react-native';
@@ -35,8 +35,21 @@ export default function AdminTabNavigator() {
   const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
+      screenOptions={({ navigation }) => ({
+        headerShown: true,
+        headerStyle: { backgroundColor: COLORS.surface, elevation: 0, shadowOpacity: 0 },
+        headerTitleAlign: 'center',
+        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: COLORS.primary },
+        headerTintColor: COLORS.primary,
+        headerLeft: () => (
+          <TouchableOpacity
+            onPress={() => navigation.getParent()?.openDrawer?.()}
+            style={{ paddingHorizontal: 14, paddingVertical: 8 }}
+            accessibilityLabel="Open menu"
+          >
+            <Menu color={COLORS.primary} size={22} />
+          </TouchableOpacity>
+        ),
         tabBarActiveTintColor: COLORS.accent,
         tabBarInactiveTintColor: COLORS.textSecondary,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700', marginBottom: 2 },
@@ -48,13 +61,14 @@ export default function AdminTabNavigator() {
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 6,
         },
-      }}
+      })}
     >
       <Tab.Screen
         name="DashboardTab"
         component={DashboardScreen}
         options={{
           title: 'Dashboard',
+          headerShown: false,
           tabBarIcon: ({ color, size, focused }) => (
             <ExecTabIcon focused={focused}>
               <LayoutDashboard color={color} size={size} />
