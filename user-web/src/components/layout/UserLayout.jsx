@@ -106,14 +106,20 @@ export default function UserLayout() {
     .join('');
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#F8FAFC] flex flex-col">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#F8FAFC] flex flex-col">
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-[#032F29]/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
           <aside className="relative z-10 w-72 bg-[#032F29] text-white flex flex-col h-full p-5">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <img src="/logo.svg" alt="Pocket Money" className="h-8 w-auto object-contain" />
+              <div className="flex items-center gap-2.5">
+                <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-8 w-8 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
+                <div>
+                  <p className="text-xs font-extrabold tracking-wide text-white leading-tight">FORGE INDIA</p>
+                  <p className="text-[10px] font-bold tracking-widest text-[#FFC400] leading-tight">CONNECT</p>
+                </div>
+              </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
                 className="rounded-lg p-1.5 text-emerald-100 hover:bg-white/10 cursor-pointer"
@@ -152,24 +158,24 @@ export default function UserLayout() {
       )}
 
       {/* Sticky 72px Header */}
-      <header className="sticky top-0 z-30 h-[72px] shrink-0 bg-[#032F29] text-white border-b border-white/10">
-        <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] w-full shrink-0 bg-[#032F29] text-white border-b border-white/10">
+        <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-10">
           {/* Left: Logo + Tagline */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-xl p-2 text-emerald-100 hover:bg-white/10 lg:hidden cursor-pointer"
+              className="rounded-xl p-1.5 sm:p-2 text-emerald-100 hover:bg-white/10 lg:hidden cursor-pointer shrink-0"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
             <BackButton />
-            <Link to="/" className="flex items-center gap-2.5">
-              <img src="/logo.svg" alt="Pocket Money" className="h-9 w-auto object-contain" />
-              <div className="hidden sm:block">
-                <p className="text-sm font-bold tracking-tight text-white leading-none">Pocket Money</p>
-                <p className="text-[10px] font-medium text-emerald-200/80 mt-0.5 leading-none">
-                  Refer • Connect • Earn
+            <Link to="/" className="flex items-center gap-2 min-w-0">
+              <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-bold tracking-tight text-white leading-none truncate">Forge India Connect</p>
+                <p className="text-[9px] sm:text-[10px] font-medium text-emerald-200/80 mt-0.5 leading-none truncate">
+                  Pocket Money • Refer &amp; Earn
                 </p>
               </div>
             </Link>
@@ -197,7 +203,7 @@ export default function UserLayout() {
           </nav>
 
           {/* Right: Search + Notifications + Profile Dropdown */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <form
               onSubmit={handleSearch}
               className="hidden xl:flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 w-64 focus-within:bg-white/15 focus-within:border-emerald-300/40 transition"
@@ -218,7 +224,7 @@ export default function UserLayout() {
 
             <Link
               to="/notifications"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-emerald-100 hover:bg-white/20 transition"
+              className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/10 text-emerald-100 hover:bg-white/20 transition shrink-0"
               aria-label="Notifications"
             >
               <Bell className="h-4 w-4" />
@@ -233,9 +239,9 @@ export default function UserLayout() {
               <button
                 type="button"
                 onClick={() => setDropdownOpen((v) => !v)}
-                className="flex items-center gap-2.5 rounded-full bg-white/10 py-1 pl-1.5 pr-3 hover:bg-white/20 transition cursor-pointer"
+                className="flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-2 sm:pl-1.5 sm:pr-3 hover:bg-white/20 transition cursor-pointer"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#047857] text-xs font-bold text-white ring-1 ring-white/20">
+                <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#047857] text-xs font-bold text-white ring-1 ring-white/20">
                   {initials}
                 </div>
                 <div className="hidden sm:block text-left">
@@ -283,8 +289,8 @@ export default function UserLayout() {
       </header>
 
       {/* Main Content */}
-      <main className="main-scroll flex-1">
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 py-6">
+      <main className="main-scroll flex-1 w-full min-w-0">
+        <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-6 lg:px-10 py-5 sm:py-6">
           <Outlet />
         </div>
       </main>

@@ -61,7 +61,13 @@ export function Sidebar({ open, onClose }) {
         }`}
       >
         <div className="h-[72px] shrink-0 flex items-center justify-between px-6 border-b border-orange-950/20 bg-[#5C1D0C]">
-          <img src="/logo.svg" alt="Pocket Money" className="h-9 w-auto object-contain" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold tracking-wide text-white leading-tight truncate">FORGE INDIA</p>
+              <p className="text-[10px] font-bold tracking-widest text-[#FFC900] leading-tight">CONNECT</p>
+            </div>
+          </div>
           <button onClick={onClose} className="rounded-lg p-1 text-white/80 hover:bg-white/10 lg:hidden cursor-pointer">
             <X className="h-5 w-5" />
           </button>
@@ -145,12 +151,12 @@ export function Topbar({ onMenuClick }) {
   };
 
   return (
-    <header className="h-[72px] shrink-0 border-b border-orange-950/20 bg-[#5C1D0C] text-white px-4 sm:px-6 flex items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
-        <button onClick={onMenuClick} className="rounded-xl p-2 text-orange-100 hover:bg-white/10 lg:hidden cursor-pointer">
+    <header className="h-[64px] sm:h-[72px] w-full shrink-0 border-b border-orange-950/20 bg-[#5C1D0C] text-white px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button onClick={onMenuClick} className="rounded-xl p-1.5 sm:p-2 text-orange-100 hover:bg-white/10 lg:hidden cursor-pointer shrink-0">
           <Menu className="h-5 w-5" />
         </button>
-        <div className="rounded-xl bg-white/10 text-white">
+        <div className="rounded-xl bg-white/10 text-white shrink-0">
           <BackButton />
         </div>
         <form
@@ -257,8 +263,8 @@ export default function ManagerLayout() {
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 h-[100dvh] min-w-0 min-h-0 flex flex-col overflow-hidden">
         <Topbar onMenuClick={() => setSidebarOpen(true)} />
-        <main className="main-scroll flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overflow-x-hidden">
-          <div className="mx-auto max-w-[1600px]">
+        <main className="main-scroll flex-1 w-full min-h-0 min-w-0 p-3 sm:p-6 overflow-y-auto overflow-x-hidden">
+          <div className="mx-auto w-full max-w-[1600px]">
             <Outlet />
           </div>
         </main>

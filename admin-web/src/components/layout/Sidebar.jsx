@@ -49,7 +49,13 @@ export default function Sidebar({ open, onClose }) {
         }`}
       >
         <div className="h-16 shrink-0 flex items-center justify-between px-6 border-b border-white/10">
-          <img src="/logo.svg" alt="Pocket Money" className="h-9 w-auto object-contain" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold tracking-wide text-white leading-tight truncate">FORGE INDIA</p>
+              <p className="text-[10px] font-bold tracking-widest text-[#FFC900] leading-tight">CONNECT</p>
+            </div>
+          </div>
           <button
             onClick={onClose}
             className="rounded-lg p-1 text-white/70 hover:bg-white/10 lg:hidden cursor-pointer"

@@ -275,7 +275,7 @@ export default function DashboardPage() {
       {/* 3. AVAILABLE PROJECTS (65%) + QUICK ACTIONS & INFO BANNER (35%) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left ~65%: Available Projects */}
-        <div className="lg:col-span-8 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+        <div className="lg:col-span-8 min-w-0 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Award className="h-5 w-5 text-[#047857]" />
@@ -394,7 +394,7 @@ export default function DashboardPage() {
 
       {/* 4. RECENT REFERRALS TABLE (65%) + REFERRAL PERFORMANCE (35%) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+        <div className="lg:col-span-8 min-w-0 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-[#047857]" />

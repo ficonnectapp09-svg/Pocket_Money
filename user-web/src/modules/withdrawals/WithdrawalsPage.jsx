@@ -102,7 +102,7 @@ export default function WithdrawalsPage() {
         </div>
 
         {/* Right 7 cols: Withdrawal History */}
-        <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
           <div className="px-5 py-4 border-b border-[#E2E8F0] font-bold text-sm text-[#101828]">
             Withdrawal History
           </div>

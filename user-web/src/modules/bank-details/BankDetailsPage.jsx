@@ -125,7 +125,7 @@ export default function BankDetailsPage() {
         </div>
 
         {/* Right 7 cols: Form */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 min-w-0">
           {!pendingReq ? (
             <form onSubmit={handleSubmit} className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4">
               <h2 className="text-base font-bold text-[#101828]">

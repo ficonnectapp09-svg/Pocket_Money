@@ -65,7 +65,7 @@ export default function SupportPage() {
           </Button>
         </form>
 
-        <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
           <div className="px-5 py-4 border-b border-[#E2E8F0] text-sm font-bold text-[#101828]">My Tickets</div>
           {isLoading ? (
             <p className="p-6 text-sm text-[#64748B]">Loading tickets...</p>

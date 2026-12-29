@@ -54,7 +54,7 @@ export default function LeadDetailPage() {
       {/* Balanced Two-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column (~60%) */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 min-w-0 space-y-5">
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
               <div>

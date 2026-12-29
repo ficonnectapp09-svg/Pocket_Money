@@ -197,7 +197,7 @@ export default function DashboardPage() {
 
       {/* Recent Leads & Recent Withdrawals */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-slate-900">Recent Leads</h3>
             <Link to="/leads" className="text-xs font-semibold text-[#2563EB] hover:underline">View All</Link>
@@ -232,7 +232,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-slate-900">Recent Withdrawals</h3>
             <Link to="/withdrawals" className="text-xs font-semibold text-[#2563EB] hover:underline">View All</Link>

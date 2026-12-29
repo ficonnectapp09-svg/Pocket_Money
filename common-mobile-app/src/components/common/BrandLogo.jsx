@@ -1,35 +1,31 @@
 import React from 'react';
-import Svg, { Rect, Path, Circle, Text as SvgText } from 'react-native-svg';
+import { Image, StyleSheet, Text, View } from 'react-native';
+
+const LOGO_ASSET = require('../../assets/forge-logo.jpg');
 
 export default function BrandLogo({ darkBackground = true, width = 180, height = 32 }) {
+  const iconSize = Math.max(26, Math.min(height + 4, 38));
   const primaryTextColor = darkBackground ? '#FFFFFF' : '#082B50';
   const secondaryTextColor = darkBackground ? '#FFC900' : '#145A91';
 
   return (
-    <Svg width={width} height={height} viewBox="0 0 260 44" fill="none">
-      <Rect x="2" y="4" width="36" height="36" rx="8" fill="#FFC900" />
-      <Path d="M12 13H28V18H17V21H25V26H17V33H12V13Z" fill="#082B50" />
-      <Circle cx="27" cy="29" r="3.5" fill="#145A91" />
-      <SvgText
-        x="48"
-        y="21"
-        fontSize="14"
-        fontWeight="800"
-        letterSpacing="1"
-        fill={primaryTextColor}
-      >
-        FORGE INDIA
-      </SvgText>
-      <SvgText
-        x="48"
-        y="35"
-        fontSize="11"
-        fontWeight="700"
-        letterSpacing="2"
-        fill={secondaryTextColor}
-      >
-        CONNECT
-      </SvgText>
-    </Svg>
+    <View style={[styles.row, { minWidth: Math.min(width, 160) }]}>
+      <Image
+        source={LOGO_ASSET}
+        style={[styles.img, { width: iconSize, height: iconSize, borderRadius: iconSize / 2 }]}
+        resizeMode="cover"
+      />
+      <View>
+        <Text style={[styles.title, { color: primaryTextColor }]}>FORGE INDIA</Text>
+        <Text style={[styles.sub, { color: secondaryTextColor }]}>CONNECT</Text>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  img: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' },
+  title: { fontSize: 12, fontWeight: '800', letterSpacing: 0.7, lineHeight: 14 },
+  sub: { fontSize: 9, fontWeight: '700', letterSpacing: 1.6, lineHeight: 12 },
+});

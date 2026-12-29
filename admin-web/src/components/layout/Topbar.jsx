@@ -49,16 +49,16 @@ export default function Topbar({ onMenuClick }) {
   };
 
   return (
-    <header className="h-[72px] shrink-0 bg-[#061830] border-b border-white/10 px-4 sm:px-6 flex items-center justify-between gap-4 text-white">
-      <div className="flex items-center gap-3">
+    <header className="h-[64px] sm:h-[72px] w-full shrink-0 bg-[#061830] border-b border-white/10 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 text-white">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           onClick={onMenuClick}
-          className="rounded-xl p-2 text-slate-200 hover:bg-white/10 lg:hidden cursor-pointer"
+          className="rounded-xl p-1.5 sm:p-2 text-slate-200 hover:bg-white/10 lg:hidden cursor-pointer shrink-0"
           aria-label="Open navigation"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <div className="rounded-xl bg-white/10 text-white">
+        <div className="rounded-xl bg-white/10 text-white shrink-0">
           <BackButton />
         </div>
         <form
