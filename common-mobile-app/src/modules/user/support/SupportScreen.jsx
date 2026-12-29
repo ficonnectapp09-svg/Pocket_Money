@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
-import { PrimaryButton, StatusBadge } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS } from '../../../theme/tokens';
+import { EarnInput, EarnPrimaryButton, EarnStatusBadge } from '../../../components/user/PocketEarnUI';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 
 export default function SupportScreen() {
   const qc = useQueryClient();
@@ -27,51 +27,67 @@ export default function SupportScreen() {
   });
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Raise Support Ticket</Text>
-        <TextInput style={styles.input} placeholder="Subject" value={subject} onChangeText={setSubject} />
-        <TextInput
-          style={[styles.input, { minHeight: 80 }]}
-          placeholder="Describe your issue..."
-          multiline
-          value={description}
-          onChangeText={setDescription}
-        />
-        <PrimaryButton
-          title={mutation.isPending ? 'Submitting...' : 'Submit Ticket'}
-          disabled={!subject.trim() || !description.trim()}
-          onPress={() => mutation.mutate({ subject, description, category: 'GENERAL' })}
-        />
-      </View>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Raise Support Ticket</Text>
+          <EarnInput label="Subject" required placeholder="Brief summary of your issue" value={subject} onChangeText={setSubject} />
+          <EarnInput
+            label="Description"
+            required
+            multiline
+            placeholder="Describe your issue in detail..."
+            value={description}
+            onChangeText={setDescription}
+          />
+          <EarnPrimaryButton
+            title="Submit Ticket"
+            loading={mutation.isPending}
+            disabled={!subject.trim() || !description.trim()}
+            onPress={() => mutation.mutate({ subject, description, category: 'GENERAL' })}
+          />
+        </View>
 
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>My Tickets</Text>
-        {!tickets.length ? (
-          <Text style={styles.empty}>No support tickets yet.</Text>
-        ) : (
-          tickets.map((t) => (
-            <View key={t._id} style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.ticketSubject}>{t.subject}</Text>
-                <Text style={styles.ticketId}>{t.ticketId}</Text>
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>My Tickets</Text>
+          {!tickets.length ? (
+            <Text style={styles.empty}>No support tickets yet.</Text>
+          ) : (
+            tickets.map((t) => (
+              <View key={t._id} style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.ticketSubject}>{t.subject}</Text>
+                  <Text style={styles.ticketId}>{t.ticketId}</Text>
+                </View>
+                <EarnStatusBadge status={t.status} />
               </View>
-              <StatusBadge status={t.status} />
-            </View>
-          ))
-        )}
-      </View>
-    </ScrollView>
+            ))
+          )}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg, padding: 16 },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: COLORS.border },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 10 },
-  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 12, marginBottom: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
-  ticketSubject: { fontSize: 14, fontWeight: '600', color: COLORS.textPrimary },
-  ticketId: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
-  empty: { fontSize: 12, color: COLORS.textSecondary },
+  container: { flex: 1, backgroundColor: USER_COLORS.bg, padding: 16 },
+  card: {
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.lg,
+    padding: 16,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: USER_COLORS.primary, marginBottom: 12 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: USER_COLORS.bg,
+  },
+  ticketSubject: { fontSize: 14, fontWeight: '700', color: USER_COLORS.textPrimary },
+  ticketId: { fontSize: 11, color: USER_COLORS.textSecondary, marginTop: 2 },
+  empty: { fontSize: 12, color: USER_COLORS.textSecondary },
 });

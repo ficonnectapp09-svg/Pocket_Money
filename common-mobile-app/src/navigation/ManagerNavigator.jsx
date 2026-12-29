@@ -4,7 +4,7 @@ import ManagerTabNavigator from './ManagerTabNavigator';
 import LeadDetailVerifyScreen from '../modules/manager/leads/screens/LeadDetailVerifyScreen';
 import NotificationsScreen from '../modules/user/notifications/NotificationsScreen';
 import HeaderBackButton from '../components/common/HeaderBackButton';
-import { COLORS } from '../theme/tokens';
+import { MGR_COLORS } from '../theme/managerTokens';
 
 const Stack = createNativeStackNavigator();
 
@@ -12,12 +12,12 @@ export default function ManagerNavigator() {
   return (
     <Stack.Navigator
       screenOptions={({ navigation }) => ({
-        headerTintColor: COLORS.navy,
-        headerStyle: { backgroundColor: COLORS.white },
+        headerTintColor: MGR_COLORS.primary,
+        headerStyle: { backgroundColor: MGR_COLORS.surface },
         headerTitleAlign: 'center',
-        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: COLORS.navy },
+        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: MGR_COLORS.primary },
         headerLeft: ({ canGoBack }) =>
-          canGoBack ? <HeaderBackButton onPress={() => navigation.goBack()} /> : null,
+          canGoBack ? <HeaderBackButton color={MGR_COLORS.primary} onPress={() => navigation.goBack()} /> : null,
       })}
     >
       <Stack.Screen
@@ -28,12 +28,12 @@ export default function ManagerNavigator() {
       <Stack.Screen
         name="LeadDetailVerify"
         component={LeadDetailVerifyScreen}
-        options={{ title: 'Verify Lead' }}
+        options={{ title: 'Lead Verification' }}
       />
       <Stack.Screen
         name="Notifications"
         component={NotificationsScreen}
-        options={{ title: 'Notifications' }}
+        options={{ title: 'Operations Alerts' }}
       />
     </Stack.Navigator>
   );

@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Sparkles } from 'lucide-react-native';
 import { useAuth } from '../../../context/AuthContext';
 import BrandLogo from '../../../components/common/BrandLogo';
-import { PrimaryButton } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS } from '../../../theme/tokens';
+import { EarnInput, EarnPasswordInput, EarnPrimaryButton } from '../../../components/user/PocketEarnUI';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -27,96 +26,111 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.brandBanner}>
-        <BrandLogo darkBackground width={200} height={36} />
-        <Text style={styles.bannerTag}>Pocket Money • Refer. Connect. Earn.</Text>
-      </View>
+    <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <View style={styles.brandBanner}>
+            <BrandLogo darkBackground width={192} height={34} />
+            <View style={styles.tagPill}>
+              <Sparkles size={13} color="#A7F3D0" />
+              <Text style={styles.bannerTag}>POCKET EARN • REFER &amp; EARN</Text>
+            </View>
+          </View>
 
-      <View style={styles.card}>
-        <Text style={styles.title}>Welcome Back</Text>
-        <Text style={styles.subtitle}>Sign in with your Manager or Partner account</Text>
+          <View style={styles.card}>
+            <Text style={styles.title}>Welcome Back</Text>
+            <Text style={styles.subtitle}>Sign in with your Partner or Manager account</Text>
 
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <Text style={styles.label}>Email or 10-digit Mobile</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="user@pocketmoney.in"
-          autoCapitalize="none"
-          value={identifier}
-          onChangeText={setIdentifier}
-        />
+            <EarnInput
+              label="Email or 10-digit Mobile"
+              required
+              placeholder="user@pocketmoney.in"
+              autoCapitalize="none"
+              value={identifier}
+              onChangeText={setIdentifier}
+            />
 
-        <Text style={styles.label}>Password</Text>
-        <View style={styles.pwdWrap}>
-          <TextInput
-            style={styles.pwdInput}
-            placeholder="••••••••"
-            secureTextEntry={!showPassword}
-            value={password}
-            onChangeText={setPassword}
-          />
-          <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
-            {showPassword ? <EyeOff size={18} color={COLORS.textSecondary} /> : <Eye size={18} color={COLORS.textSecondary} />}
-          </TouchableOpacity>
-        </View>
+            <EarnPasswordInput
+              label="Password"
+              required
+              placeholder="Enter password"
+              value={password}
+              onChangeText={setPassword}
+            />
 
-        <PrimaryButton
-          title={loading ? 'Signing In...' : 'Sign In'}
-          onPress={handleLogin}
-          disabled={loading}
-          style={{ marginTop: 6 }}
-        />
+            <EarnPrimaryButton title="Sign In" loading={loading} onPress={handleLogin} style={{ marginTop: 4 }} />
 
-        <View style={styles.demoRow}>
-          <TouchableOpacity
-            style={styles.demoButton}
-            onPress={() => {
-              setIdentifier('manager@pocketmoney.in');
-              setPassword('Manager@12345');
-            }}
-          >
-            <Text style={styles.demoButtonText}>Demo Manager</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoButton}
-            onPress={() => {
-              setIdentifier('user@pocketmoney.in');
-              setPassword('User@12345');
-            }}
-          >
-            <Text style={styles.demoButtonText}>Demo User</Text>
-          </TouchableOpacity>
-        </View>
+            <View style={styles.demoRow}>
+              <TouchableOpacity
+                style={styles.demoButton}
+                onPress={() => {
+                  setIdentifier('manager@pocketmoney.in');
+                  setPassword('Manager@12345');
+                }}
+              >
+                <Text style={styles.demoButtonText}>Demo Manager</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.demoButton}
+                onPress={() => {
+                  setIdentifier('user@pocketmoney.in');
+                  setPassword('User@12345');
+                }}
+              >
+                <Text style={styles.demoButtonText}>Demo User</Text>
+              </TouchableOpacity>
+            </View>
 
-        <TouchableOpacity
-          style={styles.registerLink}
-          onPress={() => navigation.navigate('Register')}
-        >
-          <Text style={styles.registerLinkText}>New Partner? Create User Account</Text>
-        </TouchableOpacity>
-      </View>
+            <TouchableOpacity style={styles.registerLink} onPress={() => navigation.navigate('Register')}>
+              <Text style={styles.registerLinkText}>New Partner? Create User Account →</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.navy, justifyContent: 'center', padding: 20 },
+  safe: { flex: 1, backgroundColor: USER_COLORS.primary },
+  container: { flexGrow: 1, justifyContent: 'center', padding: 20 },
   brandBanner: { alignItems: 'center', marginBottom: 22 },
-  bannerTag: { color: COLORS.yellow, fontSize: 12, fontWeight: '600', marginTop: 6, letterSpacing: 0.5 },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 24 },
-  title: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary },
-  subtitle: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4, marginBottom: 18 },
-  error: { color: COLORS.danger, backgroundColor: COLORS.dangerBg, padding: 10, borderRadius: 8, marginBottom: 12, fontSize: 13 },
-  label: { fontSize: 12, fontWeight: '600', color: COLORS.textPrimary, marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 12, marginBottom: 14, fontSize: 14, color: COLORS.textPrimary },
-  pwdWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, marginBottom: 14 },
-  pwdInput: { flex: 1, padding: 12, fontSize: 14, color: COLORS.textPrimary },
-  eyeBtn: { paddingHorizontal: 12 },
+  tagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+    backgroundColor: 'rgba(5, 150, 105, 0.28)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  bannerTag: { color: '#A7F3D0', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
+  card: { backgroundColor: USER_COLORS.surface, borderRadius: USER_RADIUS.xl, padding: 22 },
+  title: { fontSize: 22, fontWeight: '800', color: USER_COLORS.textPrimary },
+  subtitle: { fontSize: 13, color: USER_COLORS.textSecondary, marginTop: 4, marginBottom: 18 },
+  error: {
+    color: USER_COLORS.danger,
+    backgroundColor: USER_COLORS.dangerBg,
+    padding: 10,
+    borderRadius: USER_RADIUS.sm,
+    marginBottom: 14,
+    fontSize: 12,
+    fontWeight: '600',
+  },
   demoRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  demoButton: { flex: 1, borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 11, alignItems: 'center', backgroundColor: COLORS.bg },
-  demoButtonText: { color: COLORS.textPrimary, fontWeight: '600', fontSize: 13 },
-  registerLink: { alignItems: 'center', marginTop: 14, paddingVertical: 4 },
-  registerLinkText: { color: COLORS.blue, fontWeight: '700', fontSize: 13 },
+  demoButton: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: USER_COLORS.border,
+    backgroundColor: USER_COLORS.bg,
+    borderRadius: USER_RADIUS.md,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  demoButtonText: { fontSize: 12, fontWeight: '700', color: USER_COLORS.primary },
+  registerLink: { marginTop: 16, alignItems: 'center' },
+  registerLinkText: { fontSize: 13, fontWeight: '700', color: USER_COLORS.accent },
 });

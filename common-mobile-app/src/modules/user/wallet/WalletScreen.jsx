@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
-import { BalanceCard, PrimaryButton, StatusBadge } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS } from '../../../theme/tokens';
+import {
+  EarnInput,
+  EarnPrimaryButton,
+  EarnSkeletonList,
+  EarnStatusBadge,
+  EarnWalletHeroCard,
+} from '../../../components/user/PocketEarnUI';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 
 const SUGGESTED_AMOUNTS = [500, 1000, 2000, 5000];
 
@@ -41,18 +47,21 @@ export default function WalletScreen({ navigation }) {
     onError: (err) => Alert.alert('Error', err.response?.data?.message || 'Withdrawal failed'),
   });
 
-  if (isLoading) return <ActivityIndicator style={{ marginTop: 40 }} size="large" color={COLORS.navy} />;
+  if (isLoading) return <EarnSkeletonList count={4} />;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 28 }}>
-      <BalanceCard
+      <EarnWalletHeroCard
         label="Available Balance"
         amount={wallet?.availableBalance ?? 0}
         subtitle={`Earned: ₹${wallet?.totalEarned ?? 0} • Reserved: ₹${wallet?.reservedWithdrawal ?? 0} • Paid: ₹${wallet?.totalWithdrawn ?? 0}`}
       />
 
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Request Withdrawal</Text>
+        <View style={styles.rowBetween}>
+          <Text style={styles.sectionTitle}>Request Withdrawal</Text>
+          <EarnStatusBadge status={vStatus} />
+        </View>
         {!canWithdraw ? (
           <View>
             <Text style={styles.note}>
@@ -60,7 +69,7 @@ export default function WalletScreen({ navigation }) {
                 ? 'Your bank details are under review. You can request a withdrawal after verification.'
                 : 'Add your bank details to request a withdrawal.'}
             </Text>
-            <PrimaryButton
+            <EarnPrimaryButton
               title={vStatus === 'Pending Review' ? 'View Bank Status' : 'Add Bank Details'}
               onPress={() => navigation.navigate('BankDetails')}
               style={{ marginTop: 12 }}
@@ -76,10 +85,10 @@ export default function WalletScreen({ navigation }) {
               ))}
             </View>
 
-            <TextInput
-              style={styles.input}
+            <EarnInput
+              label="Withdrawal Amount (INR)"
               keyboardType="numeric"
-              placeholder="Enter Amount (INR)"
+              placeholder="Enter Amount"
               value={amount}
               onChangeText={setAmount}
             />
@@ -98,12 +107,11 @@ export default function WalletScreen({ navigation }) {
               ))}
             </View>
 
-            <PrimaryButton
-              title={withdrawMutation.isPending ? 'Submitting...' : 'Confirm Withdrawal Request'}
-              disabled={withdrawMutation.isPending || !amount}
-              onPress={() =>
-                withdrawMutation.mutate({ amount: Number(amount), payoutMethod })
-              }
+            <EarnPrimaryButton
+              title="Confirm Withdrawal Request"
+              loading={withdrawMutation.isPending}
+              disabled={!amount}
+              onPress={() => withdrawMutation.mutate({ amount: Number(amount), payoutMethod })}
             />
             <Text style={styles.note}>Payouts are processed manually by Super Admin after transfer confirmation.</Text>
           </>
@@ -117,11 +125,15 @@ export default function WalletScreen({ navigation }) {
         ) : (
           withdrawals.map((w) => (
             <View key={w._id} style={styles.historyRow}>
-              <View>
-                <Text style={styles.historyAmt}>₹{w.amount} ({w.payoutMethod})</Text>
-                <Text style={styles.historyMeta}>{w.withdrawalId} {w.paymentRecordId?.utrOrReference ? `• UTR: ${w.paymentRecordId.utrOrReference}` : ''}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.historyAmt}>
+                  ₹{w.amount} ({w.payoutMethod})
+                </Text>
+                <Text style={styles.historyMeta}>
+                  {w.withdrawalId} {w.paymentRecordId?.utrOrReference ? `• UTR: ${w.paymentRecordId.utrOrReference}` : ''}
+                </Text>
               </View>
-              <StatusBadge status={w.status} />
+              <EarnStatusBadge status={w.status} />
             </View>
           ))
         )}
@@ -131,21 +143,49 @@ export default function WalletScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg, padding: 16 },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 18, marginTop: 16, borderWidth: 1, borderColor: COLORS.border },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 12 },
+  container: { flex: 1, backgroundColor: USER_COLORS.bg, padding: 16 },
+  card: {
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.lg,
+    padding: 18,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: USER_COLORS.primary },
   chipsRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  chip: { flex: 1, backgroundColor: COLORS.mint, borderRadius: RADIUS.sm, paddingVertical: 8, alignItems: 'center' },
-  chipText: { fontSize: 12, fontWeight: '700', color: COLORS.navy },
-  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 12, marginBottom: 12, fontSize: 15, fontWeight: '600' },
+  chip: {
+    flex: 1,
+    backgroundColor: USER_COLORS.accentSoft,
+    borderRadius: USER_RADIUS.sm,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  chipText: { fontSize: 12, fontWeight: '800', color: USER_COLORS.primary },
   methodRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
-  methodBtn: { flex: 1, borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, paddingVertical: 10, alignItems: 'center' },
-  methodBtnActive: { backgroundColor: COLORS.navy, borderColor: COLORS.navy },
-  methodText: { fontSize: 13, fontWeight: '600', color: COLORS.textPrimary },
-  methodTextActive: { color: COLORS.yellow },
-  note: { fontSize: 11, color: COLORS.textSecondary, marginTop: 10, textAlign: 'center' },
-  historyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
-  historyAmt: { fontSize: 14, fontWeight: '700', color: COLORS.textPrimary },
-  historyMeta: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
-  empty: { fontSize: 12, color: COLORS.textSecondary },
+  methodBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+    borderRadius: USER_RADIUS.md,
+    paddingVertical: 10,
+    alignItems: 'center',
+    backgroundColor: USER_COLORS.surfaceMuted,
+  },
+  methodBtnActive: { backgroundColor: USER_COLORS.primary, borderColor: USER_COLORS.primary },
+  methodText: { fontSize: 13, fontWeight: '700', color: USER_COLORS.textPrimary },
+  methodTextActive: { color: USER_COLORS.white },
+  note: { fontSize: 11, color: USER_COLORS.textSecondary, marginTop: 10, textAlign: 'center' },
+  historyRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: USER_COLORS.bg,
+  },
+  historyAmt: { fontSize: 14, fontWeight: '800', color: USER_COLORS.textPrimary },
+  historyMeta: { fontSize: 11, color: USER_COLORS.textSecondary, marginTop: 2 },
+  empty: { fontSize: 12, color: USER_COLORS.textSecondary },
 });

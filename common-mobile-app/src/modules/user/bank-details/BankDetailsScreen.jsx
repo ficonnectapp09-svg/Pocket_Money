@@ -13,7 +13,9 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import { PrimaryButton, StatusBadge } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS } from '../../../theme/tokens';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
+const COLORS = USER_COLORS;
+const RADIUS = USER_RADIUS;
 
 export default function BankDetailsScreen() {
   const qc = useQueryClient();
@@ -217,17 +219,17 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg, padding: 16 },
   card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: COLORS.border },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: COLORS.navy, marginBottom: 8 },
-  infoBanner: { backgroundColor: COLORS.warningBg, borderRadius: RADIUS.md, padding: 10, marginTop: 8 },
-  infoText: { fontSize: 12, color: COLORS.warning, fontWeight: '700' },
-  errBanner: { backgroundColor: COLORS.dangerBg, borderRadius: RADIUS.md, padding: 10, marginTop: 8 },
-  errText: { fontSize: 12, color: COLORS.danger, fontWeight: '700' },
-  kvBox: { backgroundColor: COLORS.bg, borderRadius: RADIUS.md, padding: 12, marginTop: 10, gap: 4 },
-  kv: { fontSize: 13, color: COLORS.textPrimary, fontWeight: '600' },
-  input: { backgroundColor: COLORS.bg, borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 11, marginBottom: 10, fontSize: 14, color: COLORS.textPrimary },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: USER_COLORS.primary, marginBottom: 8 },
+  infoBanner: { backgroundColor: USER_COLORS.warningBg, borderRadius: USER_RADIUS.md, padding: 10, marginTop: 8 },
+  infoText: { fontSize: 12, color: USER_COLORS.warning, fontWeight: '700' },
+  errBanner: { backgroundColor: USER_COLORS.dangerBg, borderRadius: USER_RADIUS.md, padding: 10, marginTop: 8 },
+  errText: { fontSize: 12, color: USER_COLORS.danger, fontWeight: '700' },
+  kvBox: { backgroundColor: USER_COLORS.bg, borderRadius: USER_RADIUS.md, padding: 12, marginTop: 10, gap: 4 },
+  kv: { fontSize: 13, color: USER_COLORS.textPrimary, fontWeight: '600' },
+  input: { backgroundColor: USER_COLORS.surfaceMuted, borderWidth: 1, borderColor: USER_COLORS.borderMuted, borderRadius: USER_RADIUS.md, padding: 11, marginBottom: 10, fontSize: 14, color: USER_COLORS.textPrimary },
   typeRow: { flexDirection: 'row', gap: 10, marginBottom: 10 },
-  typeBtn: { flex: 1, borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, paddingVertical: 10, alignItems: 'center', backgroundColor: COLORS.bg },
-  typeBtnActive: { backgroundColor: COLORS.navy, borderColor: COLORS.navy },
-  typeText: { fontSize: 12, fontWeight: '700', color: COLORS.textPrimary },
-  typeTextActive: { color: COLORS.yellow },
+  typeBtn: { flex: 1, borderWidth: 1, borderColor: USER_COLORS.borderMuted, borderRadius: USER_RADIUS.md, paddingVertical: 10, alignItems: 'center', backgroundColor: USER_COLORS.surfaceMuted },
+  typeBtnActive: { backgroundColor: USER_COLORS.primary, borderColor: USER_COLORS.primary },
+  typeText: { fontSize: 12, fontWeight: '700', color: USER_COLORS.textPrimary },
+  typeTextActive: { color: USER_COLORS.white },
 });

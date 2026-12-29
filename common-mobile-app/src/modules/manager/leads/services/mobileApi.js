@@ -26,7 +26,6 @@ export const managerMobileService = {
 
 export const userMobileService = {
   getDashboard: () => apiClient.get('/users/dashboard').then((r) => r.data.data),
-  getCategories: () => apiClient.get('/categories').then((r) => r.data.data),
   getProjects: (params) => apiClient.get('/projects', { params }).then((r) => r.data.data),
   getProjectById: (id) => apiClient.get(`/projects/${id}`).then((r) => r.data.data),
   submitLead: (payload) => apiClient.post('/leads', payload).then((r) => r.data.data),

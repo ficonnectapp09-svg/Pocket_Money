@@ -2,27 +2,24 @@ import React from 'react';
 import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LayoutDashboard, ClipboardList, ShieldCheck, Activity, User } from 'lucide-react-native';
+import { Activity, ClipboardList, LayoutDashboard, ShieldCheck, User } from 'lucide-react-native';
 import ManagerDashboardScreen from '../modules/manager/dashboard/screens/ManagerDashboardScreen';
 import LeadQueueScreen from '../modules/manager/leads/screens/LeadQueueScreen';
 import BankVerificationScreen from '../modules/manager/bank-verification/BankVerificationScreen';
 import ManagerActivityScreen from '../modules/manager/activity/ManagerActivityScreen';
 import ManagerProfileScreen from '../modules/manager/profile/ManagerProfileScreen';
-import HeaderBackButton from '../components/common/HeaderBackButton';
-import { COLORS } from '../theme/tokens';
+import { MGR_COLORS } from '../theme/managerTokens';
 
 const Tab = createBottomTabNavigator();
 
-function TabIconWrap({ focused, children }) {
+function OpsTabIcon({ focused, children }) {
   return (
     <View
       style={{
         paddingHorizontal: 14,
-        paddingVertical: 4,
-        borderRadius: 14,
-        backgroundColor: focused ? '#FEF3C7' : 'transparent',
-        borderTopWidth: focused ? 2 : 0,
-        borderTopColor: COLORS.yellow,
+        paddingVertical: 5,
+        borderRadius: 12,
+        backgroundColor: focused ? MGR_COLORS.accentSoft : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -36,42 +33,29 @@ export default function ManagerTabNavigator() {
   const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
-      screenOptions={({ navigation }) => ({
-        tabBarActiveTintColor: COLORS.navy,
-        tabBarInactiveTintColor: COLORS.textSecondary,
+      screenOptions={{
+        tabBarActiveTintColor: MGR_COLORS.accent,
+        tabBarInactiveTintColor: MGR_COLORS.textSecondary,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700', marginBottom: 2 },
         tabBarStyle: {
-          backgroundColor: COLORS.white,
-          borderTopColor: COLORS.border,
+          backgroundColor: MGR_COLORS.surface,
+          borderTopColor: MGR_COLORS.borderMuted,
           borderTopWidth: 1,
-          height: 60 + insets.bottom,
+          height: 62 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 6,
         },
         headerStyle: {
-          backgroundColor: COLORS.white,
-          elevation: 1,
-          shadowColor: '#000',
-          shadowOpacity: 0.06,
-          shadowRadius: 3,
+          backgroundColor: MGR_COLORS.surface,
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 1,
+          borderBottomColor: MGR_COLORS.borderMuted,
         },
         headerTitleAlign: 'center',
-        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: COLORS.navy },
-        headerTintColor: COLORS.navy,
-        headerLeftContainerStyle: { paddingLeft: 4 },
-        headerRightContainerStyle: { paddingRight: 12 },
-        headerLeft: () => (
-          <HeaderBackButton
-            onPress={() => {
-              if (navigation.canGoBack()) {
-                navigation.goBack();
-              } else {
-                navigation.navigate('ManagerDashboard');
-              }
-            }}
-          />
-        ),
-      })}
+        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: MGR_COLORS.primary },
+        headerTintColor: MGR_COLORS.primary,
+      }}
     >
       <Tab.Screen
         name="ManagerDashboard"
@@ -79,9 +63,10 @@ export default function ManagerTabNavigator() {
         options={{
           title: 'Home',
           headerShown: false,
-          headerLeft: undefined,
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><LayoutDashboard color={color} size={size} /></TabIconWrap>
+            <OpsTabIcon focused={focused}>
+              <LayoutDashboard color={color} size={size} />
+            </OpsTabIcon>
           ),
         }}
       />
@@ -91,7 +76,9 @@ export default function ManagerTabNavigator() {
         options={{
           title: 'Leads',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><ClipboardList color={color} size={size} /></TabIconWrap>
+            <OpsTabIcon focused={focused}>
+              <ClipboardList color={color} size={size} />
+            </OpsTabIcon>
           ),
         }}
       />
@@ -101,7 +88,9 @@ export default function ManagerTabNavigator() {
         options={{
           title: 'Bank Verify',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><ShieldCheck color={color} size={size} /></TabIconWrap>
+            <OpsTabIcon focused={focused}>
+              <ShieldCheck color={color} size={size} />
+            </OpsTabIcon>
           ),
         }}
       />
@@ -111,7 +100,9 @@ export default function ManagerTabNavigator() {
         options={{
           title: 'Activity',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><Activity color={color} size={size} /></TabIconWrap>
+            <OpsTabIcon focused={focused}>
+              <Activity color={color} size={size} />
+            </OpsTabIcon>
           ),
         }}
       />
@@ -121,7 +112,9 @@ export default function ManagerTabNavigator() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><User color={color} size={size} /></TabIconWrap>
+            <OpsTabIcon focused={focused}>
+              <User color={color} size={size} />
+            </OpsTabIcon>
           ),
         }}
       />

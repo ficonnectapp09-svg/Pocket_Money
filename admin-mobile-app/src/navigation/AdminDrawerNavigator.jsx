@@ -50,13 +50,13 @@ import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../theme/tokens';
 
 const SIDEBAR = {
-  primaryNavy: '#062B50',
-  deepNavy: '#031D36',
-  secondaryBlue: '#104A78',
-  yellow: '#FFC900',
+  primaryNavy: '#111827',
+  deepNavy: '#0B1120',
+  secondaryBlue: '#1E293B',
+  yellow: '#2563EB',
   white: '#FFFFFF',
-  mutedWhite: '#D7E3EF',
-  logoutRed: '#F04458',
+  mutedWhite: '#CBD5E1',
+  logoutRed: '#F87171',
 };
 
 const MENU_ITEMS = [
@@ -151,7 +151,7 @@ function CustomDrawerContent({ state, navigation }) {
               <View style={styles.menuLeft}>
                 <Icon
                   size={18}
-                  color={isActive ? SIDEBAR.primaryNavy : SIDEBAR.mutedWhite}
+                  color={isActive ? SIDEBAR.white : SIDEBAR.mutedWhite}
                   strokeWidth={isActive ? 2.4 : 2}
                 />
                 <Text
@@ -163,7 +163,7 @@ function CustomDrawerContent({ state, navigation }) {
               </View>
               <ChevronRight
                 size={16}
-                color={isActive ? SIDEBAR.primaryNavy : 'rgba(215, 227, 239, 0.45)'}
+                color={isActive ? SIDEBAR.white : 'rgba(203, 213, 225, 0.45)'}
               />
             </TouchableOpacity>
           );
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 15,
     fontWeight: '800',
-    color: SIDEBAR.deepNavy,
+    color: SIDEBAR.white,
   },
   profileTextWrap: {
     flex: 1,
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     color: SIDEBAR.mutedWhite,
   },
   menuLabelActive: {
-    color: SIDEBAR.primaryNavy,
+    color: SIDEBAR.white,
     fontWeight: '800',
   },
   footerSafe: {

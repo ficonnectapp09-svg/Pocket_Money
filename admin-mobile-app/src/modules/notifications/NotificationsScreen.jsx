@@ -1,7 +1,8 @@
 import React from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminService } from '../../services/adminService';
+import { EmptyState, SkeletonList } from '../../components/common/ExecutiveUI';
 import { COLORS, RADIUS } from '../../theme/tokens';
 
 export default function NotificationsScreen() {
@@ -16,16 +17,17 @@ export default function NotificationsScreen() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-mobile-notifications'] }),
   });
 
-  if (isLoading) return <ActivityIndicator style={{ marginTop: 40 }} size="large" color={COLORS.navy} />;
+  if (isLoading) return <SkeletonList count={4} />;
 
   return (
     <FlatList
       style={styles.container}
+      contentContainerStyle={{ paddingBottom: 24 }}
       data={items}
       keyExtractor={(i) => i._id}
       onRefresh={refetch}
       refreshing={isRefetching}
-      ListEmptyComponent={<Text style={styles.empty}>No notifications yet.</Text>}
+      ListEmptyComponent={<EmptyState title="All Caught Up" subtitle="No notifications to review." />}
       renderItem={({ item }) => (
         <TouchableOpacity
           activeOpacity={0.8}
@@ -48,12 +50,18 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg, padding: 16 },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: COLORS.border },
-  unread: { backgroundColor: COLORS.mint, borderColor: COLORS.navy },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.navy },
-  title: { fontSize: 14, fontWeight: '800', color: COLORS.navy, flex: 1 },
+  card: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  unread: { backgroundColor: COLORS.accentSoft, borderColor: COLORS.accent },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.accent },
+  title: { fontSize: 14, fontWeight: '800', color: COLORS.textPrimary, flex: 1 },
   msg: { fontSize: 12, color: COLORS.textSecondary, marginTop: 4 },
   time: { fontSize: 10, color: COLORS.textSecondary, marginTop: 6 },
-  empty: { textAlign: 'center', color: COLORS.textSecondary, marginTop: 40 },
 });

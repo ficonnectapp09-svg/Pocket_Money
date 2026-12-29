@@ -4,25 +4,20 @@ import { Bell, LogOut } from 'lucide-react-native';
 import BrandLogo from './BrandLogo';
 import { COLORS, RADIUS } from '../../theme/tokens';
 
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning';
-  if (hour < 17) return 'Good Afternoon';
-  return 'Good Evening';
-}
-
 function getInitials(name = 'Admin') {
-  return String(name)
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || '')
-    .join('') || 'SA';
+  return (
+    String(name)
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() || '')
+      .join('') || 'SA'
+  );
 }
 
 export default function DashboardHeader({
   name = 'Super Admin',
-  subtitle = 'Enterprise Control Centre',
+  subtitle = 'Executive Control Centre',
   unreadCount = 0,
   onProfilePress,
   onNotificationsPress,
@@ -32,20 +27,21 @@ export default function DashboardHeader({
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
   });
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.topRow}>
-        <BrandLogo darkBackground={false} width={136} height={24} />
-        <Text style={styles.dateText}>{today}</Text>
+        <BrandLogo darkBackground={false} width={132} height={22} />
+        <View style={styles.execTag}>
+          <Text style={styles.execTagText}>EXECUTIVE PRO • {today}</Text>
+        </View>
       </View>
 
       <View style={styles.bottomRow}>
         <View style={styles.greetingWrap}>
           <Text style={styles.greetingText} numberOfLines={1}>
-            {getGreeting()}, {name}
+            {name}
           </Text>
           <Text style={styles.subtitleText} numberOfLines={1}>
             {subtitle}
@@ -55,7 +51,7 @@ export default function DashboardHeader({
         <View style={styles.actions}>
           {onNotificationsPress ? (
             <TouchableOpacity style={styles.iconBtn} onPress={onNotificationsPress} activeOpacity={0.8}>
-              <Bell size={18} color={COLORS.navy} />
+              <Bell size={18} color={COLORS.primary} />
               {unreadCount > 0 ? (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
@@ -83,7 +79,7 @@ export default function DashboardHeader({
 
 const styles = StyleSheet.create({
   wrapper: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
     padding: 14,
     marginBottom: 14,
@@ -98,41 +94,34 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.bg,
   },
-  dateText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
+  execTag: {
+    backgroundColor: COLORS.accentSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  execTagText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: COLORS.accent,
+    letterSpacing: 0.4,
   },
   bottomRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 10,
     gap: 10,
   },
-  greetingWrap: {
-    flex: 1,
-  },
-  greetingText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: COLORS.navy,
-  },
-  subtitleText: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
+  greetingWrap: { flex: 1 },
+  greetingText: { fontSize: 17, fontWeight: '800', color: COLORS.textPrimary },
+  subtitleText: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: COLORS.bg,
+    borderRadius: 10,
+    backgroundColor: COLORS.surfaceMuted,
     borderWidth: 1,
     borderColor: COLORS.border,
     alignItems: 'center',
@@ -140,32 +129,24 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: -3,
-    right: -3,
-    minWidth: 17,
-    height: 17,
-    borderRadius: 9,
-    backgroundColor: COLORS.danger,
+    top: -4,
+    right: -4,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: COLORS.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 3,
+    paddingHorizontal: 4,
   },
-  badgeText: {
-    color: COLORS.white,
-    fontSize: 9,
-    fontWeight: '800',
-  },
+  badgeText: { fontSize: 9, fontWeight: '800', color: COLORS.white },
   avatarBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: COLORS.navy,
+    borderRadius: 10,
+    backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: {
-    color: COLORS.yellow,
-    fontSize: 13,
-    fontWeight: '800',
-  },
+  avatarText: { fontSize: 12, fontWeight: '800', color: COLORS.white },
 });

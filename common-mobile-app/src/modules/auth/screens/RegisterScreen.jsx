@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { authService } from '../../../services/authService';
 import { useAuth } from '../../../context/AuthContext';
 import BrandLogo from '../../../components/common/BrandLogo';
-import { PrimaryButton, SecondaryButton } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS } from '../../../theme/tokens';
+import { EarnInput, EarnPrimaryButton, EarnSecondaryButton } from '../../../components/user/PocketEarnUI';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 
 export default function RegisterScreen({ navigation }) {
   const { setAuthenticatedUser } = useAuth();
@@ -77,138 +78,120 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        <View style={styles.brandBanner}>
-          <BrandLogo darkBackground width={180} height={32} />
-          <Text style={styles.bannerTag}>Partner Registration • Refer. Connect. Earn.</Text>
-        </View>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <View style={styles.brandBanner}>
+            <BrandLogo darkBackground width={180} height={32} />
+            <Text style={styles.bannerTag}>Partner Onboarding • Pocket Earn</Text>
+          </View>
 
-        <View style={styles.card}>
-          <Text style={styles.title}>
-            {step === 'REGISTER' ? 'Create User Account' : 'Verify Mobile OTP'}
-          </Text>
-          <Text style={styles.subtitle}>
-            {step === 'REGISTER'
-              ? 'Register with your Full Name and Mobile Number'
-              : `Enter the 6-digit OTP sent to ${mobile}`}
-          </Text>
+          <View style={styles.card}>
+            <Text style={styles.title}>{step === 'REGISTER' ? 'Create User Account' : 'Verify Mobile OTP'}</Text>
+            <Text style={styles.subtitle}>
+              {step === 'REGISTER'
+                ? 'Register with your Full Name and Mobile Number'
+                : `Enter the 6-digit OTP sent to ${mobile}`}
+            </Text>
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error ? <Text style={styles.error}>{error}</Text> : null}
 
-          {step === 'REGISTER' ? (
-            <>
-              <Text style={styles.label}>Full Name *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your full name"
-                value={fullName}
-                onChangeText={setFullName}
-              />
+            {step === 'REGISTER' ? (
+              <>
+                <EarnInput
+                  label="Full Name"
+                  required
+                  placeholder="Enter your full name"
+                  value={fullName}
+                  onChangeText={setFullName}
+                />
+                <EarnInput
+                  label="Mobile Number"
+                  required
+                  placeholder="10-digit mobile number"
+                  keyboardType="phone-pad"
+                  maxLength={10}
+                  value={mobile}
+                  onChangeText={setMobile}
+                />
+                <EarnPrimaryButton title="Send OTP" loading={loading} onPress={handleSendOtp} />
+              </>
+            ) : (
+              <>
+                {mockOtp ? (
+                  <View style={styles.mockOtpBox}>
+                    <Text style={styles.mockOtpText}>Verification OTP: {mockOtp}</Text>
+                  </View>
+                ) : null}
 
-              <Text style={styles.label}>Mobile Number *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="10-digit Indian mobile"
-                keyboardType="phone-pad"
-                maxLength={10}
-                value={mobile}
-                onChangeText={setMobile}
-              />
+                <EarnInput
+                  label="6-Digit OTP"
+                  required
+                  placeholder="Enter 6-digit OTP"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  value={otp}
+                  onChangeText={setOtp}
+                />
 
-              <PrimaryButton
-                title={loading ? 'Sending OTP...' : 'Send OTP'}
-                onPress={handleSendOtp}
-                disabled={loading}
-                style={{ marginTop: 8 }}
-              />
-            </>
-          ) : (
-            <>
-              {mockOtp ? (
-                <TouchableOpacity
-                  style={styles.mockOtpBox}
-                  onPress={() => setOtp(mockOtp)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.mockOtpText}>Mock OTP: {mockOtp}</Text>
-                  <Text style={styles.mockOtpHint}>Tap to auto-fill</Text>
-                </TouchableOpacity>
-              ) : null}
-              <Text style={styles.label}>6-Digit OTP *</Text>
-              <TextInput
-                style={[styles.input, styles.otpInput]}
-                placeholder="••••••"
-                keyboardType="numeric"
-                maxLength={6}
-                value={otp}
-                onChangeText={setOtp}
-              />
-              <PrimaryButton
-                title={loading ? 'Verifying...' : 'Verify OTP & Continue'}
-                onPress={handleVerifyOtp}
-                disabled={loading}
-                style={{ marginTop: 8 }}
-              />
-              <View style={styles.otpFooter}>
-                <TouchableOpacity onPress={() => setStep('REGISTER')}>
-                  <Text style={styles.linkText}>Change Mobile</Text>
-                </TouchableOpacity>
-                <TouchableOpacity disabled={cooldown > 0 || loading} onPress={handleSendOtp}>
-                  <Text style={[styles.linkText, (cooldown > 0 || loading) && { color: COLORS.textSecondary }]}>
-                    {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          )}
+                <EarnPrimaryButton title="Verify & Create Account" loading={loading} onPress={handleVerifyOtp} />
 
-          <SecondaryButton
-            title="Already have an account? Sign In"
-            onPress={() => navigation.navigate('Login')}
-            style={{ marginTop: 16 }}
-          />
-        </View>
-      </ScrollView>
+                <View style={styles.otpActions}>
+                  <EarnSecondaryButton
+                    title={cooldown > 0 ? `Resend (${cooldown}s)` : 'Resend OTP'}
+                    disabled={cooldown > 0 || loading}
+                    onPress={handleSendOtp}
+                    style={{ flex: 1 }}
+                  />
+                  <EarnSecondaryButton
+                    title="Change Number"
+                    onPress={() => {
+                      setStep('REGISTER');
+                      setOtp('');
+                    }}
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              </>
+            )}
+
+            <TouchableOpacity style={styles.loginLink} onPress={() => navigation.navigate('Login')}>
+              <Text style={styles.loginLinkText}>Already have an account? Sign In</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.navy, justifyContent: 'center' },
+  screen: { flex: 1, backgroundColor: USER_COLORS.primary },
   scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 20 },
   brandBanner: { alignItems: 'center', marginBottom: 20 },
-  bannerTag: { color: COLORS.yellow, fontSize: 12, fontWeight: '600', marginTop: 6 },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 22 },
-  title: { fontSize: 21, fontWeight: '800', color: COLORS.textPrimary },
-  subtitle: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4, marginBottom: 16 },
-  error: { color: COLORS.danger, backgroundColor: COLORS.dangerBg, padding: 10, borderRadius: 8, marginBottom: 12, fontSize: 12, fontWeight: '600' },
-  mockOtpBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
-    borderWidth: 1,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+  bannerTag: { color: '#A7F3D0', fontSize: 12, fontWeight: '700', marginTop: 6 },
+  card: { backgroundColor: USER_COLORS.surface, borderRadius: USER_RADIUS.xl, padding: 22 },
+  title: { fontSize: 22, fontWeight: '800', color: USER_COLORS.textPrimary },
+  subtitle: { fontSize: 13, color: USER_COLORS.textSecondary, marginTop: 4, marginBottom: 18 },
+  error: {
+    color: USER_COLORS.danger,
+    backgroundColor: USER_COLORS.dangerBg,
+    padding: 10,
+    borderRadius: USER_RADIUS.sm,
     marginBottom: 12,
+    fontSize: 12,
+    fontWeight: '600',
   },
-  mockOtpText: { fontSize: 14, fontWeight: '800', color: COLORS.navy, letterSpacing: 1.5 },
-  mockOtpHint: { fontSize: 12, fontWeight: '700', color: COLORS.blue },
-  label: { fontSize: 12, fontWeight: '600', color: COLORS.textPrimary, marginBottom: 5 },
-  input: {
+  mockOtpBox: {
+    backgroundColor: USER_COLORS.accentSoft,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
+    borderColor: USER_COLORS.accent,
+    borderRadius: USER_RADIUS.md,
+    padding: 12,
     marginBottom: 14,
-    fontSize: 14,
-    color: COLORS.textPrimary,
-    backgroundColor: COLORS.bg,
+    alignItems: 'center',
   },
-  otpInput: { textAlign: 'center', fontSize: 20, fontWeight: '800', letterSpacing: 8 },
-  otpFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 },
-  linkText: { fontSize: 13, fontWeight: '700', color: COLORS.blue },
+  mockOtpText: { color: USER_COLORS.primary, fontSize: 15, fontWeight: '800', letterSpacing: 1 },
+  otpActions: { flexDirection: 'row', gap: 10, marginTop: 10 },
+  loginLink: { marginTop: 16, alignItems: 'center' },
+  loginLinkText: { fontSize: 13, fontWeight: '700', color: USER_COLORS.accent },
 });

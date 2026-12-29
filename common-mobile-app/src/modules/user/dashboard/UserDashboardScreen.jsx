@@ -1,41 +1,47 @@
 import React from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Banknote,
   Bell,
   Briefcase,
-  Send,
   ClipboardList,
-  Wallet,
-  Banknote,
   Landmark,
   LifeBuoy,
+  Send,
   User,
+  Wallet,
 } from 'lucide-react-native';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import { useAuth } from '../../../context/AuthContext';
 import BrandLogo from '../../../components/common/BrandLogo';
-import DashboardHeader from '../../../components/common/DashboardHeader';
-import { BalanceCard, DonutChart, StatusBadge } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS } from '../../../theme/tokens';
+import {
+  EarnDonutChart,
+  EarnErrorState,
+  EarnSkeletonList,
+  EarnStatusBadge,
+  EarnWalletHeroCard,
+} from '../../../components/user/PocketEarnUI';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 
 export default function UserDashboardScreen({ navigation }) {
   const { user } = useAuth();
-  const { data, isLoading, refetch, isRefetching } = useQuery({
+  const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ['common-user-dashboard'],
     queryFn: userMobileService.getDashboard,
   });
 
-  if (isLoading) return <ActivityIndicator style={{ marginTop: 40 }} size="large" color={COLORS.navy} />;
+  if (isLoading) return <EarnSkeletonList count={5} />;
+  if (isError) return <EarnErrorState message="Unable to load your Pocket Earn home." onRetry={refetch} />;
 
   const wallet = data?.wallet || {};
   const leads = data?.leads || {};
 
   const shortcuts = [
     { label: 'Projects', icon: Briefcase, route: 'UserProjects' },
-    { label: 'Submit Lead', icon: Send, route: 'SubmitLeadPicker' },
-    { label: 'My Leads', icon: ClipboardList, route: 'MyLeads' },
+    { label: 'Refer Now', icon: Send, route: 'SubmitLead' },
+    { label: 'Referrals', icon: ClipboardList, route: 'MyLeads' },
     { label: 'Wallet', icon: Wallet, route: 'UserWallet' },
     { label: 'Withdraw', icon: Banknote, route: 'UserWallet' },
     { label: 'Bank / UPI', icon: Landmark, route: 'BankDetails' },
@@ -44,158 +50,286 @@ export default function UserDashboardScreen({ navigation }) {
   ];
 
   const leadCards = [
-    { label: 'Total', value: leads.total ?? 0, color: COLORS.navy },
-    { label: 'Approved', value: leads.approved ?? 0, color: COLORS.success },
-    { label: 'Pending', value: leads.pending ?? 0, color: COLORS.warning },
-    { label: 'Rejected', value: leads.rejected ?? 0, color: COLORS.danger },
+    { label: 'Total', value: leads.total ?? 0, color: USER_COLORS.primary },
+    { label: 'Approved', value: leads.approved ?? 0, color: USER_COLORS.success },
+    { label: 'Pending', value: leads.pending ?? 0, color: USER_COLORS.warning },
+    { label: 'Rejected', value: leads.rejected ?? 0, color: USER_COLORS.danger },
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }} edges={['top']}>
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
       >
-        {/* Top Welcome Section */}
-        <DashboardHeader
-          name={user?.fullName || 'Partner'}
-          subtitle={data?.referralCode ? `Referral ID: ${data.referralCode}` : 'Refer. Connect. Earn.'}
-          onNotificationsPress={() => navigation.navigate('Notifications')}
-          onProfilePress={() => navigation.navigate('ProfileTab')}
+        {/* 1. Personalized Welcome Header */}
+        <View style={styles.headerCard}>
+          <View style={styles.headerTop}>
+            <BrandLogo darkBackground={false} width={128} height={22} />
+            <View style={styles.earnBadge}>
+              <Text style={styles.earnBadgeText}>POCKET EARN</Text>
+            </View>
+          </View>
+          <View style={styles.headerBottom}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.welcome} numberOfLines={1}>
+                Hi, {user?.fullName || 'Partner'}
+              </Text>
+              <Text style={styles.refCode} numberOfLines={1}>
+                {data?.referralCode ? `Referral ID: ${data.referralCode}` : 'Refer. Connect. Earn.'}
+              </Text>
+            </View>
+            <TouchableOpacity style={styles.bellBtn} onPress={() => navigation.navigate('Notifications')}>
+              <Bell size={18} color={USER_COLORS.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.avatarBtn} onPress={() => navigation.navigate('UserProfile')}>
+              <Text style={styles.avatarText}>{(user?.fullName || 'P').slice(0, 2).toUpperCase()}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* 2. Premium Emerald Wallet Overview */}
+        <EarnWalletHeroCard
+          label="Available Wallet Balance"
+          amount={wallet.availableBalance ?? 0}
+          subtitle={`Total Earned: ₹${wallet.totalEarned ?? 0} • Withdrawn: ₹${wallet.totalWithdrawn ?? 0}`}
+          primaryLabel="Withdraw Funds"
+          onPrimaryPress={() => navigation.navigate('UserWallet')}
+          secondaryLabel="Submit Referral"
+          onSecondaryPress={() => navigation.navigate('SubmitLead')}
         />
 
-      {/* Main Deep Navy Wallet Card */}
-      <BalanceCard
-        label="Available Wallet Balance"
-        amount={wallet.availableBalance ?? 0}
-        subtitle={`Total Earned: ₹${wallet.totalEarned ?? 0} • Withdrawn: ₹${wallet.totalWithdrawn ?? 0}`}
-        primaryLabel="Withdraw"
-        onPrimaryPress={() => navigation.navigate('UserWallet')}
-        secondaryLabel="View Wallet"
-        onSecondaryPress={() => navigation.navigate('UserWallet')}
-      />
+        {/* 3. Quick Actions Grid */}
+        <View style={styles.quickBox}>
+          <Text style={styles.secTitle}>Quick Actions</Text>
+          <View style={styles.shortcutGrid}>
+            {shortcuts.map(({ label, icon: Icon, route }) => (
+              <TouchableOpacity key={label} style={styles.shortcutItem} onPress={() => navigation.navigate(route)}>
+                <View style={styles.shortcutIcon}>
+                  <Icon size={18} color={USER_COLORS.accent} />
+                </View>
+                <Text style={styles.shortcutLabel} numberOfLines={1}>
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
 
-      {/* Soft Mint Quick Action Grid */}
-      <View style={styles.mintSection}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
-        <View style={styles.shortcutGrid}>
-          {shortcuts.map(({ label, icon: Icon, route }) => (
-            <TouchableOpacity key={label} style={styles.shortcutItem} onPress={() => navigation.navigate(route)}>
-              <View style={styles.shortcutIcon}>
-                <Icon size={18} color={COLORS.navy} />
-              </View>
-              <Text style={styles.shortcutLabel} numberOfLines={1}>{label}</Text>
+        {/* 4. Referral Performance */}
+        <View style={styles.leadRow}>
+          {leadCards.map((c) => (
+            <TouchableOpacity key={c.label} style={styles.leadCard} onPress={() => navigation.navigate('MyLeads')}>
+              <Text style={[styles.leadVal, { color: c.color }]}>{c.value}</Text>
+              <Text style={styles.leadLbl}>{c.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
-      </View>
 
-      {/* 4 Compact Lead Overview Cards */}
-      <View style={styles.leadRow}>
-        {leadCards.map((c) => (
-          <View key={c.label} style={styles.leadCard}>
-            <Text style={[styles.leadVal, { color: c.color }]}>{c.value}</Text>
-            <Text style={styles.leadLbl}>{c.label}</Text>
-          </View>
-        ))}
-      </View>
+        {/* 5. Earnings Summary */}
+        <EarnDonutChart
+          title="Earnings Breakdown"
+          segments={[
+            { label: 'Available', value: wallet.availableBalance ?? 0, display: `₹${wallet.availableBalance ?? 0}`, color: USER_COLORS.primary },
+            { label: 'Pending', value: wallet.pendingRewards ?? 0, display: `₹${wallet.pendingRewards ?? 0}`, color: USER_COLORS.warning },
+            { label: 'Withdrawn', value: wallet.totalWithdrawn ?? 0, display: `₹${wallet.totalWithdrawn ?? 0}`, color: USER_COLORS.accent },
+          ]}
+        />
 
-      {/* Earnings Analytics Donut Chart */}
-      <DonutChart
-        title="Earnings Breakdown"
-        segments={[
-          { label: 'Available', value: wallet.availableBalance ?? 0, display: `₹${wallet.availableBalance ?? 0}`, color: COLORS.navy },
-          { label: 'Pending', value: wallet.pendingRewards ?? 0, display: `₹${wallet.pendingRewards ?? 0}`, color: COLORS.yellow },
-          { label: 'Withdrawn', value: wallet.totalWithdrawn ?? 0, display: `₹${wallet.totalWithdrawn ?? 0}`, color: COLORS.success },
-        ]}
-      />
-
-      {/* Horizontally Scrollable Active Projects */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Active Projects</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('UserProjects')}>
-          <Text style={styles.linkText}>See all</Text>
-        </TouchableOpacity>
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-        {(data?.activeProjects || []).map((proj) => (
-          <TouchableOpacity
-            key={proj._id}
-            activeOpacity={0.85}
-            style={styles.projectCard}
-            onPress={() => navigation.navigate('ProjectDetail', { id: proj._id, name: proj.name })}
-          >
-            <Text style={styles.projCode}>
-              {proj.categoryId?.name || proj.projectCode}
-              {proj.effectiveReward ? ` • ₹${proj.effectiveReward.amount}` : ''}
-            </Text>
-            <Text style={styles.projName} numberOfLines={2}>{proj.name}</Text>
-            <TouchableOpacity
-              style={styles.projBtn}
-              onPress={() => navigation.navigate('SubmitLead', { projectId: proj._id, projectName: proj.name })}
-            >
-              <Text style={styles.projBtnText}>Refer Now</Text>
-            </TouchableOpacity>
+        {/* 6. Available Projects */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.secTitle}>Available Projects</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('UserProjects')}>
+            <Text style={styles.linkText}>Explore All →</Text>
           </TouchableOpacity>
-        ))}
-      </ScrollView>
-
-      {/* Recent Activities Timeline */}
-      <View style={styles.timelineCard}>
-        <Text style={styles.sectionTitle}>Recent Activity</Text>
-        {(data?.recentLeads || []).length ? (
-          data.recentLeads.map((l) => (
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
+          {(data?.activeProjects || []).map((proj) => (
             <TouchableOpacity
-              key={l._id}
-              activeOpacity={0.8}
-              style={styles.timelineRow}
-              onPress={() => navigation.navigate('LeadDetail', { leadId: l._id })}
+              key={proj._id}
+              activeOpacity={0.85}
+              style={styles.projectCard}
+              onPress={() => navigation.navigate('ProjectDetail', { id: proj._id, name: proj.name })}
             >
-              <View style={styles.timelineDot} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.timelineTitle}>{l.customer?.fullName}</Text>
-                <Text style={styles.timelineMeta}>{l.projectId?.name}</Text>
+              <View style={styles.projTop}>
+                <Text style={styles.projCode}>{proj.projectCode}</Text>
+                {proj.effectiveReward ? (
+                  <View style={styles.rewardPill}>
+                    <Text style={styles.rewardPillText}>₹{proj.effectiveReward.amount}</Text>
+                  </View>
+                ) : null}
               </View>
-              <StatusBadge status={l.status} />
+              <Text style={styles.projName} numberOfLines={2}>
+                {proj.name}
+              </Text>
+              <TouchableOpacity
+                style={styles.projBtn}
+                onPress={() => navigation.navigate('SubmitLead', { projectId: proj._id, projectName: proj.name })}
+              >
+                <Text style={styles.projBtnText}>Refer Now</Text>
+              </TouchableOpacity>
             </TouchableOpacity>
-          ))
-        ) : (
-          <Text style={styles.emptyText}>No referrals submitted yet.</Text>
-        )}
-      </View>
+          ))}
+        </ScrollView>
+
+        {/* 7. Recently Submitted Referrals */}
+        <View style={styles.timelineCard}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.secTitle}>Recent Referrals</Text>
+            <TouchableOpacity onPress={() => navigation.navigate('MyLeads')}>
+              <Text style={styles.linkText}>View All →</Text>
+            </TouchableOpacity>
+          </View>
+          {(data?.recentLeads || []).length ? (
+            data.recentLeads.map((l) => (
+              <TouchableOpacity
+                key={l._id}
+                activeOpacity={0.8}
+                style={styles.timelineRow}
+                onPress={() => navigation.navigate('LeadDetail', { leadId: l._id })}
+              >
+                <View style={styles.timelineDot} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.timelineTitle}>{l.customer?.fullName}</Text>
+                  <Text style={styles.timelineMeta}>{l.projectId?.name}</Text>
+                </View>
+                <EarnStatusBadge status={l.status} />
+              </TouchableOpacity>
+            ))
+          ) : (
+            <Text style={styles.emptyText}>No referrals submitted yet.</Text>
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg, padding: 16 },
-  topHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  welcome: { fontSize: 16, fontWeight: '700', color: COLORS.textPrimary, marginTop: 4 },
-  refCode: { fontSize: 11, fontWeight: '600', color: COLORS.blue, marginTop: 2 },
-  notifBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.border, alignItems: 'center', justifyContent: 'center' },
-  mintSection: { backgroundColor: COLORS.mint, borderRadius: RADIUS.lg, padding: 16, marginTop: 16 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 10 },
+  safeArea: { flex: 1, backgroundColor: USER_COLORS.bg },
+  container: { flex: 1, backgroundColor: USER_COLORS.bg, padding: 16 },
+  headerCard: {
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.lg,
+    padding: 14,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: USER_COLORS.bg,
+  },
+  earnBadge: {
+    backgroundColor: USER_COLORS.accentSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  earnBadgeText: { fontSize: 10, fontWeight: '800', color: USER_COLORS.primary, letterSpacing: 0.5 },
+  headerBottom: { flexDirection: 'row', alignItems: 'center', marginTop: 10, gap: 8 },
+  welcome: { fontSize: 17, fontWeight: '800', color: USER_COLORS.textPrimary },
+  refCode: { fontSize: 12, fontWeight: '600', color: USER_COLORS.accent, marginTop: 2 },
+  bellBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: USER_COLORS.bg,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: USER_COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { fontSize: 12, fontWeight: '800', color: USER_COLORS.white },
+  quickBox: {
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.lg,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
+  secTitle: { fontSize: 15, fontWeight: '800', color: USER_COLORS.primary, marginBottom: 10 },
   shortcutGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  shortcutItem: { width: '23%', backgroundColor: COLORS.white, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: 'center', borderWidth: 1, borderColor: COLORS.border },
-  shortcutIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: COLORS.bg, alignItems: 'center', justifyContent: 'center', marginBottom: 5 },
-  shortcutLabel: { fontSize: 10, fontWeight: '600', color: COLORS.textPrimary },
-  leadRow: { flexDirection: 'row', gap: 8, marginVertical: 16 },
-  leadCard: { flex: 1, backgroundColor: COLORS.white, borderRadius: RADIUS.md, padding: 12, alignItems: 'center', borderWidth: 1, borderColor: COLORS.border },
+  shortcutItem: {
+    width: '23%',
+    backgroundColor: USER_COLORS.surfaceMuted,
+    borderRadius: USER_RADIUS.md,
+    paddingVertical: 11,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
+  shortcutIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    backgroundColor: USER_COLORS.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 5,
+  },
+  shortcutLabel: { fontSize: 10, fontWeight: '700', color: USER_COLORS.textPrimary },
+  leadRow: { flexDirection: 'row', gap: 8, marginVertical: 14 },
+  leadCard: {
+    flex: 1,
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.md,
+    padding: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
   leadVal: { fontSize: 18, fontWeight: '800' },
-  leadLbl: { fontSize: 10, color: COLORS.textSecondary, marginTop: 2 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 18, marginBottom: 8 },
-  linkText: { fontSize: 12, fontWeight: '700', color: COLORS.blue },
-  projectCard: { width: 190, backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 14, borderWidth: 1, borderColor: COLORS.border, justifyContent: 'space-between' },
-  projCode: { fontSize: 10, fontWeight: '700', color: COLORS.blue },
-  projName: { fontSize: 14, fontWeight: '700', color: COLORS.textPrimary, marginTop: 4, marginBottom: 12 },
-  projBtn: { backgroundColor: COLORS.yellow, borderRadius: RADIUS.sm, paddingVertical: 8, alignItems: 'center' },
-  projBtnText: { fontSize: 12, fontWeight: '700', color: COLORS.navy },
-  timelineCard: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 16, marginTop: 16, borderWidth: 1, borderColor: COLORS.border },
-  timelineRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
-  timelineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.yellow },
-  timelineTitle: { fontSize: 13, fontWeight: '600', color: COLORS.textPrimary },
-  timelineMeta: { fontSize: 11, color: COLORS.textSecondary },
-  emptyText: { fontSize: 12, color: COLORS.textSecondary },
+  leadLbl: { fontSize: 10, color: USER_COLORS.textSecondary, marginTop: 2, fontWeight: '600' },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  linkText: { fontSize: 12, fontWeight: '800', color: USER_COLORS.accent },
+  projectCard: {
+    width: 204,
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.lg,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+    justifyContent: 'space-between',
+  },
+  projTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  projCode: { fontSize: 10, fontWeight: '800', color: USER_COLORS.textSecondary },
+  rewardPill: { backgroundColor: USER_COLORS.accentSoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  rewardPillText: { fontSize: 11, fontWeight: '800', color: USER_COLORS.primary },
+  projName: { fontSize: 14, fontWeight: '800', color: USER_COLORS.textPrimary, marginTop: 6, marginBottom: 12 },
+  projBtn: { backgroundColor: USER_COLORS.accent, borderRadius: USER_RADIUS.sm, paddingVertical: 9, alignItems: 'center' },
+  projBtnText: { fontSize: 12, fontWeight: '800', color: USER_COLORS.white },
+  timelineCard: {
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.lg,
+    padding: 16,
+    marginTop: 16,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
+  timelineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: USER_COLORS.bg,
+  },
+  timelineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: USER_COLORS.accent },
+  timelineTitle: { fontSize: 13, fontWeight: '700', color: USER_COLORS.textPrimary },
+  timelineMeta: { fontSize: 11, color: USER_COLORS.textSecondary },
+  emptyText: { fontSize: 12, color: USER_COLORS.textSecondary },
 });

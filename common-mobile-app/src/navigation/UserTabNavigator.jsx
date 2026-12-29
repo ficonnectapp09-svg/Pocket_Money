@@ -2,26 +2,24 @@ import React from 'react';
 import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LayoutDashboard, Briefcase, Plus, ClipboardList, User } from 'lucide-react-native';
+import { Briefcase, ClipboardList, Home, User, Wallet } from 'lucide-react-native';
 import UserDashboardScreen from '../modules/user/dashboard/UserDashboardScreen';
 import ProjectsScreen from '../modules/user/projects/ProjectsScreen';
-import SubmitLeadScreen from '../modules/user/leads/SubmitLeadScreen';
 import MyLeadsScreen from '../modules/user/leads/MyLeadsScreen';
+import WalletScreen from '../modules/user/wallet/WalletScreen';
 import UserProfileScreen from '../modules/user/profile/UserProfileScreen';
-import { COLORS } from '../theme/tokens';
+import { USER_COLORS } from '../theme/userTokens';
 
 const Tab = createBottomTabNavigator();
 
-function TabIconWrap({ focused, children }) {
+function EarnTabIcon({ focused, children }) {
   return (
     <View
       style={{
-        paddingHorizontal: 12,
-        paddingVertical: 4,
-        borderRadius: 14,
-        backgroundColor: focused ? '#FEF3C7' : 'transparent',
-        borderTopWidth: focused ? 2 : 0,
-        borderTopColor: COLORS.yellow,
+        paddingHorizontal: 14,
+        paddingVertical: 5,
+        borderRadius: 999,
+        backgroundColor: focused ? USER_COLORS.accentSoft : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -36,29 +34,27 @@ export default function UserTabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: COLORS.navy,
-        tabBarInactiveTintColor: COLORS.textSecondary,
+        tabBarActiveTintColor: USER_COLORS.primary,
+        tabBarInactiveTintColor: USER_COLORS.textSecondary,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700', marginBottom: 2 },
         tabBarStyle: {
-          backgroundColor: COLORS.white,
-          borderTopColor: COLORS.border,
+          backgroundColor: USER_COLORS.surface,
+          borderTopColor: USER_COLORS.borderMuted,
           borderTopWidth: 1,
-          height: 60 + insets.bottom,
+          height: 62 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 6,
         },
         headerStyle: {
-          backgroundColor: COLORS.white,
-          elevation: 1,
-          shadowColor: '#000',
-          shadowOpacity: 0.06,
-          shadowRadius: 3,
+          backgroundColor: USER_COLORS.surface,
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 1,
+          borderBottomColor: USER_COLORS.borderMuted,
         },
         headerTitleAlign: 'center',
-        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: COLORS.navy },
-        headerTintColor: COLORS.navy,
-        headerLeftContainerStyle: { paddingLeft: 4 },
-        headerRightContainerStyle: { paddingRight: 12 },
+        headerTitleStyle: { fontSize: 17, fontWeight: '800', color: USER_COLORS.primary },
+        headerTintColor: USER_COLORS.primary,
       }}
     >
       <Tab.Screen
@@ -68,7 +64,9 @@ export default function UserTabNavigator() {
           title: 'Home',
           headerShown: false,
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><LayoutDashboard color={color} size={size} /></TabIconWrap>
+            <EarnTabIcon focused={focused}>
+              <Home color={focused ? USER_COLORS.accent : color} size={size} />
+            </EarnTabIcon>
           ),
         }}
       />
@@ -78,31 +76,9 @@ export default function UserTabNavigator() {
         options={{
           title: 'Projects',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><Briefcase color={color} size={size} /></TabIconWrap>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="SubmitLeadPicker"
-        component={SubmitLeadScreen}
-        options={{
-          title: 'Submit',
-          tabBarIcon: ({ focused }) => (
-            <View
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 21,
-                backgroundColor: focused ? COLORS.navy : COLORS.yellow,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginTop: -12,
-                borderWidth: 2,
-                borderColor: focused ? COLORS.yellow : COLORS.navy,
-              }}
-            >
-              <Plus color={focused ? COLORS.yellow : COLORS.navy} size={22} />
-            </View>
+            <EarnTabIcon focused={focused}>
+              <Briefcase color={focused ? USER_COLORS.accent : color} size={size} />
+            </EarnTabIcon>
           ),
         }}
       />
@@ -110,9 +86,23 @@ export default function UserTabNavigator() {
         name="MyLeads"
         component={MyLeadsScreen}
         options={{
-          title: 'Leads',
+          title: 'Referrals',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><ClipboardList color={color} size={size} /></TabIconWrap>
+            <EarnTabIcon focused={focused}>
+              <ClipboardList color={focused ? USER_COLORS.accent : color} size={size} />
+            </EarnTabIcon>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="UserWalletTab"
+        component={WalletScreen}
+        options={{
+          title: 'Wallet',
+          tabBarIcon: ({ color, size, focused }) => (
+            <EarnTabIcon focused={focused}>
+              <Wallet color={focused ? USER_COLORS.accent : color} size={size} />
+            </EarnTabIcon>
           ),
         }}
       />
@@ -122,7 +112,9 @@ export default function UserTabNavigator() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><User color={color} size={size} /></TabIconWrap>
+            <EarnTabIcon focused={focused}>
+              <User color={focused ? USER_COLORS.accent : color} size={size} />
+            </EarnTabIcon>
           ),
         }}
       />

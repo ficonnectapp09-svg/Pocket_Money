@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -10,10 +9,15 @@ import {
   View,
 } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { Search } from 'lucide-react-native';
+import { ChevronRight, Search, X } from 'lucide-react-native';
 import { managerMobileService } from '../services/mobileApi';
-import { PrimaryButton, StatusBadge } from '../../../../components/common/BankingUI';
-import { COLORS, RADIUS } from '../../../../theme/tokens';
+import {
+  MgrEmptyState,
+  MgrErrorState,
+  MgrSkeletonList,
+  MgrStatusBadge,
+} from '../../../../components/manager/OperationsUI';
+import { MGR_COLORS, MGR_RADIUS } from '../../../../theme/managerTokens';
 
 const STATUS_FILTERS = [
   { label: 'All', value: '' },
@@ -52,38 +56,42 @@ export default function LeadQueueScreen({ navigation }) {
   });
 
   const leads = useMemo(() => (Array.isArray(data) ? data : data?.items || []), [data]);
+  const hasFilters = Boolean(status || projectId || search.trim());
 
-  if (isLoading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={COLORS.navy} />
-      </View>
-    );
-  }
-
+  if (isLoading) return <MgrSkeletonList count={5} />;
   if (isError) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.errTitle}>Failed to load lead queue</Text>
-        <Text style={styles.errSub}>
-          {error?.response?.data?.message || 'Check your connection and retry.'}
-        </Text>
-        <PrimaryButton title="Retry" onPress={() => refetch()} style={{ marginTop: 14, paddingHorizontal: 24 }} />
-      </View>
+      <MgrErrorState
+        message={error?.response?.data?.message || 'Failed to load CRM lead queue.'}
+        onRetry={refetch}
+      />
     );
   }
 
   return (
     <View style={styles.container}>
       <View style={styles.searchWrap}>
-        <Search size={17} color={COLORS.textSecondary} />
+        <Search size={16} color={MGR_COLORS.textSecondary} />
         <TextInput
           style={styles.searchInput}
           placeholder="Search Lead ID, customer, or referrer..."
-          placeholderTextColor={COLORS.textSecondary}
+          placeholderTextColor={MGR_COLORS.textSecondary}
           value={search}
           onChangeText={setSearch}
         />
+        {hasFilters ? (
+          <TouchableOpacity
+            onPress={() => {
+              setStatus('');
+              setProjectId('');
+              setSearch('');
+            }}
+            style={styles.clearBtn}
+          >
+            <X size={14} color={MGR_COLORS.primary} />
+            <Text style={styles.clearText}>Clear</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <ScrollView
@@ -118,15 +126,15 @@ export default function LeadQueueScreen({ navigation }) {
         style={styles.filterRow}
         contentContainerStyle={{ gap: 8, alignItems: 'center' }}
       >
-        {STATUS_FILTERS.map((f) => {
-          const active = status === f.value;
+        {STATUS_FILTERS.map((s) => {
+          const active = status === s.value;
           return (
             <TouchableOpacity
-              key={f.label}
+              key={s.label}
               style={[styles.pill, active && styles.pillActive]}
-              onPress={() => setStatus(f.value)}
+              onPress={() => setStatus(s.value)}
             >
-              <Text style={[styles.pillText, active && styles.pillTextActive]}>{f.label}</Text>
+              <Text style={[styles.pillText, active && styles.pillTextActive]}>{s.label}</Text>
             </TouchableOpacity>
           );
         })}
@@ -134,27 +142,31 @@ export default function LeadQueueScreen({ navigation }) {
 
       <FlatList
         data={leads}
-        keyExtractor={(item) => item._id}
+        keyExtractor={(i) => i._id}
         onRefresh={refetch}
         refreshing={isRefetching}
         contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
-        ListEmptyComponent={<Text style={styles.empty}>No leads in the common queue.</Text>}
+        ListEmptyComponent={
+          <MgrEmptyState title="No leads in queue" subtitle="Try adjusting your project or status filters." />
+        }
         renderItem={({ item }) => (
           <TouchableOpacity
+            activeOpacity={0.82}
             style={styles.card}
             onPress={() => navigation.navigate('LeadDetailVerify', { id: item._id })}
           >
-            <View style={styles.row}>
-              <Text style={styles.id}>{item.leadId}</Text>
-              <StatusBadge status={item.status} />
+            <View style={styles.rowBetween}>
+              <Text style={styles.leadId}>{item.leadId}</Text>
+              <MgrStatusBadge status={item.status} />
             </View>
-            <Text style={styles.name}>{item.customer?.fullName}</Text>
+            <Text style={styles.name}>{item.customer?.fullName || 'Customer'}</Text>
             <Text style={styles.meta}>
-              {item.projectId?.name || 'Project'} • Reward: ₹{item.rewardSnapshot?.amount ?? 0}
+              {item.projectId?.name || 'Project'} • By {item.userId?.fullName || 'User'}
             </Text>
-            <Text style={styles.referrer}>
-              Referred By: {item.userId ? `${item.userId.fullName} (${item.userId.mobile})` : 'Legacy / Unattributed'}
-            </Text>
+            <View style={styles.footerRow}>
+              <Text style={styles.reward}>Reward: ₹{item.rewardSnapshot?.amount ?? 0}</Text>
+              <ChevronRight size={16} color={MGR_COLORS.accent} />
+            </View>
           </TouchableOpacity>
         )}
       />
@@ -163,39 +175,61 @@ export default function LeadQueueScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg, paddingHorizontal: 16, paddingTop: 12 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: COLORS.bg },
-  errTitle: { fontSize: 16, fontWeight: '800', color: COLORS.danger },
-  errSub: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4, textAlign: 'center' },
+  container: { flex: 1, backgroundColor: MGR_COLORS.bg, padding: 14 },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.white,
+    backgroundColor: MGR_COLORS.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    borderColor: MGR_COLORS.borderMuted,
+    borderRadius: MGR_RADIUS.md,
     paddingHorizontal: 12,
     marginBottom: 10,
   },
-  searchInput: { flex: 1, paddingVertical: 9, fontSize: 13, color: COLORS.textPrimary },
-  filterRow: { maxHeight: 40, marginBottom: 10 },
+  searchInput: { flex: 1, paddingVertical: 10, fontSize: 13, color: MGR_COLORS.textPrimary },
+  clearBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: MGR_COLORS.accentSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  clearText: { fontSize: 11, fontWeight: '700', color: MGR_COLORS.primary },
+  filterRow: { maxHeight: 38, marginBottom: 8 },
   pill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: COLORS.white,
+    backgroundColor: MGR_COLORS.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: MGR_COLORS.borderMuted,
   },
-  pillActive: { backgroundColor: COLORS.yellow, borderColor: COLORS.navy },
-  pillText: { fontSize: 12, fontWeight: '600', color: COLORS.textSecondary },
-  pillTextActive: { color: COLORS.navy, fontWeight: '800' },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: COLORS.border },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  id: { fontSize: 12, color: COLORS.blue, fontWeight: '700' },
-  name: { fontSize: 16, fontWeight: '700', color: COLORS.textPrimary, marginTop: 6 },
-  meta: { fontSize: 12, color: COLORS.textSecondary, marginTop: 4 },
-  referrer: { fontSize: 12, color: COLORS.navy, fontWeight: '600', marginTop: 6 },
-  empty: { textAlign: 'center', color: COLORS.textSecondary, marginTop: 40 },
+  pillActive: { backgroundColor: MGR_COLORS.accent, borderColor: MGR_COLORS.accent },
+  pillText: { fontSize: 12, fontWeight: '600', color: MGR_COLORS.textPrimary },
+  pillTextActive: { color: MGR_COLORS.white },
+  card: {
+    backgroundColor: MGR_COLORS.surface,
+    borderRadius: MGR_RADIUS.lg,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: MGR_COLORS.borderMuted,
+  },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  leadId: { fontSize: 12, fontWeight: '800', color: MGR_COLORS.accent },
+  name: { fontSize: 15, fontWeight: '800', color: MGR_COLORS.textPrimary, marginTop: 4 },
+  meta: { fontSize: 12, color: MGR_COLORS.textSecondary, marginTop: 3 },
+  footerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: MGR_COLORS.bg,
+  },
+  reward: { fontSize: 12, fontWeight: '800', color: MGR_COLORS.primary },
 });

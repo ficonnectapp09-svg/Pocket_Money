@@ -2,26 +2,26 @@ import React from 'react';
 import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LayoutDashboard, ClipboardList, Briefcase, Wallet, Menu } from 'lucide-react-native';
+import { Banknote, ClipboardList, LayoutDashboard, Menu, Users } from 'lucide-react-native';
 import DashboardScreen from '../modules/dashboard/DashboardScreen';
 import LeadsScreen from '../modules/leads/LeadsScreen';
-import ProjectsScreen from '../modules/projects/ProjectsScreen';
 import WithdrawalsScreen from '../modules/withdrawals/WithdrawalsScreen';
+import UsersScreen from '../modules/users/UsersScreen';
 import MoreScreen from '../modules/settings/MoreScreen';
 import { COLORS } from '../theme/tokens';
 
 const Tab = createBottomTabNavigator();
 
-function TabIconWrap({ focused, children }) {
+function ExecTabIcon({ focused, children }) {
   return (
     <View
       style={{
         paddingHorizontal: 14,
-        paddingVertical: 4,
-        borderRadius: 14,
-        backgroundColor: focused ? '#FEF3C7' : 'transparent',
+        paddingVertical: 5,
+        borderRadius: 10,
+        backgroundColor: focused ? COLORS.accentSoft : 'transparent',
         borderTopWidth: focused ? 2 : 0,
-        borderTopColor: COLORS.yellow,
+        borderTopColor: COLORS.accent,
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -37,14 +37,14 @@ export default function AdminTabNavigator() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.navy,
+        tabBarActiveTintColor: COLORS.accent,
         tabBarInactiveTintColor: COLORS.textSecondary,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700', marginBottom: 2 },
         tabBarStyle: {
-          backgroundColor: COLORS.white,
+          backgroundColor: COLORS.surface,
           borderTopColor: COLORS.border,
           borderTopWidth: 1,
-          height: 60 + insets.bottom,
+          height: 62 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 6,
         },
@@ -54,9 +54,11 @@ export default function AdminTabNavigator() {
         name="DashboardTab"
         component={DashboardScreen}
         options={{
-          title: 'Home',
+          title: 'Dashboard',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><LayoutDashboard color={color} size={size} /></TabIconWrap>
+            <ExecTabIcon focused={focused}>
+              <LayoutDashboard color={color} size={size} />
+            </ExecTabIcon>
           ),
         }}
       />
@@ -66,17 +68,9 @@ export default function AdminTabNavigator() {
         options={{
           title: 'Leads',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><ClipboardList color={color} size={size} /></TabIconWrap>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="ProjectsTab"
-        component={ProjectsScreen}
-        options={{
-          title: 'Projects',
-          tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><Briefcase color={color} size={size} /></TabIconWrap>
+            <ExecTabIcon focused={focused}>
+              <ClipboardList color={color} size={size} />
+            </ExecTabIcon>
           ),
         }}
       />
@@ -84,9 +78,23 @@ export default function AdminTabNavigator() {
         name="FinanceTab"
         component={WithdrawalsScreen}
         options={{
-          title: 'Finance',
+          title: 'Withdrawals',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><Wallet color={color} size={size} /></TabIconWrap>
+            <ExecTabIcon focused={focused}>
+              <Banknote color={color} size={size} />
+            </ExecTabIcon>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="UsersTab"
+        component={UsersScreen}
+        options={{
+          title: 'Users',
+          tabBarIcon: ({ color, size, focused }) => (
+            <ExecTabIcon focused={focused}>
+              <Users color={color} size={size} />
+            </ExecTabIcon>
           ),
         }}
       />
@@ -96,7 +104,9 @@ export default function AdminTabNavigator() {
         options={{
           title: 'More',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIconWrap focused={focused}><Menu color={color} size={size} /></TabIconWrap>
+            <ExecTabIcon focused={focused}>
+              <Menu color={color} size={size} />
+            </ExecTabIcon>
           ),
         }}
       />

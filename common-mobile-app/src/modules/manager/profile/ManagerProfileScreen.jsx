@@ -6,39 +6,15 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { Lock, LogOut } from 'lucide-react-native';
 import { useAuth } from '../../../context/AuthContext';
 import { managerMobileService } from '../leads/services/mobileApi';
-import { PrimaryButton } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS } from '../../../theme/tokens';
-
-function PasswordField({ label, placeholder, value, onChangeText, visible, onToggle }) {
-  return (
-    <View style={styles.fieldWrap}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <View style={styles.pwRow}>
-        <TextInput
-          style={styles.pwInput}
-          secureTextEntry={!visible}
-          placeholder={placeholder}
-          placeholderTextColor="#64748B"
-          autoCapitalize="none"
-          autoCorrect={false}
-          value={value}
-          onChangeText={onChangeText}
-        />
-        <TouchableOpacity onPress={onToggle} style={styles.eyeBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          {visible ? <EyeOff size={18} color={COLORS.navy} /> : <Eye size={18} color="#64748B" />}
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-}
+import { MgrPasswordInput, MgrPrimaryButton } from '../../../components/manager/OperationsUI';
+import { MGR_COLORS, MGR_RADIUS } from '../../../theme/managerTokens';
 
 export default function ManagerProfileScreen() {
   const { user, logout } = useAuth();
@@ -48,9 +24,6 @@ export default function ManagerProfileScreen() {
   });
 
   const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  const [showCurrent, setShowCurrent] = useState(false);
-  const [showNew, setShowNew] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [pwError, setPwError] = useState('');
   const [pwSuccess, setPwSuccess] = useState('');
 
@@ -73,12 +46,8 @@ export default function ManagerProfileScreen() {
   const handleSubmit = () => {
     setPwError('');
     setPwSuccess('');
-    if (!pwForm.currentPassword) {
-      return setPwError('Current password is required.');
-    }
-    if (pwForm.newPassword.length < 8) {
-      return setPwError('New password must be at least 8 characters.');
-    }
+    if (!pwForm.currentPassword) return setPwError('Current password is required.');
+    if (pwForm.newPassword.length < 8) return setPwError('New password must be at least 8 characters.');
     if (pwForm.newPassword !== pwForm.confirmPassword) {
       return setPwError('New password and confirm password do not match.');
     }
@@ -87,7 +56,7 @@ export default function ManagerProfileScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: COLORS.bg }}
+      style={{ flex: 1, backgroundColor: MGR_COLORS.bg }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
@@ -95,13 +64,21 @@ export default function ManagerProfileScreen() {
         contentContainerStyle={{ paddingBottom: 36 }}
         keyboardShouldPersistTaps="handled"
       >
+        <View style={styles.heroCard}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{(user?.fullName || 'MG').slice(0, 2).toUpperCase()}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name}>{user?.fullName || 'Common Manager'}</Text>
+            <Text style={styles.role}>Operations Pro • {user?.status || 'ACTIVE'}</Text>
+          </View>
+        </View>
+
         <View style={styles.card}>
-          <Text style={styles.name}>{user?.fullName || 'Common Manager'}</Text>
-          <Text style={styles.role}>Single Common Manager • {user?.status || 'ACTIVE'}</Text>
-          <View style={styles.divider} />
+          <Text style={styles.sectionTitle}>Account Details</Text>
           <Text style={styles.meta}>Email: {user?.email || '—'}</Text>
           <Text style={styles.meta}>Mobile: {user?.mobile || '—'}</Text>
-          <Text style={styles.meta}>Responsibilities: Lead &amp; Bank Verification (All Projects)</Text>
+          <Text style={styles.meta}>Scope: Lead &amp; Bank Verification (All Projects)</Text>
         </View>
 
         <View style={styles.card}>
@@ -127,45 +104,53 @@ export default function ManagerProfileScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Security &amp; Change Password</Text>
-          {pwError ? <Text style={styles.errBanner}>{pwError}</Text> : null}
-          {pwSuccess ? <Text style={styles.okBanner}>{pwSuccess}</Text> : null}
+          <View style={styles.pwHeader}>
+            <Lock size={17} color={MGR_COLORS.accent} />
+            <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>Security &amp; Change Password</Text>
+          </View>
+          {pwError ? <Text style={styles.errBox}>{pwError}</Text> : null}
+          {pwSuccess ? <Text style={styles.okBox}>{pwSuccess}</Text> : null}
 
-          <PasswordField
+          <MgrPasswordInput
             label="Current Password"
+            required
             placeholder="Enter current password"
             value={pwForm.currentPassword}
             onChangeText={(v) => setPwForm((f) => ({ ...f, currentPassword: v }))}
-            visible={showCurrent}
-            onToggle={() => setShowCurrent((s) => !s)}
           />
-          <PasswordField
-            label="New Password"
+          <MgrPasswordInput
+            label="New Password (min 8 chars)"
+            required
             placeholder="Minimum 8 characters"
             value={pwForm.newPassword}
             onChangeText={(v) => setPwForm((f) => ({ ...f, newPassword: v }))}
-            visible={showNew}
-            onToggle={() => setShowNew((s) => !s)}
           />
-          <PasswordField
+          <MgrPasswordInput
             label="Confirm New Password"
+            required
             placeholder="Re-enter new password"
             value={pwForm.confirmPassword}
             onChangeText={(v) => setPwForm((f) => ({ ...f, confirmPassword: v }))}
-            visible={showConfirm}
-            onToggle={() => setShowConfirm((s) => !s)}
           />
 
-          <PrimaryButton
-            title={pwMutation.isPending ? 'Updating...' : 'Change Password'}
-            disabled={pwMutation.isPending}
+          <MgrPrimaryButton
+            title="Update Password"
+            loading={pwMutation.isPending}
             onPress={handleSubmit}
-            style={{ marginTop: 4 }}
           />
         </View>
 
-        <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
-          <Text style={styles.logoutText}>Logout</Text>
+        <TouchableOpacity
+          style={styles.logoutBtn}
+          onPress={() =>
+            Alert.alert('Logout', 'Sign out of Manager Operations?', [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Logout', style: 'destructive', onPress: logout },
+            ])
+          }
+        >
+          <LogOut size={17} color={MGR_COLORS.danger} />
+          <Text style={styles.logoutText}>Sign Out</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -173,59 +158,78 @@ export default function ManagerProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg, padding: 16 },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: COLORS.border },
-  name: { fontSize: 19, fontWeight: '800', color: COLORS.navy },
-  role: { fontSize: 12, fontWeight: '700', color: COLORS.blue, marginTop: 4 },
-  divider: { height: 1, backgroundColor: COLORS.bg, marginVertical: 12 },
-  meta: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: COLORS.navy, marginBottom: 12 },
-  statRow: { flexDirection: 'row', gap: 8 },
-  statBox: { flex: 1, backgroundColor: COLORS.bg, borderRadius: RADIUS.md, padding: 10, alignItems: 'center' },
-  statVal: { fontSize: 16, fontWeight: '800', color: COLORS.navy },
-  statLbl: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
-  fieldWrap: { marginBottom: 12 },
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: '#15263B', marginBottom: 6 },
-  pwRow: {
+  container: { flex: 1, backgroundColor: MGR_COLORS.bg, padding: 16 },
+  heroCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: RADIUS.md,
-    backgroundColor: '#FFFFFF',
-    minHeight: 48,
-    paddingHorizontal: 12,
+    gap: 12,
+    backgroundColor: MGR_COLORS.primary,
+    borderRadius: MGR_RADIUS.xl,
+    padding: 18,
+    marginBottom: 14,
   },
-  pwInput: {
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: MGR_COLORS.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { fontSize: 16, fontWeight: '800', color: MGR_COLORS.white },
+  name: { fontSize: 17, fontWeight: '800', color: MGR_COLORS.white },
+  role: { fontSize: 12, color: '#FED7AA', marginTop: 2, fontWeight: '700' },
+  card: {
+    backgroundColor: MGR_COLORS.surface,
+    borderRadius: MGR_RADIUS.lg,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: MGR_COLORS.borderMuted,
+  },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: MGR_COLORS.primary, marginBottom: 10 },
+  meta: { fontSize: 13, color: MGR_COLORS.textSecondary, marginBottom: 4 },
+  statRow: { flexDirection: 'row', gap: 8 },
+  statBox: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#15263B',
+    backgroundColor: MGR_COLORS.bg,
+    borderRadius: MGR_RADIUS.md,
     paddingVertical: 10,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: MGR_COLORS.borderMuted,
   },
-  eyeBtn: { paddingLeft: 10 },
-  errBanner: {
-    backgroundColor: '#FEF2F2',
+  statVal: { fontSize: 17, fontWeight: '800', color: MGR_COLORS.primary },
+  statLbl: { fontSize: 11, color: MGR_COLORS.textSecondary, marginTop: 2 },
+  pwHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  errBox: {
+    backgroundColor: MGR_COLORS.dangerBg,
+    color: MGR_COLORS.danger,
+    padding: 10,
+    borderRadius: MGR_RADIUS.sm,
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 10,
+  },
+  okBox: {
+    backgroundColor: MGR_COLORS.successBg,
+    color: MGR_COLORS.success,
+    padding: 10,
+    borderRadius: MGR_RADIUS.sm,
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 10,
+  },
+  logoutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: MGR_COLORS.dangerBg,
+    borderRadius: MGR_RADIUS.lg,
+    paddingVertical: 14,
+    borderWidth: 1,
     borderColor: '#FECACA',
-    borderWidth: 1,
-    color: '#B91C1C',
-    padding: 10,
-    borderRadius: RADIUS.md,
-    fontSize: 12,
-    fontWeight: '600',
-    marginBottom: 12,
   },
-  okBanner: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
-    borderWidth: 1,
-    color: '#065F46',
-    padding: 10,
-    borderRadius: RADIUS.md,
-    fontSize: 12,
-    fontWeight: '600',
-    marginBottom: 12,
-  },
-  logoutBtn: { backgroundColor: COLORS.danger, padding: 14, borderRadius: RADIUS.md, alignItems: 'center', marginBottom: 20 },
-  logoutText: { color: COLORS.white, fontWeight: '700', fontSize: 14 },
+  logoutText: { fontSize: 14, fontWeight: '800', color: MGR_COLORS.danger },
 });

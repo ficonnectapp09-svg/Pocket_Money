@@ -31,6 +31,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import { PrimaryButton, SecondaryButton, StatusBadge } from '../../../components/common/BankingUI';
 import { COLORS, RADIUS, SPACING } from '../../../theme/tokens';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 
 function maskAccountNumber(acc) {
   if (!acc) return 'Not added';
@@ -447,34 +448,34 @@ export default function UserProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.bg },
+  screen: { flex: 1, backgroundColor: USER_COLORS.bg },
   content: { padding: SPACING.md, paddingBottom: 34 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.bg },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: USER_COLORS.bg },
   errorBanner: {
-    backgroundColor: COLORS.warningBg,
-    borderRadius: RADIUS.md,
+    backgroundColor: USER_COLORS.warningBg,
+    borderRadius: USER_RADIUS.md,
     padding: 10,
     marginBottom: 10,
   },
-  errorBannerText: { fontSize: 12, color: COLORS.warning, fontWeight: '600' },
+  errorBannerText: { fontSize: 12, color: USER_COLORS.warning, fontWeight: '600' },
   heroCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: COLORS.navy,
-    borderRadius: RADIUS.xl,
+    backgroundColor: USER_COLORS.primary,
+    borderRadius: USER_RADIUS.xl,
     padding: 18,
     marginBottom: 12,
   },
   avatar: {
     width: 54,
     height: 54,
-    borderRadius: 27,
-    backgroundColor: COLORS.yellow,
+    borderRadius: 18,
+    backgroundColor: USER_COLORS.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontSize: 20, fontWeight: '800', color: COLORS.navy },
+  avatarText: { fontSize: 20, fontWeight: '800', color: USER_COLORS.white },
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   name: { fontSize: 18, fontWeight: '800', color: COLORS.white, flex: 1 },
   meta: { fontSize: 12, color: '#CBD5E1', marginTop: 3 },

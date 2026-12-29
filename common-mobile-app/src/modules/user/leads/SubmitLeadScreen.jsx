@@ -26,7 +26,10 @@ import { userMobileService } from '../../manager/leads/services/mobileApi';
 import DynamicFormRenderer from '../../../components/forms/DynamicFormRenderer';
 import HeaderBackButton from '../../../components/common/HeaderBackButton';
 import { PrimaryButton, SecondaryButton, StatusBadge } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS, SPACING } from '../../../theme/tokens';
+import { SPACING } from '../../../theme/tokens';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
+const COLORS = { ...USER_COLORS, navy: USER_COLORS.primary, blue: USER_COLORS.accent, yellow: USER_COLORS.accent, mint: USER_COLORS.accentSoft };
+const RADIUS = USER_RADIUS;
 
 const INITIAL_CUSTOMER = {
   fullName: '',

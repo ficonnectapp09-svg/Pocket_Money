@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   ScrollView,
@@ -11,10 +10,16 @@ import {
   View,
 } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, Search } from 'lucide-react-native';
+import { Plus, Search } from 'lucide-react-native';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
-import { PrimaryButton, StatusBadge } from '../../../components/common/BankingUI';
-import { COLORS, RADIUS, SPACING } from '../../../theme/tokens';
+import {
+  EarnEmptyState,
+  EarnErrorState,
+  EarnPrimaryButton,
+  EarnSkeletonList,
+  EarnStatusBadge,
+} from '../../../components/user/PocketEarnUI';
+import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 
 const STATUS_FILTERS = [
   { label: 'All', value: 'ALL' },
@@ -38,22 +43,12 @@ export default function MyLeadsScreen({ navigation }) {
   const leads = useMemo(() => (Array.isArray(data) ? data : data?.items || []), [data]);
 
   const counts = useMemo(() => {
-    const c = {
-      total: leads.length,
-      pending: 0,
-      verifying: 0,
-      approved: 0,
-      rejected: 0,
-      duplicate: 0,
-      info: 0,
-    };
+    const c = { total: leads.length, pending: 0, approved: 0, rejected: 0 };
     leads.forEach((l) => {
-      if (['Pending', 'Submitted', 'Pending Assignment'].includes(l.status)) c.pending += 1;
-      else if (l.status === 'Under Verification') c.verifying += 1;
-      else if (l.status === 'Approved') c.approved += 1;
-      else if (l.status === 'Rejected') c.rejected += 1;
-      else if (l.status === 'Duplicate') c.duplicate += 1;
-      else if (l.status === 'Additional Information Required') c.info += 1;
+      if (['Pending', 'Submitted', 'Pending Assignment', 'Under Verification', 'Additional Information Required'].includes(l.status)) {
+        c.pending += 1;
+      } else if (l.status === 'Approved') c.approved += 1;
+      else if (['Rejected', 'Duplicate'].includes(l.status)) c.rejected += 1;
     });
     return c;
   }, [leads]);
@@ -77,67 +72,54 @@ export default function MyLeadsScreen({ navigation }) {
     });
   }, [leads, statusFilter, searchText]);
 
-  if (isLoading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={COLORS.navy} />
-        <Text style={styles.loadingText}>Loading your leads...</Text>
-      </View>
-    );
-  }
-
+  if (isLoading) return <EarnSkeletonList count={5} />;
   if (isError) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.errTitle}>Failed to load leads</Text>
-        <Text style={styles.errSub}>
-          {error?.response?.data?.message || 'Please check your connection and try again.'}
-        </Text>
-        <PrimaryButton title="Retry" onPress={() => refetch()} style={{ marginTop: 14, paddingHorizontal: 28 }} />
-      </View>
+      <EarnErrorState
+        message={error?.response?.data?.message || 'Unable to load your referrals.'}
+        onRetry={refetch}
+      />
     );
   }
 
   return (
     <View style={styles.screen}>
-      {/* Overview Bar */}
-      <View style={styles.overviewCard}>
-        <View style={styles.kpiItem}>
-          <Text style={styles.kpiVal}>{counts.total}</Text>
-          <Text style={styles.kpiLbl}>Total</Text>
+      <View style={styles.topActions}>
+        <View style={styles.searchWrap}>
+          <Search size={16} color={USER_COLORS.textSecondary} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search referral ID, customer, project..."
+            placeholderTextColor={USER_COLORS.textSecondary}
+            value={searchText}
+            onChangeText={setSearchText}
+          />
         </View>
-        <View style={styles.kpiItem}>
-          <Text style={[styles.kpiVal, { color: COLORS.warning }]}>{counts.pending + counts.verifying}</Text>
-          <Text style={styles.kpiLbl}>In Queue</Text>
-        </View>
-        <View style={styles.kpiItem}>
-          <Text style={[styles.kpiVal, { color: COLORS.success }]}>{counts.approved}</Text>
-          <Text style={styles.kpiLbl}>Approved</Text>
-        </View>
-        <View style={styles.kpiItem}>
-          <Text style={[styles.kpiVal, { color: COLORS.danger }]}>{counts.rejected + counts.duplicate}</Text>
-          <Text style={styles.kpiLbl}>Closed</Text>
-        </View>
+        <TouchableOpacity style={styles.addBtn} onPress={() => navigation.navigate('SubmitLead')}>
+          <Plus size={18} color={USER_COLORS.white} />
+          <Text style={styles.addBtnText}>Refer</Text>
+        </TouchableOpacity>
       </View>
 
-      {/* Search */}
-      <View style={styles.searchWrap}>
-        <Search color={COLORS.textSecondary} size={17} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search by Lead ID, customer, or project..."
-          placeholderTextColor={COLORS.textSecondary}
-          value={searchText}
-          onChangeText={setSearchText}
-        />
+      <View style={styles.summaryRow}>
+        {[
+          { label: 'Total', val: counts.total, color: USER_COLORS.primary },
+          { label: 'In Review', val: counts.pending, color: USER_COLORS.warning },
+          { label: 'Approved', val: counts.approved, color: USER_COLORS.success },
+          { label: 'Closed', val: counts.rejected, color: USER_COLORS.danger },
+        ].map((s) => (
+          <View key={s.label} style={styles.summaryPill}>
+            <Text style={[styles.sumVal, { color: s.color }]}>{s.val}</Text>
+            <Text style={styles.sumLbl}>{s.label}</Text>
+          </View>
+        ))}
       </View>
 
-      {/* Filter Pills */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={styles.filterScroll}
-        contentContainerStyle={styles.filterContent}
+        style={styles.filterRow}
+        contentContainerStyle={{ gap: 8, paddingHorizontal: 14, alignItems: 'center' }}
       >
         {STATUS_FILTERS.map((f) => {
           const active = statusFilter === f.value;
@@ -155,25 +137,26 @@ export default function MyLeadsScreen({ navigation }) {
 
       <FlatList
         data={filtered}
-        keyExtractor={(item) => item._id}
-        contentContainerStyle={styles.listContent}
+        keyExtractor={(i) => i._id}
+        contentContainerStyle={{ padding: 14, paddingBottom: 28, flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
         ListEmptyComponent={
-          <View style={styles.emptyCard}>
-            <ClipboardList color={COLORS.textSecondary} size={36} />
-            <Text style={styles.emptyTitle}>No Leads Found</Text>
-            <Text style={styles.emptySub}>
-              {leads.length === 0
-                ? 'You have not submitted any customer referrals yet.'
-                : 'No leads match the selected filter or search.'}
-            </Text>
-            {leads.length === 0 && (
-              <PrimaryButton
-                title="Submit Your First Lead"
-                onPress={() => navigation.navigate('SubmitLeadPicker')}
-                style={{ marginTop: 14 }}
+          <View>
+            <EarnEmptyState
+              title="No Referrals Found"
+              subtitle={
+                leads.length === 0
+                  ? 'You have not submitted any customer referrals yet.'
+                  : 'No referrals match your selected filter.'
+              }
+            />
+            {leads.length === 0 ? (
+              <EarnPrimaryButton
+                title="Submit Your First Referral"
+                onPress={() => navigation.navigate('SubmitLead')}
+                style={{ marginHorizontal: 24 }}
               />
-            )}
+            ) : null}
           </View>
         }
         renderItem={({ item }) => {
@@ -183,8 +166,6 @@ export default function MyLeadsScreen({ navigation }) {
             ? 'Credited'
             : ['Rejected', 'Duplicate', 'Cancelled'].includes(item.status)
             ? 'Not Credited'
-            : item.status === 'Approved'
-            ? 'Not Eligible'
             : 'Pending';
           return (
             <TouchableOpacity
@@ -194,16 +175,17 @@ export default function MyLeadsScreen({ navigation }) {
             >
               <View style={styles.cardTop}>
                 <Text style={styles.leadId}>{item.leadId}</Text>
-                <StatusBadge status={item.status} />
+                <EarnStatusBadge status={item.status} />
               </View>
               <Text style={styles.customerName}>
                 {item.customer?.fullName || 'Customer'} ({mobile})
               </Text>
-              <Text style={styles.projectName}>
-                {item.projectId?.name || 'Project'}
-                {item.categoryId?.name ? ` • ${item.categoryId.name}` : ''}
-              </Text>
-              {item.publicRemarks ? (
+              <Text style={styles.projectName}>{item.projectId?.name || 'Project'}</Text>
+              {item.duplicateReason ? (
+                <Text style={styles.dupText} numberOfLines={2}>
+                  Duplicate Reason: {item.duplicateReason}
+                </Text>
+              ) : item.publicRemarks ? (
                 <Text style={styles.remarkText} numberOfLines={1}>
                   {item.publicRemarks}
                 </Text>
@@ -216,12 +198,9 @@ export default function MyLeadsScreen({ navigation }) {
                     year: 'numeric',
                   })}
                 </Text>
-                <View style={styles.footerRight}>
-                  <Text style={styles.rewardText}>
-                    ₹{rewardAmt} • {rewardStatus}
-                  </Text>
-                  <Text style={styles.viewLink}>Details →</Text>
-                </View>
+                <Text style={styles.rewardText}>
+                  ₹{rewardAmt} • {rewardStatus} →
+                </Text>
               </View>
             </TouchableOpacity>
           );
@@ -232,85 +211,77 @@ export default function MyLeadsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.bg },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: COLORS.bg },
-  loadingText: { marginTop: 10, color: COLORS.textSecondary, fontSize: 13 },
-  errTitle: { fontSize: 16, fontWeight: '800', color: COLORS.danger },
-  errSub: { fontSize: 13, color: COLORS.textSecondary, textAlign: 'center', marginTop: 4 },
-  overviewCard: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.navy,
-    marginHorizontal: SPACING.md,
-    marginTop: SPACING.sm,
-    borderRadius: RADIUS.lg,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-  },
-  kpiItem: { flex: 1, alignItems: 'center' },
-  kpiVal: { fontSize: 18, fontWeight: '800', color: COLORS.white },
-  kpiLbl: { fontSize: 11, color: '#CBD5E1', marginTop: 2, fontWeight: '600' },
+  screen: { flex: 1, backgroundColor: USER_COLORS.bg },
+  topActions: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingTop: 12, alignItems: 'center' },
   searchWrap: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.white,
-    marginHorizontal: SPACING.md,
-    marginTop: 10,
-    borderRadius: RADIUS.md,
+    backgroundColor: USER_COLORS.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: USER_COLORS.borderMuted,
+    borderRadius: USER_RADIUS.md,
     paddingHorizontal: 12,
   },
-  searchInput: { flex: 1, paddingVertical: 9, fontSize: 13, color: COLORS.textPrimary },
-  filterScroll: { maxHeight: 46, marginTop: 10 },
-  filterContent: { paddingHorizontal: SPACING.md, gap: 8, alignItems: 'center' },
+  searchInput: { flex: 1, paddingVertical: 9, fontSize: 13, color: USER_COLORS.textPrimary },
+  addBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: USER_COLORS.accent,
+    borderRadius: USER_RADIUS.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  addBtnText: { fontSize: 13, fontWeight: '800', color: USER_COLORS.white },
+  summaryRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, marginTop: 10 },
+  summaryPill: {
+    flex: 1,
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.md,
+    paddingVertical: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
+  },
+  sumVal: { fontSize: 16, fontWeight: '800' },
+  sumLbl: { fontSize: 10, color: USER_COLORS.textSecondary, fontWeight: '600' },
+  filterRow: { maxHeight: 42, marginTop: 10 },
   pill: {
-    paddingHorizontal: 13,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: COLORS.white,
+    backgroundColor: USER_COLORS.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: USER_COLORS.borderMuted,
   },
-  pillActive: { backgroundColor: COLORS.yellow, borderColor: COLORS.navy },
-  pillText: { fontSize: 12, fontWeight: '600', color: COLORS.textSecondary },
-  pillTextActive: { color: COLORS.navy, fontWeight: '800' },
-  listContent: { padding: SPACING.md, paddingBottom: 28 },
+  pillActive: { backgroundColor: USER_COLORS.accent, borderColor: USER_COLORS.accent },
+  pillText: { fontSize: 12, fontWeight: '600', color: USER_COLORS.textPrimary },
+  pillTextActive: { color: USER_COLORS.white },
   card: {
-    backgroundColor: COLORS.white,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    backgroundColor: USER_COLORS.surface,
+    borderRadius: USER_RADIUS.lg,
     padding: 14,
     marginBottom: 10,
+    borderWidth: 1,
+    borderColor: USER_COLORS.borderMuted,
   },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  leadId: { fontSize: 12, fontWeight: '800', color: COLORS.blue },
-  customerName: { fontSize: 16, fontWeight: '800', color: COLORS.textPrimary, marginTop: 6 },
-  projectName: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
-  remarkText: { fontSize: 11, color: COLORS.blue, marginTop: 4 },
+  leadId: { fontSize: 11, fontWeight: '800', color: USER_COLORS.accent },
+  customerName: { fontSize: 15, fontWeight: '800', color: USER_COLORS.textPrimary, marginTop: 5 },
+  projectName: { fontSize: 12, color: USER_COLORS.textSecondary, marginTop: 2 },
+  dupText: { fontSize: 12, color: USER_COLORS.danger, marginTop: 6, fontWeight: '600' },
+  remarkText: { fontSize: 12, color: USER_COLORS.primary, marginTop: 6, fontStyle: 'italic' },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 10,
-    paddingTop: 10,
+    paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: USER_COLORS.bg,
   },
-  dateText: { fontSize: 11, color: COLORS.textSecondary },
-  footerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  rewardText: { fontSize: 12, fontWeight: '800', color: COLORS.success },
-  viewLink: { fontSize: 12, fontWeight: '700', color: COLORS.navy },
-  emptyCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 28,
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  emptyTitle: { fontSize: 16, fontWeight: '800', color: COLORS.navy, marginTop: 10 },
-  emptySub: { fontSize: 13, color: COLORS.textSecondary, textAlign: 'center', marginTop: 4 },
+  dateText: { fontSize: 11, color: USER_COLORS.textSecondary },
+  rewardText: { fontSize: 12, fontWeight: '800', color: USER_COLORS.primary },
 });
