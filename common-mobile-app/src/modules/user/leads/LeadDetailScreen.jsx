@@ -15,7 +15,7 @@ import { userMobileService } from '../../manager/leads/services/mobileApi';
 import { PrimaryButton, StatusBadge } from '../../../components/common/BankingUI';
 import { SPACING } from '../../../theme/tokens';
 import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
-const COLORS = { ...USER_COLORS, navy: USER_COLORS.primary, blue: USER_COLORS.accent, yellow: USER_COLORS.accent, mint: USER_COLORS.accentSoft };
+const COLORS = { ...USER_COLORS, navy: USER_COLORS.primary, blue: USER_COLORS.blue, yellow: USER_COLORS.accent, mint: USER_COLORS.infoBg };
 const RADIUS = USER_RADIUS;
 
 export default function LeadDetailScreen({ route }) {

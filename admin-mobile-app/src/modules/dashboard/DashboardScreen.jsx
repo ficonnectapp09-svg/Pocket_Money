@@ -6,13 +6,16 @@ import {
   Banknote,
   Bell,
   Briefcase,
+  ChevronRight,
   ClipboardList,
   Crown,
-  LogOut,
   Menu,
+  RefreshCw,
+  TrendingUp,
+  User,
   Users,
 } from 'lucide-react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { adminService } from '../../services/adminService';
 import { useAuth } from '../../context/AuthContext';
 import BrandLogo from '../../components/common/BrandLogo';
@@ -27,7 +30,7 @@ function getGreeting() {
 }
 
 export default function DashboardScreen({ navigation }) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ['admin-mobile-dashboard'],
     queryFn: adminService.getDashboard,
@@ -74,25 +77,23 @@ export default function DashboardScreen({ navigation }) {
         {/* Deep Navy Hero Header */}
         <View style={styles.navyHero}>
           <View style={styles.heroTopBar}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <TouchableOpacity
-                style={styles.heroIconBtn}
-                onPress={() => navigation.getParent()?.openDrawer?.()}
-                accessibilityLabel="Open navigation drawer"
-              >
-                <Menu size={18} color="#FFFFFF" />
-              </TouchableOpacity>
-              <BrandLogo darkBackground width={132} height={22} />
+            <TouchableOpacity
+              style={styles.heroMenuBtn}
+              onPress={() => navigation.getParent()?.openDrawer?.()}
+              accessibilityLabel="Open navigation drawer"
+            >
+              <Menu size={22} color="#FFFFFF" />
+            </TouchableOpacity>
+            <View style={styles.heroLogoCenter}>
+              <BrandLogo darkBackground width={140} height={24} />
             </View>
             <View style={styles.heroActions}>
               <TouchableOpacity style={styles.heroIconBtn} onPress={() => navigation.navigate('Notifications')}>
-                <Bell size={17} color="#FFFFFF" />
+                <Bell size={18} color="#FFFFFF" />
+                {Number(data?.unreadNotifications ?? 0) > 0 && <View style={styles.notifDot} />}
               </TouchableOpacity>
               <TouchableOpacity style={styles.heroAvatar} onPress={() => navigation.navigate('Settings')}>
                 <Text style={styles.heroAvatarText}>{(user?.fullName || 'SA').slice(0, 2).toUpperCase()}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.heroIconBtn} onPress={logout}>
-                <LogOut size={16} color="#FCA5A5" />
               </TouchableOpacity>
             </View>
           </View>
@@ -103,15 +104,37 @@ export default function DashboardScreen({ navigation }) {
               <Text style={styles.greetSub}>Here's your business overview</Text>
             </View>
             <View style={styles.crownWrap}>
-              <Crown size={20} color="#FBBF24" />
+              <Crown size={22} color="#FBBF24" />
             </View>
           </View>
 
           {/* Platform Earnings Card */}
           <TouchableOpacity activeOpacity={0.9} style={styles.earningsCard} onPress={() => navigation.navigate('WalletOverview')}>
+            <View style={styles.earnWaveWrap} pointerEvents="none">
+              <Svg width="100%" height={48} viewBox="0 0 320 48" preserveAspectRatio="none">
+                <Defs>
+                  <LinearGradient id="earnGrad" x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0" stopColor="#3B82F6" stopOpacity="0.28" />
+                    <Stop offset="1" stopColor="#3B82F6" stopOpacity="0" />
+                  </LinearGradient>
+                </Defs>
+                <Path
+                  d="M0 40 Q45 36, 80 28 T160 22 T240 12 T320 18 L320 48 L0 48 Z"
+                  fill="url(#earnGrad)"
+                />
+                <Path
+                  d="M0 40 Q45 36, 80 28 T160 22 T240 12 T320 18"
+                  fill="none"
+                  stroke="#3B82F6"
+                  strokeOpacity="0.45"
+                  strokeWidth="2"
+                />
+              </Svg>
+            </View>
             <View style={styles.earnTop}>
               <Text style={styles.earnLbl}>Total Earnings (Platform)</Text>
               <View style={styles.earnPill}>
+                <TrendingUp size={11} color="#FFFFFF" />
                 <Text style={styles.earnPillText}>LIVE</Text>
               </View>
             </View>
@@ -139,14 +162,20 @@ export default function DashboardScreen({ navigation }) {
                   <Text style={styles.kpiLbl} numberOfLines={2}>{label}</Text>
                   <Text style={styles.kpiVal} numberOfLines={1}>{value}</Text>
                 </View>
+                <ChevronRight size={14} color="#94A3B8" />
               </TouchableOpacity>
             ))}
           </View>
 
           {/* Lead Status Overview Donut */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Lead Status Overview</Text>
-            <View style={styles.donutRow}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.cardTitle, { marginBottom: 0 }]}>Lead Status Overview</Text>
+              <TouchableOpacity onPress={refetch} style={styles.refreshIconBtn} accessibilityLabel="Refresh overview">
+                <RefreshCw size={15} color="#64748B" />
+              </TouchableOpacity>
+            </View>
+            <View style={[styles.donutRow, { marginTop: 12 }]}>
               <View style={styles.donutWrap}>
                 <Svg width={size} height={size}>
                   <Circle cx={size / 2} cy={size / 2} r={radius} stroke="#E2E8F0" strokeWidth={strokeWidth} fill="none" />
@@ -211,9 +240,7 @@ export default function DashboardScreen({ navigation }) {
                   onPress={() => navigation.navigate('Leads', { initialSearch: lead.leadId })}
                 >
                   <View style={styles.leadAvatar}>
-                    <Text style={styles.leadAvatarText}>
-                      {(lead.customer?.fullName || 'L').slice(0, 1).toUpperCase()}
-                    </Text>
+                    <User size={16} color="#2563EB" />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.leadId}>{lead.leadId}</Text>
@@ -248,20 +275,38 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 24,
   },
   heroTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  heroMenuBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  heroLogoCenter: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   heroActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   heroIconBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: 17,
     backgroundColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  notifDot: {
+    position: 'absolute',
+    top: 7,
+    right: 7,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#EF4444',
+  },
   heroAvatar: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: 17,
     backgroundColor: '#2563EB',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.5)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -270,10 +315,12 @@ const styles = StyleSheet.create({
   greetTitle: { fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
   greetSub: { fontSize: 12, color: '#94A3B8', marginTop: 2 },
   crownWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(251,191,36,0.15)',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(251,191,36,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(251,191,36,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -282,12 +329,28 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(59,130,246,0.28)',
+    overflow: 'hidden',
+  },
+  earnWaveWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 48,
   },
   earnTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   earnLbl: { fontSize: 12, color: '#CBD5E1', fontWeight: '600' },
-  earnPill: { backgroundColor: 'rgba(16,185,129,0.2)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  earnPillText: { fontSize: 10, fontWeight: '800', color: '#34D399' },
+  earnPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#16A34A',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  earnPillText: { fontSize: 10, fontWeight: '800', color: '#FFFFFF' },
   earnVal: { fontSize: 28, fontWeight: '800', color: '#FFFFFF', marginTop: 6 },
   earnSub: { fontSize: 11, color: '#94A3B8', marginTop: 6 },
   body: { padding: 16 },
@@ -303,7 +366,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  kpiIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  kpiIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  refreshIconBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   kpiLbl: { fontSize: 10.5, lineHeight: 13, color: COLORS.textSecondary, fontWeight: '600' },
   kpiVal: { fontSize: 16, fontWeight: '800', color: COLORS.textPrimary, marginTop: 2 },
   card: {

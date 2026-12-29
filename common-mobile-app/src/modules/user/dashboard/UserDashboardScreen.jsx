@@ -12,6 +12,8 @@ import {
   Eye,
   EyeOff,
   FileText,
+  Megaphone,
+  Menu,
   Send,
   Users,
   Wallet,
@@ -52,10 +54,20 @@ export default function UserDashboardScreen({ navigation }) {
       >
         {/* Crisp White Top Bar */}
         <View style={styles.topBar}>
-          <BrandLogo darkBackground={false} width={140} height={26} />
+          <TouchableOpacity style={styles.topIconBtn} onPress={() => navigation.navigate('UserProjects')}>
+            <Menu size={18} color={USER_COLORS.primary} />
+          </TouchableOpacity>
+          <BrandLogo darkBackground={false} width={132} height={26} />
           <View style={styles.topActions}>
             <TouchableOpacity style={styles.topIconBtn} onPress={() => navigation.navigate('Notifications')}>
               <Bell size={18} color={USER_COLORS.primary} />
+              {Number(data?.unreadNotifications ?? 0) > 0 && (
+                <View style={styles.notifBadge}>
+                  <Text style={styles.notifBadgeText}>
+                    {data.unreadNotifications > 9 ? '9+' : data.unreadNotifications}
+                  </Text>
+                </View>
+              )}
             </TouchableOpacity>
             <TouchableOpacity style={styles.topAvatar} onPress={() => navigation.navigate('UserProfile')}>
               <Text style={styles.topAvatarText}>{(user?.fullName || 'P').slice(0, 2).toUpperCase()}</Text>
@@ -65,8 +77,15 @@ export default function UserDashboardScreen({ navigation }) {
 
         {/* Deep Blue/Navy Hero Block with Embedded White Wallet Card */}
         <View style={styles.navyHero}>
-          <Text style={styles.greet}>Hi {user?.fullName?.split(' ')[0] || 'Partner'}!</Text>
-          <Text style={styles.subGreet}>Refer projects and earn real rewards.</Text>
+          <View style={styles.heroHeaderRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.greet}>Hi {user?.fullName?.split(' ')[0] || 'Partner'}!</Text>
+              <Text style={styles.subGreet}>Refer projects and earn real rewards.</Text>
+            </View>
+            <View style={styles.heroBadge}>
+              <Megaphone size={24} color={USER_COLORS.accent} />
+            </View>
+          </View>
 
           <View style={styles.walletCard}>
             <View style={styles.walletTop}>
@@ -217,6 +236,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  notifBadge: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#EF4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  notifBadgeText: { fontSize: 9, fontWeight: '800', color: '#FFFFFF' },
   topAvatar: {
     width: 36,
     height: 36,
@@ -227,15 +259,30 @@ const styles = StyleSheet.create({
   },
   topAvatarText: { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
   navyHero: {
-    backgroundColor: USER_COLORS.primary,
+    backgroundColor: '#0A3D82',
     paddingHorizontal: 16,
     paddingTop: 18,
     paddingBottom: 22,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
   },
+  heroHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 14,
+  },
+  heroBadge: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   greet: { fontSize: 22, fontWeight: '800', color: '#FFFFFF' },
-  subGreet: { fontSize: 12, color: '#CBD5E1', marginTop: 3, marginBottom: 16 },
+  subGreet: { fontSize: 12, color: '#CBD5E1', marginTop: 3 },
   walletCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
@@ -319,13 +366,13 @@ const styles = StyleSheet.create({
   projName: { fontSize: 14, fontWeight: '800', color: USER_COLORS.textPrimary },
   projDesc: { fontSize: 11, color: USER_COLORS.textSecondary, marginTop: 3 },
   projFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  rewardPill: { backgroundColor: '#FEF3C7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
-  rewardText: { fontSize: 10, fontWeight: '800', color: USER_COLORS.primary },
+  rewardPill: { backgroundColor: '#ECFDF5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  rewardText: { fontSize: 10, fontWeight: '800', color: USER_COLORS.success },
   goBtn: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: USER_COLORS.primary,
+    backgroundColor: USER_COLORS.blue,
     alignItems: 'center',
     justifyContent: 'center',
   },
