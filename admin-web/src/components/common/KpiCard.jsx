@@ -1,31 +1,32 @@
 import { Link } from 'react-router-dom';
 
-export default function KpiCard({ label, value, subtitle, icon: Icon, accent = 'navy', to }) {
+export default function KpiCard({ label, value, subtitle, icon: Icon, accent = 'blue', to }) {
   const accentStyles = {
-    navy: 'bg-[#082B50]/8 text-[#082B50]',
-    blue: 'bg-[#145A91]/10 text-[#145A91]',
-    yellow: 'bg-[#FFC900]/20 text-[#082B50]',
-    emerald: 'bg-emerald-50 text-emerald-700',
-    amber: 'bg-amber-50 text-amber-700',
+    blue: 'bg-blue-50 text-blue-600',
+    purple: 'bg-purple-50 text-purple-600',
+    emerald: 'bg-emerald-50 text-emerald-600',
+    amber: 'bg-amber-50 text-amber-600',
+    navy: 'bg-slate-100 text-[#061830]',
+    yellow: 'bg-amber-50 text-amber-600',
   };
 
   const content = (
     <div
-      className={`rounded-xl border border-slate-200/80 bg-white p-5 shadow-2xs transition-all hover:shadow-md ${
-        to ? 'cursor-pointer hover:border-[#145A91]/40' : ''
+      className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs transition-all hover:shadow-md ${
+        to ? 'cursor-pointer hover:border-blue-300' : ''
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-[#64748B] truncate">{label}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-[#15263B] tabular-nums">{value}</p>
-          {subtitle && <p className="mt-1 text-xs text-[#64748B]">{subtitle}</p>}
-        </div>
+      <div className="flex items-start gap-3.5">
         {Icon && (
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${accentStyles[accent] || accentStyles.navy}`}>
+          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${accentStyles[accent] || accentStyles.blue}`}>
             <Icon className="h-5 w-5" />
           </div>
         )}
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold text-slate-500 truncate">{label}</p>
+          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{value}</p>
+          {subtitle && <p className="mt-1 text-[11px] font-medium text-slate-500 truncate">{subtitle}</p>}
+        </div>
       </div>
     </div>
   );

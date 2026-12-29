@@ -22,10 +22,10 @@ const NAV_ITEMS = [
   { to: '/leads', label: 'Leads', icon: ClipboardList },
   { to: '/withdrawals', label: 'Withdrawals', icon: Banknote },
   { to: '/users', label: 'Users', icon: Users },
-  { to: '/manager', label: 'Managers', icon: UserCheck },
+  { to: '/manager', label: 'Manager', icon: UserCheck },
   { to: '/projects', label: 'Projects', icon: Briefcase },
   { to: '/rewards', label: 'Rewards', icon: Award },
-  { to: '/wallet', label: 'Wallets & Ledger', icon: Wallet },
+  { to: '/wallet', label: 'Wallet & Ledger', icon: Wallet },
   { to: '/partners', label: 'Partners', icon: Handshake },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/notifications', label: 'Notifications', icon: Bell },
@@ -39,17 +39,17 @@ export default function Sidebar({ open, onClose }) {
     <>
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-[#082B50]/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#061830]/60 lg:hidden"
           onClick={onClose}
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 h-[100dvh] w-64 shrink-0 bg-[#082B50] text-white flex flex-col overflow-hidden transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 h-[100dvh] w-64 shrink-0 bg-[#061830] text-white flex flex-col overflow-hidden transition-transform duration-200 lg:static lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="h-16 shrink-0 flex items-center justify-between px-6 border-b border-white/10">
-          <img src="/logo.svg" alt="Forge India Connect" className="h-9 w-auto object-contain" />
+          <img src="/logo.svg" alt="Pocket Money" className="h-9 w-auto object-contain" />
           <button
             onClick={onClose}
             className="rounded-lg p-1 text-white/70 hover:bg-white/10 lg:hidden cursor-pointer"
@@ -58,13 +58,13 @@ export default function Sidebar({ open, onClose }) {
           </button>
         </div>
 
-        <div className="shrink-0 px-6 pt-5 pb-3">
-          <span className="inline-flex items-center rounded-md bg-[#145A91]/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#FFC900]">
+        <div className="shrink-0 px-6 pt-4 pb-2">
+          <span className="inline-flex items-center rounded-md bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-blue-300">
             Super Admin Console
           </span>
         </div>
 
-        <nav className="sidebar-scroll flex-1 min-h-0 px-4 py-2 space-y-1.5 overflow-y-auto overflow-x-hidden">
+        <nav className="sidebar-scroll flex-1 min-h-0 px-4 py-2 space-y-1 overflow-y-auto overflow-x-hidden">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -74,8 +74,8 @@ export default function Sidebar({ open, onClose }) {
               className={({ isActive }) =>
                 `flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-[#FFC900] text-[#082B50] font-semibold shadow-xs'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                    ? 'bg-[#2563EB] text-white font-semibold shadow-sm'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
                 }`
               }
             >
@@ -85,8 +85,8 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <div className="shrink-0 px-6 py-4 border-t border-white/10 text-[11px] text-slate-300">
-          Pocket Money • Refer. Connect. Earn.
+        <div className="shrink-0 px-6 py-4 border-t border-white/10 text-[11px] text-slate-400">
+          Pocket Money • Enterprise Control
         </div>
       </aside>
     </>

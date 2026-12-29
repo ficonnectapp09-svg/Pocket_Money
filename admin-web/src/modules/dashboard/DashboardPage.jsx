@@ -4,15 +4,11 @@ import {
   Users,
   UserCheck,
   ClipboardList,
-  CheckCircle2,
-  Clock,
-  Award,
-  Wallet,
+  Briefcase,
   Banknote,
   ArrowUpRight,
 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
-import PageHeader from '../../components/common/PageHeader';
 import KpiCard from '../../components/common/KpiCard';
 import SimpleBarChart from '../../components/charts/SimpleBarChart';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -35,49 +31,156 @@ export default function DashboardPage() {
     );
   }
 
+  const totalLeads = data?.leads?.total ?? 0;
+  const approved = data?.leads?.approved ?? 0;
+  const pending = data?.leads?.pending ?? 0;
+  const rejected = data?.leads?.rejected ?? 0;
+  const duplicate = data?.leads?.duplicate ?? 0;
+
+  const donutSegments = [
+    { label: 'Approved', value: approved, color: '#10B981' },
+    { label: 'Pending', value: pending, color: '#F59E0B' },
+    { label: 'Rejected', value: rejected, color: '#EF4444' },
+    { label: 'Duplicate', value: duplicate, color: '#6366F1' },
+  ];
+
+  const radius = 44;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Platform Overview"
-        subtitle="Live operational, lead verification, and financial intelligence"
-        breadcrumb={['Dashboard']}
-        actions={
-          <>
-            <Link
-              to="/projects"
-              className="rounded-lg bg-[#082B50] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#145A91]"
-            >
-              Manage Projects
-            </Link>
-            <Link
-              to="/withdrawals"
-              className="rounded-lg bg-[#FFC900] px-3.5 py-2 text-xs font-semibold text-[#082B50] hover:bg-[#eab800]"
-            >
-              Process Withdrawals
-            </Link>
-          </>
-        }
-      />
-
-      {/* Primary KPI Grid (Clickable) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <KpiCard to="/users" label="Total Users" value={data?.users?.total ?? 0} subtitle={`${data?.users?.active ?? 0} active • ${data?.users?.inactive ?? 0} inactive`} icon={Users} accent="navy" />
-        <KpiCard to="/leads" label="Total Leads" value={data?.leads?.total ?? 0} subtitle={`${data?.leads?.pending ?? 0} pending queue`} icon={ClipboardList} accent="blue" />
-        <KpiCard to="/leads?status=Approved" label="Approved Leads" value={data?.leads?.approved ?? 0} subtitle={`${data?.leads?.rejected ?? 0} rejected • ${data?.leads?.duplicate ?? 0} duplicate`} icon={CheckCircle2} accent="emerald" />
-        <KpiCard to="/wallet" label="Total Rewards Credited" value={`₹${data?.wallets?.totalEarned ?? 0}`} subtitle="Across all user wallets" icon={Award} accent="yellow" />
-        <KpiCard to="/wallet" label="Available Wallet Balance" value={`₹${data?.wallets?.availableBalance ?? 0}`} subtitle={`₹${data?.wallets?.reservedWithdrawal ?? 0} reserved`} icon={Wallet} accent="navy" />
-        <KpiCard to="/withdrawals?status=Pending" label="Pending Withdrawals" value={`${data?.withdrawals?.pending ?? 0} Pending`} subtitle={`₹${data?.withdrawals?.paidAmount ?? 0} paid (${data?.withdrawals?.paidCount ?? 0} payouts)`} icon={Banknote} accent="amber" />
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
+          <p className="text-sm text-slate-500">Platform performance overview & financial control</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/projects"
+            className="rounded-xl bg-[#061830] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2B52]"
+          >
+            Manage Projects
+          </Link>
+          <Link
+            to="/withdrawals"
+            className="rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            Process Withdrawals
+          </Link>
+        </div>
       </div>
 
-      {/* Single Common Manager Banner */}
-      <div className="rounded-xl border border-[#145A91]/20 bg-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {/* 4 Primary KPI Cards matching Reference */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          to="/leads"
+          label="Total Leads"
+          value={totalLeads.toLocaleString('en-IN')}
+          subtitle={`${pending} pending review`}
+          icon={ClipboardList}
+          accent="blue"
+        />
+        <KpiCard
+          to="/users"
+          label="Total Users"
+          value={(data?.users?.total ?? 0).toLocaleString('en-IN')}
+          subtitle={`${data?.users?.active ?? 0} active partners`}
+          icon={Users}
+          accent="purple"
+        />
+        <KpiCard
+          to="/projects"
+          label="Active Projects"
+          value={data?.projects?.active ?? 0}
+          subtitle={`Total credited: ₹${Number(data?.wallets?.totalEarned ?? 0).toLocaleString('en-IN')}`}
+          icon={Briefcase}
+          accent="emerald"
+        />
+        <KpiCard
+          to="/withdrawals?status=Pending"
+          label="Pending Withdrawals"
+          value={`₹${Number(data?.withdrawals?.pendingAmount ?? 0).toLocaleString('en-IN')}`}
+          subtitle={`${data?.withdrawals?.pending ?? 0} pending • ₹${Number(data?.withdrawals?.paidAmount ?? 0).toLocaleString('en-IN')} paid`}
+          icon={Banknote}
+          accent="amber"
+        />
+      </div>
+
+      {/* Leads Overview + Lead Status Donut */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <SimpleBarChart
+            title="Leads Overview"
+            subtitle="Submitted vs Approved leads over time"
+            data={data?.charts?.monthlyLeads || []}
+            labelKey="_id"
+            valueKey="submitted"
+            secondaryKey="approved"
+          />
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+          <h3 className="text-sm font-bold text-slate-900 mb-4">Lead Status</h3>
+          <div className="flex flex-col sm:flex-row items-center gap-5">
+            <div className="relative h-32 w-32 shrink-0 flex items-center justify-center">
+              <svg width="128" height="128" viewBox="0 0 112 112">
+                <circle cx="56" cy="56" r={radius} stroke="#E2E8F0" strokeWidth="14" fill="none" />
+                {totalLeads > 0 &&
+                  donutSegments.map((seg, idx) => {
+                    const dash = (seg.value / totalLeads) * circumference;
+                    const cur = offset;
+                    offset += dash;
+                    return (
+                      <circle
+                        key={idx}
+                        cx="56"
+                        cy="56"
+                        r={radius}
+                        stroke={seg.color}
+                        strokeWidth="14"
+                        strokeDasharray={`${dash} ${circumference}`}
+                        strokeDashoffset={-cur}
+                        transform="rotate(-90 56 56)"
+                        fill="none"
+                      />
+                    );
+                  })}
+              </svg>
+              <div className="absolute text-center">
+                <p className="text-lg font-bold text-slate-900">{totalLeads}</p>
+                <p className="text-[10px] font-medium text-slate-500">Total</p>
+              </div>
+            </div>
+            <div className="flex-1 w-full space-y-2">
+              {donutSegments.map((s) => {
+                const pct = totalLeads > 0 ? ((s.value / totalLeads) * 100).toFixed(1) : '0.0';
+                return (
+                  <div key={s.label} className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2 text-slate-600 font-medium">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
+                      {s.label}
+                    </span>
+                    <span className="font-bold text-slate-900 tabular-nums">
+                      {s.value} ({pct}%)
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Single Common Manager Strip */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#082B50] text-[#FFC900]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#061830] text-blue-400">
             <UserCheck className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-[#15263B]">Single Common Manager</h2>
-            <p className="text-xs text-[#64748B]">
+            <h2 className="text-sm font-bold text-slate-900">Single Common Manager</h2>
+            <p className="text-xs text-slate-500">
               {data?.manager
                 ? `${data.manager.fullName} (${data.manager.email}) — Verifies all projects`
                 : 'No common Manager created yet'}
@@ -86,91 +189,79 @@ export default function DashboardPage() {
         </div>
         <div className="flex items-center gap-3">
           <StatusBadge status={data?.manager ? data.manager.status : 'Not Created'} />
-          <Link to="/manager" className="inline-flex items-center gap-1 text-xs font-semibold text-[#145A91] hover:underline">
+          <Link to="/manager" className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline">
             Manage <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
 
-      {/* Analytics Charts */}
+      {/* Recent Leads & Recent Withdrawals */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <SimpleBarChart
-          title="Monthly Lead Performance"
-          subtitle="Submitted (Navy) vs Approved (Forge Yellow)"
-          data={data?.charts?.monthlyLeads || []}
-          labelKey="_id"
-          valueKey="submitted"
-          secondaryKey="approved"
-        />
-        <SimpleBarChart
-          title="Project Performance"
-          subtitle="Lead distribution across active projects"
-          data={data?.charts?.leadsByProject || []}
-          labelKey="name"
-          valueKey="count"
-          secondaryKey="approved"
-        />
-      </div>
-
-      {/* Operational Sections */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-xl border border-slate-200/80 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-[#15263B]">Recent Leads</h3>
-            <Link to="/leads" className="text-xs font-medium text-[#145A91] hover:underline">View all</Link>
+            <h3 className="text-sm font-bold text-slate-900">Recent Leads</h3>
+            <Link to="/leads" className="text-xs font-semibold text-[#2563EB] hover:underline">View All</Link>
           </div>
           {data?.recentLeads?.length ? (
-            <ul className="divide-y divide-slate-100 text-xs">
-              {data.recentLeads.map((l) => (
-                <li key={l._id}>
-                  <Link
-                    to={`/leads?search=${encodeURIComponent(l.leadId || '')}`}
-                    className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-lg transition"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-mono text-[11px] font-semibold text-[#145A91]">{l.leadId}</p>
-                      <p className="font-semibold text-[#15263B] truncate">
-                        {l.customer?.fullName} • {l.projectId?.name || 'Project'}
-                      </p>
-                      <p className="text-[#64748B] truncate">
-                        Referred By: {l.userId?.fullName || '—'} •{' '}
-                        {new Date(l.createdAt).toLocaleDateString('en-IN')}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0 space-y-1">
-                      <StatusBadge status={l.status} />
-                      <p className="font-semibold text-emerald-700 tabular-nums">
-                        ₹{l.rewardSnapshot?.amount ?? 0} {l.rewardCredited ? '• Credited' : ''}
-                      </p>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-slate-100 text-[11px] uppercase text-slate-400">
+                  <tr>
+                    <th className="py-2 pr-3">Lead ID</th>
+                    <th className="py-2 pr-3">Customer</th>
+                    <th className="py-2 pr-3">Project</th>
+                    <th className="py-2 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {data.recentLeads.slice(0, 5).map((l) => (
+                    <tr key={l._id} className="hover:bg-slate-50">
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[#2563EB]">
+                        <Link to={`/leads?search=${encodeURIComponent(l.leadId || '')}`}>{l.leadId}</Link>
+                      </td>
+                      <td className="py-2.5 pr-3 font-medium text-slate-900">{l.customer?.fullName}</td>
+                      <td className="py-2.5 pr-3 text-slate-600">{l.projectId?.name || 'Project'}</td>
+                      <td className="py-2.5 text-right"><StatusBadge status={l.status} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
-            <p className="text-xs text-[#64748B] py-6 text-center">No leads submitted yet.</p>
+            <p className="text-xs text-slate-500 py-6 text-center">No leads submitted yet.</p>
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-[#15263B]">Recent Withdrawals</h3>
-            <Link to="/withdrawals" className="text-xs font-medium text-[#145A91] hover:underline">View all</Link>
+            <h3 className="text-sm font-bold text-slate-900">Recent Withdrawals</h3>
+            <Link to="/withdrawals" className="text-xs font-semibold text-[#2563EB] hover:underline">View All</Link>
           </div>
           {data?.recentWithdrawals?.length ? (
-            <ul className="divide-y divide-slate-100 text-xs">
-              {data.recentWithdrawals.map((w) => (
-                <li key={w._id} className="py-2.5 flex items-center justify-between gap-2">
-                  <div>
-                    <p className="font-semibold text-[#15263B] tabular-nums">₹{w.amount}</p>
-                    <p className="text-[#64748B]">{w.userId?.fullName}</p>
-                  </div>
-                  <StatusBadge status={w.status} />
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-slate-100 text-[11px] uppercase text-slate-400">
+                  <tr>
+                    <th className="py-2 pr-3">Request ID</th>
+                    <th className="py-2 pr-3">User</th>
+                    <th className="py-2 pr-3">Amount</th>
+                    <th className="py-2 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {data.recentWithdrawals.slice(0, 5).map((w) => (
+                    <tr key={w._id} className="hover:bg-slate-50">
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-slate-700">{w.withdrawalId}</td>
+                      <td className="py-2.5 pr-3 font-medium text-slate-900">{w.userId?.fullName}</td>
+                      <td className="py-2.5 pr-3 font-bold text-slate-900 tabular-nums">₹{w.amount}</td>
+                      <td className="py-2.5 text-right"><StatusBadge status={w.status} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
-            <p className="text-xs text-[#64748B] py-4">No withdrawal requests yet.</p>
+            <p className="text-xs text-slate-500 py-6 text-center">No withdrawal requests yet.</p>
           )}
         </div>
       </div>
