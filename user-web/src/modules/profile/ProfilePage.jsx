@@ -54,22 +54,35 @@ export default function ProfilePage() {
   if (isLoading) return <div className="py-12 text-center text-sm text-slate-500">Loading profile...</div>;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-        <h1 className="text-xl font-bold text-slate-900">My Profile</h1>
-        <p className="text-sm text-slate-600"><span className="font-medium">User ID:</span> {profile?.userId}</p>
-        <p className="text-sm text-slate-600"><span className="font-medium">Name:</span> {profile?.fullName}</p>
-        <p className="text-sm text-slate-600"><span className="font-medium">Mobile:</span> {profile?.mobile}</p>
-        <p className="text-sm text-slate-600"><span className="font-medium">Email:</span> {profile?.email}</p>
-        <p className="text-sm text-slate-600"><span className="font-medium">Location:</span> {profile?.city}, {profile?.district}, {profile?.state} - {profile?.pincode}</p>
-        <p className="text-sm text-slate-600"><span className="font-medium">My Referral Code:</span> {profile?.ownReferralCode}</p>
+    <div className="space-y-6">
+      <div className="rounded-2xl bg-gradient-to-r from-[#032F29] to-[#064E3B] p-6 text-white flex items-center gap-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFC400] text-lg font-extrabold text-[#032F29]">
+          {(profile?.fullName || 'PM').slice(0, 2).toUpperCase()}
+        </div>
+        <div>
+          <h1 className="text-xl font-extrabold">{profile?.fullName || 'Partner'}</h1>
+          <p className="text-xs text-emerald-200 mt-0.5">
+            ID: {profile?.userId} • Referral Code: {profile?.ownReferralCode}
+          </p>
+        </div>
       </div>
 
-      <form onSubmit={handlePasswordSubmit} className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <Lock className="h-5 w-5 text-[#082B50]" />
-          <h2 className="text-lg font-bold text-slate-900">Change Password</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-3">
+          <h2 className="text-lg font-bold text-[#101828]">Personal Details</h2>
+          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#101828]">User ID:</span> {profile?.userId}</p>
+          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#101828]">Name:</span> {profile?.fullName}</p>
+          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#101828]">Mobile:</span> {profile?.mobile}</p>
+          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#101828]">Email:</span> {profile?.email}</p>
+          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#101828]">Location:</span> {profile?.city}, {profile?.district}, {profile?.state} - {profile?.pincode}</p>
+          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#101828]">My Referral Code:</span> {profile?.ownReferralCode}</p>
         </div>
+
+        <form id="security" onSubmit={handlePasswordSubmit} className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Lock className="h-5 w-5 text-[#047857]" />
+            <h2 className="text-lg font-bold text-[#101828]">Security &amp; Change Password</h2>
+          </div>
 
         {passwordError && (
           <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{passwordError}</div>
@@ -140,11 +153,12 @@ export default function ProfilePage() {
         <button
           type="submit"
           disabled={changePasswordMutation.isPending}
-          className="rounded-lg bg-[#FFC900] px-4 py-2 text-sm font-semibold text-[#082B50] hover:bg-[#e6b500] disabled:opacity-60"
+          className="rounded-full bg-[#064E3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#032F29] disabled:opacity-60 transition cursor-pointer"
         >
           {changePasswordMutation.isPending ? 'Updating...' : 'Update Password'}
         </button>
       </form>
+      </div>
     </div>
   );
 }

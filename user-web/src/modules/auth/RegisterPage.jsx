@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/common/Button';
@@ -69,10 +70,18 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <img src="/logo.svg" alt="Forge India Connect" className="h-9 mb-4" />
-        <h1 className="text-2xl font-bold text-[#082B50]">Join Pocket Money</h1>
+    <div className="min-h-screen bg-gradient-to-br from-[#032F29] via-[#064E3B] to-[#032F29] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-white p-8 shadow-2xl">
+        <div className="rounded-2xl bg-[#032F29] px-4 py-3.5 mb-6 flex items-center justify-between">
+          <img src="/logo.svg" alt="Pocket Money" className="h-9 w-auto" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC400]">
+            <Sparkles className="h-3 w-3" /> Onboarding
+          </span>
+        </div>
+
+        <h1 className="text-2xl font-extrabold text-[#101828]">
+          {step === 'REGISTER' ? 'Join Pocket Money' : 'Verify Mobile OTP'}
+        </h1>
         <p className="mt-1 text-sm text-[#64748B]">
           {step === 'REGISTER'
             ? 'Register quickly with your name and mobile number'
@@ -80,7 +89,7 @@ export default function RegisterPage() {
         </p>
 
         {error && (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
             {error}
           </div>
         )}
@@ -88,83 +97,82 @@ export default function RegisterPage() {
         {step === 'REGISTER' ? (
           <form onSubmit={handleSendOtp} className="mt-6 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#15263B] mb-1">Full Name *</label>
+              <label className="block text-xs font-bold text-[#101828]">Full Name *</label>
               <input
+                type="text"
                 required
-                placeholder="Enter your full name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                placeholder="Enter your full name"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#15263B] mb-1">Mobile Number *</label>
+              <label className="block text-xs font-bold text-[#101828]">Mobile Number *</label>
               <input
+                type="tel"
                 required
-                placeholder="10-digit Indian mobile (6-9...)"
                 maxLength={10}
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                placeholder="10-digit mobile number"
               />
             </div>
-            <Button type="submit" disabled={loading} className="w-full">
+            <Button type="submit" disabled={loading} className="w-full" size="lg">
               {loading ? 'Sending OTP...' : 'Send OTP'}
             </Button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="mt-6 space-y-4">
             {mockOtp && (
-              <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-[#082B50]">
-                <span>
-                  Mock OTP: <strong className="font-mono tracking-widest">{mockOtp}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setOtp(mockOtp)}
-                  className="text-xs font-semibold text-[#145A91] hover:underline"
-                >
-                  Auto-fill
-                </button>
+              <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] px-4 py-2.5 text-center text-sm font-bold text-[#064E3B]">
+                Verification OTP: {mockOtp}
               </div>
             )}
             <div>
-              <label className="block text-xs font-semibold text-[#15263B] mb-1">6-Digit OTP *</label>
+              <label className="block text-xs font-bold text-[#101828]">6-Digit OTP *</label>
               <input
+                type="text"
                 required
                 maxLength={6}
-                placeholder="Enter 6-digit OTP"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-center text-lg tracking-widest"
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-center tracking-widest font-bold text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                placeholder="••••••"
               />
             </div>
-            <Button type="submit" disabled={loading} className="w-full">
-              {loading ? 'Verifying...' : 'Verify & Continue'}
+            <Button type="submit" disabled={loading} className="w-full" size="lg">
+              {loading ? 'Verifying...' : 'Verify & Create Account'}
             </Button>
-            <div className="flex items-center justify-between text-xs">
-              <button
+            <div className="flex gap-2">
+              <Button
                 type="button"
-                onClick={() => setStep('REGISTER')}
-                className="text-[#64748B] hover:underline"
-              >
-                Change Mobile
-              </button>
-              <button
-                type="button"
+                variant="secondary"
+                className="flex-1"
                 disabled={cooldown > 0 || loading}
                 onClick={handleSendOtp}
-                className="font-semibold text-[#145A91] disabled:text-slate-400"
               >
-                {cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend OTP'}
-              </button>
+                {cooldown > 0 ? `Resend (${cooldown}s)` : 'Resend OTP'}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                className="flex-1"
+                onClick={() => {
+                  setStep('REGISTER');
+                  setOtp('');
+                }}
+              >
+                Change Number
+              </Button>
             </div>
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-[#64748B]">
-          Already registered?{' '}
-          <Link to="/login" className="font-semibold text-[#145A91] hover:underline">
+        <p className="mt-6 text-center text-xs text-[#64748B]">
+          Already have an account?{' '}
+          <Link to="/login" className="font-bold text-[#047857] hover:underline">
             Sign in
           </Link>
         </p>

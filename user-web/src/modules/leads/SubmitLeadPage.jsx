@@ -86,10 +86,10 @@ export default function SubmitLeadPage() {
             key={label}
             className={`rounded-lg px-3 py-2 text-xs font-semibold border ${
               idx === step
-                ? 'bg-[#082B50] text-[#FFC900] border-[#082B50]'
+                ? 'bg-[#064E3B] text-[#FFC400] border-[#064E3B]'
                 : idx < step
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-white text-[#64748B] border-slate-200'
+                ? 'bg-[#ECFDF5] text-[#047857] border-emerald-200'
+                : 'bg-white text-[#64748B] border-[#E2E8F0]'
             }`}
           >
             {idx + 1}. {label}
@@ -137,7 +137,7 @@ export default function SubmitLeadPage() {
 
         {step === 1 && (
           <div className="space-y-4">
-            <p className="text-xs font-semibold text-[#145A91]">Project: {project?.name || 'Loading...'}</p>
+            <p className="text-xs font-semibold text-[#047857]">Project: {project?.name || 'Loading...'}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input required placeholder="Customer Full Name *" value={customer.fullName} onChange={(e) => setCustomer({ ...customer, fullName: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
               <input required placeholder="10-digit Mobile (6-9...) *" value={customer.mobile} onChange={(e) => setCustomer({ ...customer, mobile: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />

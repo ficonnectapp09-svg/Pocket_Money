@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { Send, Wallet } from 'lucide-react';
 import { userService } from '../../services/userService';
 
 export default function WalletPage() {
@@ -12,66 +14,88 @@ export default function WalletPage() {
     queryFn: () => userService.getWalletTransactions(),
   });
 
-  if (isLoading) return <div className="py-12 text-center text-sm text-slate-500">Loading wallet...</div>;
+  if (isLoading) return <div className="py-12 text-center text-sm text-[#64748B]">Loading wallet...</div>;
 
   const txns = txnRes?.data || [];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold text-slate-900">My Wallet</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#101828]">My Wallet</h1>
+          <p className="text-sm text-[#64748B]">Earnings overview and immutable transaction ledger</p>
+        </div>
+        <Link
+          to="/withdrawals"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FFC400] px-5 py-2.5 text-xs font-bold text-[#032F29] hover:bg-[#eab308] transition"
+        >
+          <Send className="h-3.5 w-3.5" /> Withdraw Funds
+        </Link>
+      </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Available</p>
-          <p className="mt-1 text-xl font-bold text-emerald-600">₹{wallet?.availableBalance ?? 0}</p>
+      {/* Premium Emerald Balance Hero */}
+      <div className="rounded-2xl bg-gradient-to-br from-[#064E3B] to-[#032F29] p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-200">
+            <Wallet className="h-4 w-4 text-[#FFC400]" /> Available Withdrawal Balance
+          </div>
+          <p className="mt-2 text-4xl font-extrabold tabular-nums">
+            ₹{Number(wallet?.availableBalance ?? 0).toLocaleString('en-IN')}
+          </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Total Earned</p>
-          <p className="mt-1 text-xl font-bold text-slate-900">₹{wallet?.totalEarned ?? 0}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Pending Rewards</p>
-          <p className="mt-1 text-xl font-bold text-amber-600">₹{wallet?.pendingRewards ?? 0}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Reserved</p>
-          <p className="mt-1 text-xl font-bold text-slate-700">₹{wallet?.reservedWithdrawal ?? 0}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Total Withdrawn</p>
-          <p className="mt-1 text-xl font-bold text-slate-900">₹{wallet?.totalWithdrawn ?? 0}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="rounded-xl bg-white/10 px-4 py-3">
+            <p className="text-[11px] text-emerald-200">Total Earned</p>
+            <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalEarned ?? 0}</p>
+          </div>
+          <div className="rounded-xl bg-white/10 px-4 py-3">
+            <p className="text-[11px] text-emerald-200">Pending</p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-[#FFC400]">₹{wallet?.pendingRewards ?? 0}</p>
+          </div>
+          <div className="rounded-xl bg-white/10 px-4 py-3">
+            <p className="text-[11px] text-emerald-200">Reserved</p>
+            <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.reservedWithdrawal ?? 0}</p>
+          </div>
+          <div className="rounded-xl bg-white/10 px-4 py-3">
+            <p className="text-[11px] text-emerald-200">Withdrawn</p>
+            <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalWithdrawn ?? 0}</p>
+          </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-200 font-semibold text-sm text-slate-900">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E2E8F0] font-bold text-sm text-[#101828]">
           Transaction Ledger
         </div>
         {!txns.length ? (
-          <p className="p-6 text-sm text-slate-500">No wallet transactions yet.</p>
+          <p className="p-8 text-center text-sm text-[#64748B]">No wallet transactions yet.</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-3">Transaction ID</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Description</th>
-                <th className="px-4 py-3">Amount</th>
-                <th className="px-4 py-3">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {txns.map((t) => (
-                <tr key={t._id}>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600">{t.transactionId}</td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{t.type}</td>
-                  <td className="px-4 py-3 text-slate-600">{t.description}</td>
-                  <td className="px-4 py-3 font-semibold text-emerald-700">₹{t.amount}</td>
-                  <td className="px-4 py-3 text-slate-500">{new Date(t.createdAt).toLocaleString()}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#F8FAFC] text-[11px] uppercase tracking-wider text-[#64748B]">
+                <tr>
+                  <th className="px-4 py-3">Transaction ID</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Description</th>
+                  <th className="px-4 py-3 text-right">Amount</th>
+                  <th className="px-4 py-3 text-right">Date</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {txns.map((t) => (
+                  <tr key={t._id} className="hover:bg-[#F8FAFC]">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#047857]">{t.transactionId}</td>
+                    <td className="px-4 py-3 font-semibold text-[#101828]">{t.type}</td>
+                    <td className="px-4 py-3 text-[#64748B]">{t.description}</td>
+                    <td className="px-4 py-3 text-right font-bold text-[#047857] tabular-nums">₹{t.amount}</td>
+                    <td className="px-4 py-3 text-right text-xs text-[#64748B] tabular-nums">
+                      {new Date(t.createdAt).toLocaleString('en-IN')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

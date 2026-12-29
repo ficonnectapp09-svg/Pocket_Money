@@ -95,7 +95,7 @@ export default function BankDetailsPage() {
 
       {bank.accountNumberMasked && (
         <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm space-y-1">
-          <p className="text-xs font-bold uppercase text-[#145A91]">Saved Bank Account</p>
+          <p className="text-xs font-bold uppercase text-[#047857]">Saved Bank Account</p>
           <p className="font-semibold text-[#15263B]">{bank.accountHolderName} — {bank.bankName} ({bank.accountType})</p>
           <p className="text-[#64748B]">Account: {bank.accountNumberMasked} • IFSC: {bank.ifscCode}</p>
           {bank.upiId && <p className="text-[#64748B]">UPI ID: {bank.upiId}</p>}
@@ -104,7 +104,7 @@ export default function BankDetailsPage() {
 
       {!pendingReq && (
         <form onSubmit={handleSubmit} className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#082B50]">
+          <h2 className="text-base font-bold text-[#101828]">
             {vStatus === 'Verified' ? 'Change Bank Details' : 'Add Bank Details'}
           </h2>
           {message && <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-700">{message}</div>}
