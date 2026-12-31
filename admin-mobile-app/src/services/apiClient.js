@@ -12,7 +12,7 @@ export function setUnauthorizedHandler(handler) {
 const apiClient = axios.create({
   baseURL: ENV.API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 30000,
+  timeout: 45000,
 });
 
 apiClient.interceptors.request.use(async (config) => {
@@ -30,9 +30,11 @@ async function refreshSessionTokens() {
       if (!session?.refreshToken) {
         throw new Error('No refresh token available');
       }
-      const { data } = await axios.post(`${ENV.API_BASE_URL}/auth/refresh-token`, {
-        refreshToken: session.refreshToken,
-      });
+      const { data } = await axios.post(
+        `${ENV.API_BASE_URL}/auth/refresh-token`,
+        { refreshToken: session.refreshToken },
+        { timeout: 20000 }
+      );
       const next = {
         ...session,
         accessToken: data.data.accessToken,

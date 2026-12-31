@@ -12,11 +12,14 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setUnauthorizedHandler(() => setUser(null));
     (async () => {
-      const session = await getSession();
-      if (session?.user?.role === 'SUPER_ADMIN') {
-        setUser(session.user);
+      try {
+        const session = await getSession();
+        if (session?.user?.role === 'SUPER_ADMIN') {
+          setUser(session.user);
+        }
+      } finally {
+        setInitializing(false);
       }
-      setInitializing(false);
     })();
     return () => setUnauthorizedHandler(null);
   }, []);

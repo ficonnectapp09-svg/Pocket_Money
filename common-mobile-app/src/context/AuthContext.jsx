@@ -10,11 +10,14 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     (async () => {
-      const session = await getSession();
-      if (session?.user && ['MANAGER', 'USER'].includes(session.user.role)) {
-        setUser(session.user);
+      try {
+        const session = await getSession();
+        if (session?.user && ['MANAGER', 'USER'].includes(session.user.role)) {
+          setUser(session.user);
+        }
+      } finally {
+        setInitializing(false);
       }
-      setInitializing(false);
     })();
   }, []);
 
