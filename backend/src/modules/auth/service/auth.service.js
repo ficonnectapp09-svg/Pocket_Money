@@ -408,7 +408,7 @@ export async function sendRegisterOtp({ fullName, mobile, referralCode, teamCons
     otpSent: true,
     mobile: user.mobile,
     cooldownSeconds: 30,
-    ...(!env.isProd && !env.smsProviderApiKey ? { mockOtp: otp } : {}),
+    ...(env.enableDemoOtp ? { demoOtp: otp } : {}),
   };
 }
 
@@ -530,7 +530,7 @@ export async function sendLoginOtp({ mobile, expectedRole }, req) {
     otpSent: true,
     maskedMobile: masked,
     cooldownSeconds: OTP_COOLDOWN_SECONDS,
-    ...(!env.isProd && !env.smsProviderApiKey ? { mockOtp: otp } : {}),
+    ...(env.enableDemoOtp ? { demoOtp: otp } : {}),
   };
 }
 
@@ -646,7 +646,7 @@ export async function forgotPassword({ identifier, expectedRole }) {
     otpSent: true,
     maskedMobile: maskMobile(account.mobile),
     cooldownSeconds: OTP_COOLDOWN_SECONDS,
-    ...(!env.isProd && !env.smsProviderApiKey ? { mockOtp: otp } : {}),
+    ...(env.enableDemoOtp ? { demoOtp: otp } : {}),
   };
 }
 

@@ -33,7 +33,7 @@ export function hashOtpCode(otp) {
 }
 
 export function createOtpPayload() {
-  const otp = generateOtpCode();
+  const otp = env.enableDemoOtp ? String(env.demoOtpCode || '123456') : generateOtpCode();
   return {
     otp,
     otpCodeHash: hashOtpCode(otp),
@@ -98,6 +98,12 @@ export async function dispatchOtp({ mobile, email, otp, purpose }) {
       logger.error('SMS OTP dispatch failed', { purpose, error: err.message });
       throw ApiError.internal('Unable to deliver OTP via SMS provider right now. Please try again.');
     }
+  }
+
+  // Demo OTP testing mode when no SMS provider key is configured and ENABLE_DEMO_OTP is not 'false'
+  if (env.enableDemoOtp) {
+    logger.info(`Demo OTP active [${purpose}] for ${cleanMobile || email}`);
+    return { delivered: true, channel: 'DEMO_OTP' };
   }
 
   // Never expose OTP in production logs; require configured SMS provider in production

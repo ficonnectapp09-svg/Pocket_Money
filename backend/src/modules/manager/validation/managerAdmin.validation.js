@@ -11,6 +11,7 @@ export const updateManagerSchema = Joi.object({
   fullName: Joi.string().trim().min(2).max(120).optional(),
   email: Joi.string().trim().lowercase().email().optional(),
   mobile: Joi.string().trim().pattern(/^[6-9]\d{9}$/).optional(),
+  password: Joi.string().min(8).max(128).optional().allow(''),
 });
 
 export const managerStatusSchema = Joi.object({

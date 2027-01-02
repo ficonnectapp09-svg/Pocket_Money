@@ -22,6 +22,8 @@ export const env = {
   smsProviderApiKey: process.env.SMS_PROVIDER_API_KEY || '',
   smsSenderId: process.env.SMS_SENDER_ID || '',
   smsTemplateId: process.env.SMS_TEMPLATE_ID || '',
+  enableDemoOtp: !process.env.SMS_PROVIDER_API_KEY && process.env.ENABLE_DEMO_OTP !== 'false',
+  demoOtpCode: process.env.DEMO_OTP_CODE || '123456',
   frontendAdminUrl: process.env.FRONTEND_ADMIN_URL || 'http://localhost:5173',
   frontendManagerUrl: process.env.FRONTEND_MANAGER_URL || 'http://localhost:5174',
   frontendUserUrl: process.env.FRONTEND_USER_URL || 'http://localhost:5175',

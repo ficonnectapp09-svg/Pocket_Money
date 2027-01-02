@@ -86,7 +86,11 @@ export default function LoginPage() {
       setMaskedMobile(res?.maskedMobile || `+91 ******${digits.slice(-4)}`);
       setCooldown(Number(res?.cooldownSeconds) || 60);
       setOtpStep('verify');
-      setInfo('If this mobile number is registered, a 6-digit OTP has been sent.');
+      setInfo(
+        res?.demoOtp
+          ? `Demo OTP (Testing Mode): ${res.demoOtp}`
+          : 'If this mobile number is registered, a 6-digit OTP has been sent.'
+      );
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Unable to send OTP.');
     } finally {
@@ -153,7 +157,11 @@ export default function LoginPage() {
       const res = await authService.forgotPassword({ identifier: forgotIdentifier.trim() });
       setForgotMasked(res?.maskedMobile || 'registered mobile');
       setForgotStep('reset');
-      setInfo('If a matching account exists, a password reset OTP has been sent.');
+      setInfo(
+        res?.demoOtp
+          ? `Demo OTP (Testing Mode): ${res.demoOtp}`
+          : 'If a matching account exists, a password reset OTP has been sent.'
+      );
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Unable to send reset OTP.');
     } finally {

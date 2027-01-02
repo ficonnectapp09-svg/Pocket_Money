@@ -53,6 +53,10 @@ export async function updateSingleManager(id, data, adminId, req) {
   if (data.fullName) manager.fullName = data.fullName;
   if (data.email) manager.email = data.email.toLowerCase();
   if (data.mobile) manager.mobile = data.mobile;
+  if (data.password && String(data.password).trim().length >= 8) {
+    manager.passwordHash = await bcrypt.hash(String(data.password).trim(), 12);
+    manager.refreshTokens = [];
+  }
   await manager.save();
 
   await recordAuditLog({
