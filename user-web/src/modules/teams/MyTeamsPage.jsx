@@ -124,7 +124,7 @@ export default function MyTeamsPage() {
 
       {/* Member's Own Team Membership Panel (when registered via referral link) */}
       {myMembership && (
-        <section className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 space-y-4 shadow-sm">
+        <section className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 space-y-4 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <span className="rounded-full bg-[#E0EFFF] px-3 py-1 text-[11px] font-extrabold text-[#003B8F]">
@@ -205,7 +205,7 @@ export default function MyTeamsPage() {
           { label: 'Direct Leads (App)', value: `${ov.directTeamLeads ?? ov.totalTeamLeads ?? 0} (${ov.approvedLeads ?? 0})`, icon: ClipboardList },
           { label: 'Pending Distribution', value: `₹${Number(ov.pendingRewardDistribution ?? 0).toLocaleString('en-IN')}`, icon: Wallet },
         ].map(({ label, value, icon: Icon }) => (
-          <div key={label} className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-4 flex items-center gap-3 shadow-xs">
+          <div key={label} className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-4 flex items-center gap-3 shadow-xs">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5E7EB] text-[#08243D] shrink-0">
               <Icon className="h-5 w-5" />
             </div>
@@ -221,7 +221,7 @@ export default function MyTeamsPage() {
       <TeamNetworkHierarchy onSelectMember={(id) => setSelectedMemberId(id)} />
 
       {/* Reward Sharing Configuration */}
-      <section className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 space-y-3 shadow-sm">
+      <section className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 space-y-3 shadow-sm">
         <h2 className="text-base font-extrabold text-[#0F172A]">Configure Future Reward Sharing</h2>
         <form
           onSubmit={(e) => {
@@ -295,7 +295,7 @@ export default function MyTeamsPage() {
       </section>
 
       {/* Team Members Table */}
-      <section className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 space-y-4 shadow-sm">
+      <section className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h2 className="text-base font-extrabold text-[#0F172A]">Team Members ({members.length})</h2>
           <div className="flex gap-2">
@@ -370,7 +370,7 @@ export default function MyTeamsPage() {
       </section>
 
       {/* Team Earnings & Share Reward Distribution */}
-      <section className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 space-y-3 shadow-sm">
+      <section className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 space-y-3 shadow-sm">
         <h2 className="text-base font-extrabold text-[#0F172A]">Team Earnings &amp; Reward Distribution</h2>
         <div className="overflow-x-auto">
           <table className="min-w-full text-xs">
@@ -442,7 +442,7 @@ export default function MyTeamsPage() {
       {/* Share Reward Modal */}
       {distModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-[#F8F9FA] border border-[#D1D5DB] p-5 space-y-4">
+          <div className="w-full max-w-md rounded-2xl bg-[#F3F4F6] border border-[#D1D5DB] p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-[#D1D5DB] pb-3">
               <h3 className="text-base font-extrabold text-[#0F172A]">Share Team Reward</h3>
               <button type="button" onClick={() => setDistModal(null)} className="cursor-pointer">

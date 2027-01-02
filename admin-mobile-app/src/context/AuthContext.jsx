@@ -30,6 +30,14 @@ export function AuthProvider({ children }) {
     return loggedInUser;
   };
 
+  const setAuthenticatedUser = (loggedInUser) => {
+    if (loggedInUser?.role !== 'SUPER_ADMIN') {
+      throw new Error('Access denied: Super Admin account required.');
+    }
+    setUser(loggedInUser);
+    return loggedInUser;
+  };
+
   const logout = async () => {
     await authService.logout();
     setUser(null);
@@ -42,6 +50,7 @@ export function AuthProvider({ children }) {
         initializing,
         isAuthenticated: Boolean(user && user.role === 'SUPER_ADMIN'),
         login,
+        setAuthenticatedUser,
         logout,
       }}
     >

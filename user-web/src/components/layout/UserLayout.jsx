@@ -124,7 +124,7 @@ export default function UserLayout() {
     .join('');
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#A6A6A6] text-[#1F2937] flex flex-col">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#FFFFFF] text-[#1F2937] flex flex-col">
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
@@ -191,7 +191,7 @@ export default function UserLayout() {
       )}
 
       {/* Soft-White Sticky Header */}
-      <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] w-full shrink-0 bg-[#F8F9FA] text-[#0F172A] border-b border-[#D1D5DB] shadow-xs">
+      <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] w-full shrink-0 bg-[#F3F4F6] text-[#0F172A] border-b border-[#D1D5DB] shadow-xs">
         <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-10">
           {/* Left: Logo + Tagline */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -353,7 +353,7 @@ export default function UserLayout() {
         </div>
       </main>
 
-      <footer className="hidden lg:block border-t border-[#D1D5DB] bg-[#F8F9FA] px-4 sm:px-6 lg:px-10 py-4">
+      <footer className="hidden lg:block border-t border-[#D1D5DB] bg-[#F3F4F6] px-4 sm:px-6 lg:px-10 py-4">
         <div className="mx-auto max-w-[1600px] flex flex-wrap justify-between gap-2 text-xs font-medium text-[#374151]">
           <span>Forge India Connect — Pocket Money (Refer. Connect. Earn.)</span>
           <span>Rewards credited after Manager verification & backend eligibility checks</span>

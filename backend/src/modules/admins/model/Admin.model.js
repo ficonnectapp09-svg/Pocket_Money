@@ -56,6 +56,14 @@ const adminSchema = new mongoose.Schema(
     },
     otpCodeHash: { type: String, select: false, default: null },
     otpExpiresAt: { type: Date, select: false, default: null },
+    otpAttempts: { type: Number, select: false, default: 0 },
+    otpLastSentAt: { type: Date, select: false, default: null },
+    otpPurpose: {
+      type: String,
+      enum: ['REGISTER', 'LOGIN', 'FORGOT_PASSWORD', null],
+      select: false,
+      default: null,
+    },
     fcmTokens: {
       type: [String],
       default: [],

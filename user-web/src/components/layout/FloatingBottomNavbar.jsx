@@ -40,7 +40,7 @@ export default function FloatingBottomNavbar() {
     <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden pointer-events-none px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <nav
         aria-label="Mobile bottom navigation"
-        className="pointer-events-auto mx-auto flex h-[66px] max-w-md items-center justify-between rounded-[34px] border border-[#D1D5DB] bg-[#F8F9FA] px-2 shadow-[0_8px_24px_rgba(8,36,61,0.18)]"
+        className="pointer-events-auto mx-auto flex h-[66px] max-w-md items-center justify-between rounded-[34px] border border-[#D1D5DB] bg-[#F3F4F6] px-2 shadow-[0_8px_24px_rgba(8,36,61,0.18)]"
       >
         <Link to="/" className={tabClass(isHome)}>
           <span className={iconWrapClass(isHome)}>

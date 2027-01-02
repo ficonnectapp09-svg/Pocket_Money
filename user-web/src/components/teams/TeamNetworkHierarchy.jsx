@@ -209,7 +209,7 @@ export default function TeamNetworkHierarchy({ onSelectMember }) {
   };
 
   return (
-    <section className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-4 sm:p-6 space-y-4 shadow-xs">
+    <section className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-4 sm:p-6 space-y-4 shadow-xs">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-[#0F172A] flex items-center gap-2">

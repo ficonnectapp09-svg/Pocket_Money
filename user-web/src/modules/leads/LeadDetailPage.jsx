@@ -55,7 +55,7 @@ export default function LeadDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column (~60%) */}
         <div className="lg:col-span-7 min-w-0 space-y-5">
-          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-5">
+          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <p className="font-mono text-xs font-bold text-[#047857]">{lead.leadId}</p>
@@ -138,7 +138,7 @@ export default function LeadDetailPage() {
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}
                   rows={3}
-                  className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+                  className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
                 />
                 <Button type="submit" disabled={infoMutation.isPending}>
                   {infoMutation.isPending ? 'Submitting...' : 'Submit Information'}
@@ -149,7 +149,7 @@ export default function LeadDetailPage() {
         </div>
 
         {/* Right Column (~40%): Status History Timeline */}
-        <div className="lg:col-span-5 rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6">
+        <div className="lg:col-span-5 rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6">
           <div className="flex items-center gap-2 mb-4">
             <Clock className="h-4 w-4 text-[#047857]" />
             <h2 className="text-base font-bold text-[#0F172A]">Status History</h2>

@@ -38,7 +38,7 @@ export default function BannerCarousel() {
   }, [safeBanners.length, paused]);
 
   if (isLoading) {
-    return <div className="h-48 sm:h-64 lg:h-72 w-full rounded-2xl bg-[#A6A6A6]/60 animate-pulse" />;
+    return <div className="h-48 sm:h-64 lg:h-72 w-full rounded-2xl bg-[#FFFFFF]/60 animate-pulse" />;
   }
 
   if (!safeBanners.length) {

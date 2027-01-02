@@ -32,7 +32,7 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-6">
       {/* Clean Soft-White Header Bar */}
-      <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
+      <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
         <div>
           <h1 className="text-2xl sm:text-[30px] font-bold text-[#0F172A]">Projects</h1>
           <p className="text-sm text-[#374151] mt-1">
@@ -59,11 +59,11 @@ export default function ProjectsPage() {
       {isLoading ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5 animate-pulse">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-[168px] sm:h-[245px] rounded-[18px] sm:rounded-[22px] bg-[#F8F9FA]/80 border border-[#D1D5DB]" />
+            <div key={i} className="h-[168px] sm:h-[245px] rounded-[18px] sm:rounded-[22px] bg-[#F3F4F6]/80 border border-[#D1D5DB]" />
           ))}
         </div>
       ) : isError ? (
-        <div className="rounded-2xl border border-red-300 bg-[#F8F9FA] p-8 text-center text-sm text-[#B91C1C] space-y-3">
+        <div className="rounded-2xl border border-red-300 bg-[#F3F4F6] p-8 text-center text-sm text-[#B91C1C] space-y-3">
           <p className="font-semibold">Unable to load projects right now.</p>
           <button
             type="button"
@@ -74,7 +74,7 @@ export default function ProjectsPage() {
           </button>
         </div>
       ) : !filtered.length ? (
-        <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-12 text-center space-y-2 shadow-xs">
+        <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-12 text-center space-y-2 shadow-xs">
           <Briefcase className="mx-auto h-9 w-9 text-[#4B5563]" />
           <p className="text-base font-semibold text-[#0F172A]">No Projects Available</p>
           <p className="text-sm text-[#374151]">Try clearing your search or refresh to check new projects.</p>

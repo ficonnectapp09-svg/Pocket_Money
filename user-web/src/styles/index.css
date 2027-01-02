@@ -7,9 +7,9 @@
   --color-pm-blue: #003B8F;
   --color-pm-yellow: #FFCC00;
   --color-pm-orange: #F5A000;
-  --color-pm-bg: #A6A6A6;
-  --color-pm-bg-secondary: #E5E7EB;
-  --color-pm-card: #F8F9FA;
+  --color-pm-bg: #FFFFFF;
+  --color-pm-bg-secondary: #F3F4F6;
+  --color-pm-card: #F3F4F6;
   --color-pm-elevated: #FFFFFF;
   --color-pm-text: #0F172A;
   --color-pm-body: #1F2937;
@@ -28,7 +28,7 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #A6A6A6;
+    background-color: #FFFFFF;
     color: #1F2937;
     -webkit-font-smoothing: antialiased;
   }

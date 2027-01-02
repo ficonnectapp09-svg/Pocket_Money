@@ -9,7 +9,14 @@ import { generateId } from '../../../utils/generateId.js';
 import { User } from '../../users/model/User.model.js';
 import { Admin } from '../../admins/model/Admin.model.js';
 import { Manager } from '../../manager/model/Manager.model.js';
-import { createOtpPayload, dispatchOtp, verifyOtpPayload } from '../../../services/otp/otp.service.js';
+import {
+  createOtpPayload,
+  dispatchOtp,
+  maskMobile,
+  normalizeIndianMobile,
+  OTP_COOLDOWN_SECONDS,
+  verifyOtpPayload,
+} from '../../../services/otp/otp.service.js';
 import { recordAuditLog } from '../../audit-logs/service/auditLog.service.js';
 import { Notification } from '../../notifications/model/Notification.model.js';
 import { emitPlatformEvent } from '../../../config/socket.js';
@@ -306,71 +313,7 @@ export async function logoutAccount({ userId, role, refreshToken }, req) {
   return { loggedOut: true };
 }
 
-export async function forgotPassword({ identifier }) {
-  const match = await findAccountByIdentifier(identifier);
-  if (!match) {
-    // Prevent account enumeration
-    return { sent: true };
-  }
-
-  const { account } = match;
-  const { otp, otpCodeHash, otpExpiresAt } = createOtpPayload();
-  account.otpCodeHash = otpCodeHash;
-  account.otpExpiresAt = otpExpiresAt;
-  if ('otpPurpose' in account) {
-    account.otpPurpose = 'FORGOT_PASSWORD';
-  }
-  await account.save();
-
-  await dispatchOtp({
-    mobile: account.mobile,
-    email: account.email,
-    otp,
-    purpose: 'FORGOT_PASSWORD',
-  });
-
-  return { sent: true };
-}
-
-export async function resetPassword({ identifier, otp, newPassword }, req) {
-  const match = await findAccountByIdentifier(identifier);
-  if (!match) {
-    throw ApiError.badRequest('Invalid reset request');
-  }
-
-  const { account, role } = match;
-  const valid = verifyOtpPayload({
-    plainOtp: otp,
-    storedHash: account.otpCodeHash,
-    expiresAt: account.otpExpiresAt,
-  });
-
-  if (!valid) {
-    throw ApiError.badRequest('Invalid or expired OTP');
-  }
-
-  account.passwordHash = await bcrypt.hash(newPassword, 12);
-  account.otpCodeHash = null;
-  account.otpExpiresAt = null;
-  if ('otpPurpose' in account) {
-    account.otpPurpose = null;
-  }
-  account.refreshTokens = [];
-  await account.save();
-
-  await recordAuditLog({
-    actorId: account._id,
-    actorRole: role,
-    action: 'PASSWORD_RESET',
-    targetCollection: role === ROLES.SUPER_ADMIN ? 'admins' : role === ROLES.MANAGER ? 'manager' : 'users',
-    targetId: account._id,
-    req,
-  });
-
-  return { reset: true };
-}
-
-const OTP_COOLDOWN_MS = 30 * 1000;
+const OTP_COOLDOWN_MS = OTP_COOLDOWN_SECONDS * 1000;
 const MAX_OTP_ATTEMPTS = 5;
 
 export async function validateReferralCode(code) {
@@ -545,107 +488,213 @@ export async function verifyRegisterOtp({ mobile, otp }, req) {
   };
 }
 
-export async function sendLoginOtp({ mobile }, _req) {
-  const user = await User.findOne({ mobile }).select('+otpLastSentAt');
-  if (!user) throw ApiError.notFound('No account found with this mobile number');
-  if (user.status !== 'ACTIVE') throw ApiError.forbidden(`Account is ${user.status.toLowerCase()}`);
+export async function sendLoginOtp({ mobile, expectedRole }, req) {
+  const cleanMobile = normalizeIndianMobile(mobile);
+  const masked = maskMobile(cleanMobile);
+  const match = await findAccountByIdentifier(cleanMobile, expectedRole);
 
-  if (user.otpLastSentAt && Date.now() - new Date(user.otpLastSentAt).getTime() < OTP_COOLDOWN_MS) {
-    throw ApiError.tooManyRequests('Please wait 30 seconds before requesting another OTP');
+  // Generic response when account doesn't exist or is not active to prevent account enumeration
+  if (!match || match.account.status !== 'ACTIVE') {
+    return {
+      otpSent: true,
+      maskedMobile: masked,
+      cooldownSeconds: OTP_COOLDOWN_SECONDS,
+    };
+  }
+
+  const { account, role } = match;
+  if (account.otpLastSentAt && Date.now() - new Date(account.otpLastSentAt).getTime() < OTP_COOLDOWN_MS) {
+    throw ApiError.tooManyRequests(`Please wait ${OTP_COOLDOWN_SECONDS} seconds before requesting another OTP`);
   }
 
   const { otp, otpCodeHash, otpExpiresAt } = createOtpPayload();
-  user.otpCodeHash = otpCodeHash;
-  user.otpExpiresAt = otpExpiresAt;
-  user.otpAttempts = 0;
-  user.otpLastSentAt = new Date();
-  user.otpPurpose = 'LOGIN';
-  await user.save();
+  account.otpCodeHash = otpCodeHash;
+  account.otpExpiresAt = otpExpiresAt;
+  account.otpAttempts = 0;
+  account.otpLastSentAt = new Date();
+  account.otpPurpose = 'LOGIN';
+  await account.save();
 
-  await dispatchOtp({ mobile: user.mobile, otp, purpose: 'LOGIN' });
+  await dispatchOtp({ mobile: account.mobile, otp, purpose: 'LOGIN' });
+
+  await recordAuditLog({
+    actorId: account._id,
+    actorRole: role,
+    action: 'LOGIN_OTP_SENT',
+    targetCollection: role === ROLES.SUPER_ADMIN ? 'admins' : role === ROLES.MANAGER ? 'manager' : 'users',
+    targetId: account._id,
+    req,
+  });
 
   return {
     otpSent: true,
-    mobile: user.mobile,
-    cooldownSeconds: 30,
+    maskedMobile: masked,
+    cooldownSeconds: OTP_COOLDOWN_SECONDS,
     ...(!env.isProd && !env.smsProviderApiKey ? { mockOtp: otp } : {}),
   };
 }
 
-export async function verifyLoginOtp({ mobile, otp }, req) {
-  const user = await User.findOne({ mobile }).select('+otpCodeHash +otpExpiresAt +otpAttempts +otpPurpose +refreshTokens');
-  if (!user) throw ApiError.notFound('Account not found');
-  if (user.status !== 'ACTIVE') throw ApiError.forbidden(`Account is ${user.status.toLowerCase()}`);
+export async function verifyLoginOtp({ mobile, otp, expectedRole }, req) {
+  const cleanMobile = normalizeIndianMobile(mobile);
+  const match = await findAccountByIdentifier(cleanMobile, expectedRole);
+  if (!match) throw ApiError.unauthorized('Invalid or expired OTP');
 
-  if ((user.otpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+  const { account, role } = match;
+  if (expectedRole && role !== expectedRole) {
+    throw ApiError.forbidden(`Account is not authorized for ${expectedRole} portal`);
+  }
+  if (account.status !== 'ACTIVE') throw ApiError.forbidden(`Account is ${account.status.toLowerCase()}`);
+
+  if ((account.otpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
     throw ApiError.tooManyRequests('Maximum OTP attempts exceeded. Please request a new OTP.');
   }
 
   const valid = verifyOtpPayload({
     plainOtp: otp,
-    storedHash: user.otpCodeHash,
-    expiresAt: user.otpExpiresAt,
+    storedHash: account.otpCodeHash,
+    expiresAt: account.otpExpiresAt,
   });
 
-  if (!valid || user.otpPurpose !== 'LOGIN') {
-    user.otpAttempts = (user.otpAttempts || 0) + 1;
-    await user.save();
+  if (!valid || account.otpPurpose !== 'LOGIN') {
+    account.otpAttempts = (account.otpAttempts || 0) + 1;
+    await account.save();
     throw ApiError.badRequest('Invalid or expired OTP');
   }
 
-  user.isOtpVerified = true;
-  user.otpCodeHash = null;
-  user.otpExpiresAt = null;
-  user.otpAttempts = 0;
-  user.otpPurpose = null;
+  account.isOtpVerified = true;
+  account.otpCodeHash = null;
+  account.otpExpiresAt = null;
+  account.otpAttempts = 0;
+  account.otpPurpose = null;
 
-  // Bind team relationship only after OTP verification succeeds
-  if (user.referralCode && !user.teamOwnerId) {
+  // Bind team relationship for Users if referralCode was saved prior to verification
+  if (role === ROLES.USER && account.referralCode && !account.teamOwnerId) {
     const owner = await User.findOne({
-      ownReferralCode: user.referralCode,
+      ownReferralCode: account.referralCode,
       status: 'ACTIVE',
       isOtpVerified: true,
     });
-    if (owner && String(owner._id) !== String(user._id)) {
-      user.teamOwnerId = owner._id;
-      user.teamJoinedAt = new Date();
-      await user.save();
+    if (owner && String(owner._id) !== String(account._id)) {
+      account.teamOwnerId = owner._id;
+      account.teamJoinedAt = new Date();
+      await account.save();
 
       await Notification.create({
         recipientId: owner._id,
         recipientRole: ROLES.USER,
         type: 'TEAM_MEMBER_JOINED',
         title: 'New Team Member Joined!',
-        message: `${user.fullName} joined your team using your referral link.`,
+        message: `${account.fullName} joined your team using your referral link.`,
         deepLink: '/my-teams',
       });
 
       emitPlatformEvent(
         'team:member_joined',
-        { teamOwnerId: owner._id, memberId: user._id, memberName: user.fullName },
+        { teamOwnerId: owner._id, memberId: account._id, memberName: account.fullName },
         { userIds: [owner._id], roles: [ROLES.SUPER_ADMIN] }
       );
+    } else {
+      await account.save();
     }
   } else {
-    await user.save();
+    await account.save();
   }
 
-  const { accessToken, refreshToken } = await issueTokensAndPersist(user, ROLES.USER);
+  const { accessToken, refreshToken } = await issueTokensAndPersist(account, role);
 
   await recordAuditLog({
-    actorId: user._id,
-    actorRole: ROLES.USER,
-    action: 'USER_LOGIN_OTP',
-    targetCollection: 'users',
-    targetId: user._id,
+    actorId: account._id,
+    actorRole: role,
+    action: 'LOGIN_OTP_SUCCESS',
+    targetCollection: role === ROLES.SUPER_ADMIN ? 'admins' : role === ROLES.MANAGER ? 'manager' : 'users',
+    targetId: account._id,
     req,
   });
 
   return {
-    user: sanitizeAccount(user, ROLES.USER),
+    user: sanitizeAccount(account, role),
     accessToken,
     refreshToken,
   };
+}
+
+export async function forgotPassword({ identifier, expectedRole }) {
+  const clean = normalizeIndianMobile(identifier);
+  const queryIdentifier = /^[6-9]\d{9}$/.test(clean) ? clean : identifier;
+  const match = await findAccountByIdentifier(queryIdentifier, expectedRole);
+
+  if (!match || match.account.status !== 'ACTIVE') {
+    return { otpSent: true, cooldownSeconds: OTP_COOLDOWN_SECONDS };
+  }
+
+  const { account } = match;
+  if (account.otpLastSentAt && Date.now() - new Date(account.otpLastSentAt).getTime() < OTP_COOLDOWN_MS) {
+    throw ApiError.tooManyRequests(`Please wait ${OTP_COOLDOWN_SECONDS} seconds before requesting another OTP`);
+  }
+
+  const { otp, otpCodeHash, otpExpiresAt } = createOtpPayload();
+  account.otpCodeHash = otpCodeHash;
+  account.otpExpiresAt = otpExpiresAt;
+  account.otpAttempts = 0;
+  account.otpLastSentAt = new Date();
+  account.otpPurpose = 'FORGOT_PASSWORD';
+  await account.save();
+
+  await dispatchOtp({ mobile: account.mobile, email: account.email, otp, purpose: 'FORGOT_PASSWORD' });
+
+  return {
+    otpSent: true,
+    maskedMobile: maskMobile(account.mobile),
+    cooldownSeconds: OTP_COOLDOWN_SECONDS,
+    ...(!env.isProd && !env.smsProviderApiKey ? { mockOtp: otp } : {}),
+  };
+}
+
+export async function resetPassword({ identifier, otp, newPassword, expectedRole }, req) {
+  const clean = normalizeIndianMobile(identifier);
+  const queryIdentifier = /^[6-9]\d{9}$/.test(clean) ? clean : identifier;
+  const match = await findAccountByIdentifier(queryIdentifier, expectedRole);
+  if (!match) throw ApiError.badRequest('Invalid or expired OTP');
+
+  const { account, role } = match;
+  if ((account.otpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+    throw ApiError.tooManyRequests('Maximum OTP attempts exceeded. Please request a new OTP.');
+  }
+
+  const valid = verifyOtpPayload({
+    plainOtp: otp,
+    storedHash: account.otpCodeHash,
+    expiresAt: account.otpExpiresAt,
+  });
+
+  if (!valid || account.otpPurpose !== 'FORGOT_PASSWORD') {
+    account.otpAttempts = (account.otpAttempts || 0) + 1;
+    await account.save();
+    throw ApiError.badRequest('Invalid or expired OTP');
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  await account.constructor.findByIdAndUpdate(account._id, {
+    $set: {
+      passwordHash,
+      otpCodeHash: null,
+      otpExpiresAt: null,
+      otpAttempts: 0,
+      otpPurpose: null,
+      refreshTokens: [],
+    },
+  });
+
+  await recordAuditLog({
+    actorId: account._id,
+    actorRole: role,
+    action: 'PASSWORD_RESET',
+    targetCollection: role === ROLES.SUPER_ADMIN ? 'admins' : role === ROLES.MANAGER ? 'manager' : 'users',
+    targetId: account._id,
+    req,
+  });
+
+  return { reset: true };
 }
 
 export async function changePassword(

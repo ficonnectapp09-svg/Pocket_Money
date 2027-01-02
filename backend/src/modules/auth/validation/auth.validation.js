@@ -47,12 +47,23 @@ export const registerOtpVerifySchema = Joi.object({
 });
 
 export const loginOtpSendSchema = Joi.object({
-  mobile: indianMobileSchema.required(),
+  mobile: Joi.string()
+    .trim()
+    .pattern(/^(\+91[\s-]?)?[6-9]\d{9}$/)
+    .required()
+    .messages({
+      'string.pattern.base': 'Mobile number must be a valid 10-digit Indian mobile number',
+    }),
+  expectedRole: Joi.string().valid(...ALL_ROLES).optional(),
 });
 
 export const loginOtpVerifySchema = Joi.object({
-  mobile: indianMobileSchema.required(),
+  mobile: Joi.string()
+    .trim()
+    .pattern(/^(\+91[\s-]?)?[6-9]\d{9}$/)
+    .required(),
   otp: Joi.string().trim().pattern(/^\d{6}$/).required(),
+  expectedRole: Joi.string().valid(...ALL_ROLES).optional(),
 });
 
 export const loginSchema = Joi.object({
@@ -73,6 +84,7 @@ export const logoutSchema = Joi.object({
 
 export const forgotPasswordSchema = Joi.object({
   identifier: Joi.string().trim().required(),
+  expectedRole: Joi.string().valid(...ALL_ROLES).optional(),
 });
 
 export const resetPasswordSchema = Joi.object({
@@ -82,6 +94,7 @@ export const resetPasswordSchema = Joi.object({
   confirmPassword: Joi.string().valid(Joi.ref('newPassword')).required().messages({
     'any.only': 'Confirm password must match new password',
   }),
+  expectedRole: Joi.string().valid(...ALL_ROLES).optional(),
 });
 
 export const changePasswordSchema = Joi.object({

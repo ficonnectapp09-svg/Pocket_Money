@@ -44,26 +44,26 @@ export default function WalletPage() {
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="rounded-xl bg-[#F8F9FA]/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F3F4F6]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Total Earned</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalEarned ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-[#F8F9FA]/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F3F4F6]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Pending</p>
             <p className="mt-1 text-lg font-bold tabular-nums text-[#FFC900]">₹{wallet?.pendingRewards ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-[#F8F9FA]/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F3F4F6]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Reserved</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.reservedWithdrawal ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-[#F8F9FA]/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F3F4F6]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Withdrawn</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalWithdrawn ?? 0}</p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] overflow-hidden">
+      <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] overflow-hidden">
         <div className="px-5 py-4 border-b border-[#D1D5DB] font-bold text-sm text-[#0F172A]">
           Transaction Ledger
         </div>

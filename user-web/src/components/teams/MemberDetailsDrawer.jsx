@@ -17,7 +17,7 @@ export default function MemberDetailsDrawer({ memberDetail, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60">
-      <div className="h-full w-full max-w-lg overflow-y-auto bg-[#F8F9FA] border-l border-[#D1D5DB] p-5 sm:p-6 space-y-5 shadow-2xl">
+      <div className="h-full w-full max-w-lg overflow-y-auto bg-[#F3F4F6] border-l border-[#D1D5DB] p-5 sm:p-6 space-y-5 shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#D1D5DB] pb-3">
           <div>
             <span className="rounded-full bg-[#08243D] px-2.5 py-0.5 text-[10px] font-bold text-[#FFCC00]">
@@ -61,7 +61,7 @@ export default function MemberDetailsDrawer({ memberDetail, onClose }) {
               <button
                 type="button"
                 onClick={handleCopyMobile}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-[#F8F9FA] px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-[#F3F4F6] px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] cursor-pointer"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-[#166534]" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Copied' : 'Copy Mobile'}
@@ -84,7 +84,7 @@ export default function MemberDetailsDrawer({ memberDetail, onClose }) {
         <div className="rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] p-4 space-y-2.5">
           <p className="text-xs font-bold uppercase tracking-wider text-[#374151]">Lead Performance</p>
           <div className="grid grid-cols-3 gap-2 text-xs">
-            <div className="rounded-lg bg-[#F8F9FA] p-2.5 border border-[#D1D5DB]">
+            <div className="rounded-lg bg-[#F3F4F6] p-2.5 border border-[#D1D5DB]">
               <p className="text-[#4B5563]">Total</p>
               <p className="text-base font-bold text-[#0F172A]">{ls.total ?? 0}</p>
             </div>
@@ -100,11 +100,11 @@ export default function MemberDetailsDrawer({ memberDetail, onClose }) {
               <p className="text-[#B91C1C]">Rejected</p>
               <p className="text-base font-bold text-[#B91C1C]">{ls.rejected ?? 0}</p>
             </div>
-            <div className="rounded-lg bg-[#F8F9FA] p-2.5 border border-[#D1D5DB]">
+            <div className="rounded-lg bg-[#F3F4F6] p-2.5 border border-[#D1D5DB]">
               <p className="text-[#4B5563]">Duplicate</p>
               <p className="text-base font-bold text-[#0F172A]">{ls.duplicate ?? 0}</p>
             </div>
-            <div className="rounded-lg bg-[#F8F9FA] p-2.5 border border-[#D1D5DB]">
+            <div className="rounded-lg bg-[#F3F4F6] p-2.5 border border-[#D1D5DB]">
               <p className="text-[#4B5563]">Info Req</p>
               <p className="text-base font-bold text-[#0F172A]">{ls.additionalInfoRequested ?? 0}</p>
             </div>
@@ -116,7 +116,7 @@ export default function MemberDetailsDrawer({ memberDetail, onClose }) {
           <div className="rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] p-4 space-y-2 text-xs">
             <p className="font-bold uppercase tracking-wider text-[#374151]">Reward Information</p>
             <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-lg bg-[#F8F9FA] p-2.5 border border-[#D1D5DB]">
+              <div className="rounded-lg bg-[#F3F4F6] p-2.5 border border-[#D1D5DB]">
                 <p className="text-[#4B5563]">Generated</p>
                 <p className="text-sm font-bold text-[#0F172A]">₹{memberDetail.generatedRewards ?? 0}</p>
               </div>

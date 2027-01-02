@@ -64,7 +64,7 @@ export default function ProjectDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left 8 cols */}
-        <div className="lg:col-span-8 rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-5 shadow-sm">
+        <div className="lg:col-span-8 rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6 space-y-5 shadow-sm">
           <div className="flex items-start gap-4">
             {project.imageUrl || project.bannerUrl ? (
               <img
@@ -99,7 +99,7 @@ export default function ProjectDetailPage() {
               {hasStructuredCriteria && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                   {(ec.minAge != null || ec.maxAge != null) && (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2">
                       <UserCheck className="h-4 w-4 text-[#003B8F]" />
                       <span>
                         Age: {ec.minAge ?? '18'} – {ec.maxAge ?? '65'} years
@@ -107,19 +107,19 @@ export default function ProjectDetailPage() {
                     </div>
                   )}
                   {ec.education && (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2">
                       <GraduationCap className="h-4 w-4 text-[#003B8F]" />
                       <span>Education: {ec.education}</span>
                     </div>
                   )}
                   {ec.experience && (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2">
                       <Briefcase className="h-4 w-4 text-[#003B8F]" />
                       <span>Experience: {ec.experience}</span>
                     </div>
                   )}
                   {ec.locations?.length > 0 && (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2">
                       <MapPin className="h-4 w-4 text-[#003B8F]" />
                       <span>Locations: {ec.locations.join(', ')}</span>
                     </div>

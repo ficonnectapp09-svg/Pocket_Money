@@ -58,12 +58,30 @@ export const authService = {
   async verifyLoginOtp(payload) {
     const { data } = await apiClient.post('/auth/login-otp/verify', payload);
     const result = data.data;
+    if (!['MANAGER', 'USER'].includes(result.user?.role)) {
+      throw new Error('Super Admin accounts must use the dedicated Pocket Money Admin app.');
+    }
     await saveSession({
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,
       user: result.user,
     });
     return result.user;
+  },
+
+  async forgotPassword({ identifier }) {
+    const { data } = await apiClient.post('/auth/forgot-password', { identifier });
+    return data.data;
+  },
+
+  async resetPassword({ identifier, otp, newPassword, confirmPassword }) {
+    const { data } = await apiClient.post('/auth/reset-password', {
+      identifier,
+      otp,
+      newPassword,
+      confirmPassword,
+    });
+    return data.data;
   },
 
   async logout() {

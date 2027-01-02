@@ -33,7 +33,7 @@ export default function SupportPage() {
             e.preventDefault();
             mutation.mutate(form);
           }}
-          className="lg:col-span-5 rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-4"
+          className="lg:col-span-5 rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6 space-y-4"
         >
           <h2 className="text-base font-bold text-[#0F172A]">Raise a Support Ticket</h2>
           <input
@@ -41,12 +41,12 @@ export default function SupportPage() {
             placeholder="Subject"
             value={form.subject}
             onChange={(e) => setForm({ ...form, subject: e.target.value })}
-            className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+            className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
           />
           <select
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+            className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
           >
             <option value="GENERAL">General</option>
             <option value="LEAD_VERIFICATION">Lead Verification</option>
@@ -58,14 +58,14 @@ export default function SupportPage() {
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             rows={4}
-            className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+            className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
           />
           <Button type="submit" disabled={mutation.isPending} className="w-full">
             {mutation.isPending ? 'Submitting...' : 'Submit Ticket'}
           </Button>
         </form>
 
-        <div className="lg:col-span-7 min-w-0 rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] overflow-hidden">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] overflow-hidden">
           <div className="px-5 py-4 border-b border-[#D1D5DB] text-sm font-bold text-[#0F172A]">My Tickets</div>
           {isLoading ? (
             <p className="p-6 text-sm text-[#374151]">Loading tickets...</p>

@@ -17,7 +17,7 @@ export default function ProjectCard({ project }) {
   return (
     <Link
       to={`/projects/${project._id}`}
-      className="group flex flex-col justify-between overflow-hidden rounded-[18px] sm:rounded-[22px] border border-[#D1D5DB] bg-[#F8F9FA] shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-[#08243D] transition-all duration-200 min-h-[168px] sm:min-h-[245px]"
+      className="group flex flex-col justify-between overflow-hidden rounded-[18px] sm:rounded-[22px] border border-[#D1D5DB] bg-[#F3F4F6] shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-[#08243D] transition-all duration-200 min-h-[168px] sm:min-h-[245px]"
     >
       {/* Soft-White Card Body */}
       <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-5">

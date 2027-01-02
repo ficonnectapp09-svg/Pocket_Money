@@ -45,6 +45,25 @@ export const authService = {
     return data.data;
   },
 
+  async forgotPassword({ identifier }) {
+    const { data } = await apiClient.post('/auth/forgot-password', {
+      identifier,
+      expectedRole: 'USER',
+    });
+    return data.data;
+  },
+
+  async resetPassword({ identifier, otp, newPassword, confirmPassword }) {
+    const { data } = await apiClient.post('/auth/reset-password', {
+      identifier,
+      otp,
+      newPassword,
+      confirmPassword,
+      expectedRole: 'USER',
+    });
+    return data.data;
+  },
+
   async logout() {
     const refreshToken = localStorage.getItem(TOKEN_STORAGE_KEYS.REFRESH);
     try {

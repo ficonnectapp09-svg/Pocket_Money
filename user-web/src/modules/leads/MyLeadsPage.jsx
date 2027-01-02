@@ -65,7 +65,7 @@ export default function MyLeadsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search Lead ID, customer, project..."
-            className="w-full rounded-full border border-[#D1D5DB] bg-[#F8F9FA] pl-10 pr-4 py-2 text-sm text-[#0F172A] focus:border-[#047857] focus:outline-none"
+            className="w-full rounded-full border border-[#D1D5DB] bg-[#F3F4F6] pl-10 pr-4 py-2 text-sm text-[#0F172A] focus:border-[#047857] focus:outline-none"
           />
         </div>
 
@@ -78,7 +78,7 @@ export default function MyLeadsPage() {
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 statusFilter === s
                   ? 'bg-[#FFC900] text-[#062B50] font-bold'
-                  : 'bg-[#F8F9FA] border border-[#D1D5DB] text-[#374151] hover:border-[#062B50]'
+                  : 'bg-[#F3F4F6] border border-[#D1D5DB] text-[#374151] hover:border-[#062B50]'
               }`}
             >
               {s === 'Additional Information Required' ? 'Info Needed' : s}
@@ -88,11 +88,11 @@ export default function MyLeadsPage() {
       </div>
 
       {!filtered.length ? (
-        <div className="rounded-2xl border border-dashed border-[#D1D5DB] bg-[#F8F9FA] p-12 text-center text-sm text-[#374151]">
+        <div className="rounded-2xl border border-dashed border-[#D1D5DB] bg-[#F3F4F6] p-12 text-center text-sm text-[#374151]">
           No referrals found matching your filter.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA]">
+        <div className="overflow-x-auto rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6]">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#D1D5DB] bg-[#FFFFFF] text-[11px] uppercase tracking-wider text-[#374151]">
               <tr>

@@ -121,7 +121,7 @@ export default function DashboardPage() {
 
       {/* 2. Available Projects (Soft-white cards directly on neutral grey background) */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] px-4 sm:px-6 py-3.5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] px-4 sm:px-6 py-3.5 shadow-xs">
           <div>
             <h2 className="text-lg sm:text-2xl font-semibold text-[#0F172A]">Available Projects</h2>
             <p className="text-xs sm:text-sm text-[#374151]">
@@ -139,11 +139,11 @@ export default function DashboardPage() {
         {projLoading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 animate-pulse">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-[168px] sm:h-[245px] rounded-[22px] bg-[#F8F9FA]/80 border border-[#D1D5DB]" />
+              <div key={i} className="h-[168px] sm:h-[245px] rounded-[22px] bg-[#F3F4F6]/80 border border-[#D1D5DB]" />
             ))}
           </div>
         ) : !projects.length ? (
-          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-10 text-center text-sm text-[#374151]">
+          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-10 text-center text-sm text-[#374151]">
             No active projects are available at the moment.
           </div>
         ) : (
@@ -159,7 +159,7 @@ export default function DashboardPage() {
       {authed && (
         <section className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-7 rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 sm:p-6 flex flex-col justify-between shadow-xs">
+            <div className="lg:col-span-7 rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 sm:p-6 flex flex-col justify-between shadow-xs">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5E7EB] px-3 py-1 text-xs font-semibold text-[#08243D]">
                   <Sparkles className="h-3.5 w-3.5 text-[#003B8F]" /> Welcome back, {user?.fullName}
@@ -231,7 +231,7 @@ export default function DashboardPage() {
               { label: 'Pending', value: leads.pending ?? 0, icon: Clock, iconCls: 'bg-amber-50 text-[#92400E]' },
               { label: 'Total Earnings', value: `₹${Number(wallet.totalEarned ?? 0).toLocaleString('en-IN')}`, icon: Coins, iconCls: 'bg-[#E5E7EB] text-[#003B8F]' },
             ].map(({ label, value, icon: Icon, iconCls }) => (
-              <div key={label} className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-4 flex items-center gap-3 shadow-xs">
+              <div key={label} className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-4 flex items-center gap-3 shadow-xs">
                 <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconCls}`}>
                   <Icon className="h-5 w-5" />
                 </div>
@@ -245,7 +245,7 @@ export default function DashboardPage() {
 
           {/* Real Pending Tasks */}
           {pendingTasks.length > 0 && (
-            <div className="rounded-2xl border border-amber-300 bg-[#F8F9FA] p-4 space-y-2.5 shadow-xs">
+            <div className="rounded-2xl border border-amber-300 bg-[#F3F4F6] p-4 space-y-2.5 shadow-xs">
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#92400E]">
                 <AlertCircle className="h-4 w-4" /> Pending Actions ({pendingTasks.length})
               </p>
@@ -270,7 +270,7 @@ export default function DashboardPage() {
       )}
 
       {/* 4. How It Works (Single clean soft-white section, no box-within-box) */}
-      <section id="how-it-works" className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 sm:p-8 space-y-6 shadow-xs">
+      <section id="how-it-works" className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 sm:p-8 space-y-6 shadow-xs">
         <div className="text-center max-w-xl mx-auto">
           <h2 className="text-xl sm:text-2xl font-semibold text-[#0F172A]">How It Works</h2>
           <p className="text-sm text-[#374151] mt-1">
@@ -330,7 +330,7 @@ export default function DashboardPage() {
       {/* 6. Recent Leads & Transactions (Authenticated Only) */}
       {authed && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 space-y-3 shadow-xs">
+          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 space-y-3 shadow-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-base sm:text-lg font-semibold text-[#0F172A] flex items-center gap-2">
                 <ClipboardList className="h-4 w-4 text-[#003B8F]" /> Recent Leads
@@ -362,7 +362,7 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 space-y-3 shadow-xs">
+          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 space-y-3 shadow-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-base sm:text-lg font-semibold text-[#0F172A] flex items-center gap-2">
                 <Landmark className="h-4 w-4 text-[#003B8F]" /> Recent Transactions

@@ -33,7 +33,7 @@ export default function BackButton({ label, fallback }) {
     <button
       type="button"
       onClick={handleBack}
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#F8F9FA] border border-[#D1D5DB] px-3 py-1.5 text-xs font-bold text-[#08243D] hover:bg-[#FFFFFF] active:scale-95 transition cursor-pointer"
+      className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] border border-[#D1D5DB] px-3 py-1.5 text-xs font-bold text-[#08243D] hover:bg-[#FFFFFF] active:scale-95 transition cursor-pointer"
     >
       <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
       <span>{text}</span>

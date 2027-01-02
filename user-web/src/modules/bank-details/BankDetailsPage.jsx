@@ -97,7 +97,7 @@ export default function BankDetailsPage() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-3">
+          <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#145A91]">
               <Landmark className="h-4 w-4" /> Saved Bank Account
             </div>
@@ -127,7 +127,7 @@ export default function BankDetailsPage() {
         {/* Right 7 cols: Form */}
         <div className="lg:col-span-7 min-w-0">
           {!pendingReq ? (
-            <form onSubmit={handleSubmit} className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6 space-y-4">
               <h2 className="text-base font-bold text-[#0F172A]">
                 {vStatus === 'Verified' ? 'Change Bank Details' : 'Add Bank Details'}
               </h2>
@@ -137,27 +137,27 @@ export default function BankDetailsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#0F172A]">Account Holder Name *</label>
-                  <input required value={form.accountHolderName} onChange={(e) => setForm({ ...form, accountHolderName: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none" />
+                  <input required value={form.accountHolderName} onChange={(e) => setForm({ ...form, accountHolderName: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#0F172A]">Bank Name *</label>
-                  <input required value={form.bankName} onChange={(e) => setForm({ ...form, bankName: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none" />
+                  <input required value={form.bankName} onChange={(e) => setForm({ ...form, bankName: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#0F172A]">Account Number *</label>
-                  <input required value={form.accountNumber} onChange={(e) => setForm({ ...form, accountNumber: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none" />
+                  <input required value={form.accountNumber} onChange={(e) => setForm({ ...form, accountNumber: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#0F172A]">Confirm Account Number *</label>
-                  <input required value={form.confirmAccountNumber} onChange={(e) => setForm({ ...form, confirmAccountNumber: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none" />
+                  <input required value={form.confirmAccountNumber} onChange={(e) => setForm({ ...form, confirmAccountNumber: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#0F172A]">IFSC Code *</label>
-                  <input required value={form.ifscCode} onChange={(e) => setForm({ ...form, ifscCode: e.target.value.toUpperCase() })} placeholder="HDFC0001234" className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm uppercase focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none" />
+                  <input required value={form.ifscCode} onChange={(e) => setForm({ ...form, ifscCode: e.target.value.toUpperCase() })} placeholder="HDFC0001234" className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm uppercase focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#0F172A]">Account Type</label>
-                  <select value={form.accountType} onChange={(e) => setForm({ ...form, accountType: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none">
+                  <select value={form.accountType} onChange={(e) => setForm({ ...form, accountType: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none">
                     <option value="SAVINGS">SAVINGS</option>
                     <option value="CURRENT">CURRENT</option>
                   </select>
@@ -165,7 +165,7 @@ export default function BankDetailsPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#0F172A]">UPI ID (Optional)</label>
-                <input value={form.upiId} onChange={(e) => setForm({ ...form, upiId: e.target.value })} placeholder="name@upi" className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none" />
+                <input value={form.upiId} onChange={(e) => setForm({ ...form, upiId: e.target.value })} placeholder="name@upi" className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none" />
               </div>
 
               <Button type="submit" disabled={mutation.isPending}>
@@ -173,7 +173,7 @@ export default function BankDetailsPage() {
               </Button>
             </form>
           ) : (
-            <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 text-sm text-[#374151]">
+            <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6 text-sm text-[#374151]">
               A verification request is already pending review. You can submit another update once the current request is processed.
             </div>
           )}

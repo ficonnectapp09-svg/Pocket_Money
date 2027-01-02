@@ -68,7 +68,7 @@ export default function SubmitLeadPage() {
 
   if (createdLead) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 sm:p-8 text-center space-y-4 shadow-sm">
+      <div className="mx-auto max-w-xl rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6 sm:p-8 text-center space-y-4 shadow-sm">
         <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
         <h1 className="text-2xl font-extrabold text-[#08243D]">Referral Submitted!</h1>
         <p className="text-sm text-[#0F172A]">
@@ -142,7 +142,7 @@ export default function SubmitLeadPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <BackButton label="Back to Projects" fallback="/projects" />
 
-      <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 sm:p-7 space-y-5 shadow-sm">
+      <div className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-5 sm:p-7 space-y-5 shadow-sm">
         {/* Compact Step Progress Header */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-[#003B8F]">

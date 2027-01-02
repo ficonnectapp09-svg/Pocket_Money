@@ -14,8 +14,7 @@ export function AuthProvider({ children }) {
     }
   });
 
-  const login = async (credentials) => {
-    const data = await authService.login(credentials);
+  const setSession = (data) => {
     if (data.user?.role !== 'MANAGER') {
       throw new Error('Access restricted to the Common Manager account.');
     }
@@ -26,13 +25,18 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const login = async (credentials) => {
+    const data = await authService.login(credentials);
+    return setSession(data);
+  };
+
   const logout = async () => {
     await authService.logout();
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: Boolean(user), login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: Boolean(user), login, setSession, logout }}>
       {children}
     </AuthContext.Provider>
   );

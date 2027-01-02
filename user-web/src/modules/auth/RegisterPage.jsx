@@ -95,8 +95,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#A6A6A6] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#F8F9FA] p-8 shadow-2xl">
+    <div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#F3F4F6] p-8 shadow-2xl">
         <div className="rounded-2xl bg-[#062B50] px-4 py-3.5 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
@@ -105,7 +105,7 @@ export default function RegisterPage() {
               <p className="text-[10px] font-bold tracking-widest text-[#FFC900] leading-tight">CONNECT</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#F8F9FA]/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#F3F4F6]/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
             <Sparkles className="h-3 w-3" /> Onboarding
           </span>
         </div>
@@ -134,7 +134,7 @@ export default function RegisterPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
                 placeholder="Enter your full name"
               />
             </div>
@@ -146,7 +146,7 @@ export default function RegisterPage() {
                 maxLength={10}
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
                 placeholder="10-digit mobile number"
               />
             </div>
@@ -195,7 +195,7 @@ export default function RegisterPage() {
                 maxLength={6}
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-center tracking-widest font-bold text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-center tracking-widest font-bold text-[#0F172A] focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
                 placeholder="••••••"
               />
             </div>

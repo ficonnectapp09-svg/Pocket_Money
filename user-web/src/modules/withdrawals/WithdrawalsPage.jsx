@@ -64,7 +64,7 @@ export default function WithdrawalsPage() {
                 e.preventDefault();
                 mutation.mutate({ amount: Number(amount), payoutMethod });
               }}
-              className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-4"
+              className="rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] p-6 space-y-4"
             >
               <div className="flex justify-between items-center rounded-xl bg-[#EFF6FF] px-4 py-3 text-sm">
                 <span className="font-medium text-[#062B50]">Available Balance</span>
@@ -80,7 +80,7 @@ export default function WithdrawalsPage() {
                   placeholder="Enter amount"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+                  className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
                 />
               </div>
               <div>
@@ -88,7 +88,7 @@ export default function WithdrawalsPage() {
                 <select
                   value={payoutMethod}
                   onChange={(e) => setPayoutMethod(e.target.value)}
-                  className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
+                  className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F3F4F6] focus:outline-none"
                 >
                   <option value="BANK_TRANSFER">Bank Transfer (NEFT/IMPS)</option>
                   <option value="UPI">UPI</option>
@@ -102,7 +102,7 @@ export default function WithdrawalsPage() {
         </div>
 
         {/* Right 7 cols: Withdrawal History */}
-        <div className="lg:col-span-7 min-w-0 rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] overflow-hidden">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl border border-[#D1D5DB] bg-[#F3F4F6] overflow-hidden">
           <div className="px-5 py-4 border-b border-[#D1D5DB] font-bold text-sm text-[#0F172A]">
             Withdrawal History
           </div>
