@@ -49,20 +49,29 @@ function sanitizeAccount(account, role) {
 }
 
 async function findAccountByIdentifier(identifier, expectedRole) {
-  const normalized = identifier.trim().toLowerCase();
-  const query = { $or: [{ email: normalized }, { mobile: identifier.trim() }] };
+  const raw = String(identifier || '').trim();
+  const normalized = raw.toLowerCase();
+  const cleanMobile = normalizeIndianMobile(raw);
+  const mobileCandidates =
+    /^[6-9]\d{9}$/.test(cleanMobile) && !raw.includes('@')
+      ? [raw, cleanMobile, `+91${cleanMobile}`, `91${cleanMobile}`]
+      : [raw];
+
+  const query = {
+    $or: [{ email: normalized }, { mobile: { $in: mobileCandidates } }],
+  };
+  const selectFields =
+    '+passwordHash +refreshTokens +otpCodeHash +otpExpiresAt +otpAttempts +otpLastSentAt +otpPurpose';
 
   if (expectedRole) {
     const Model = MODEL_BY_ROLE[expectedRole];
     if (!Model) throw ApiError.badRequest('Invalid role');
-    const doc = await Model.findOne(query).select('+passwordHash +refreshTokens +otpCodeHash +otpExpiresAt');
+    const doc = await Model.findOne(query).select(selectFields);
     return doc ? { account: doc, role: expectedRole } : null;
   }
 
   for (const role of [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.USER]) {
-    const doc = await MODEL_BY_ROLE[role]
-      .findOne(query)
-      .select('+passwordHash +refreshTokens +otpCodeHash +otpExpiresAt');
+    const doc = await MODEL_BY_ROLE[role].findOne(query).select(selectFields);
     if (doc) return { account: doc, role };
   }
 
