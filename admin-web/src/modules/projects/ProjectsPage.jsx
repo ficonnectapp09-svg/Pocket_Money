@@ -218,11 +218,14 @@ export default function ProjectsPage() {
                 locations: splitCsv(ec.locationsText),
                 skills: splitCsv(ec.skillsText),
                 documents: splitCsv(ec.documentsText),
-                customCriteria: (ec.customCriteria || []).map((c, idx) => ({
-                  ...c,
-                  key: c.key || `crit_${idx + 1}`,
-                  sortOrder: idx,
-                })),
+                customCriteria: (ec.customCriteria || [])
+                  .filter((c) => c.label && c.label.trim())
+                  .map((c, idx) => ({
+                    ...c,
+                    label: c.label.trim(),
+                    key: c.key || `crit_${idx + 1}`,
+                    sortOrder: idx,
+                  })),
               },
               rewardAmount: form.rewardAmount !== '' ? Number(form.rewardAmount) : null,
               status: form.status,
