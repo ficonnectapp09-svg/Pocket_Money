@@ -1,5 +1,5 @@
-import { createContext, useContext, useState } from 'react';
-import { TOKEN_STORAGE_KEYS } from '../services/apiClient';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { clearStoredAuth, setUnauthorizedHandler, TOKEN_STORAGE_KEYS } from '../services/apiClient';
 import { authService } from '../services/authService';
 
 const AuthContext = createContext(null);
@@ -7,12 +7,23 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
+      const token = localStorage.getItem(TOKEN_STORAGE_KEYS.ACCESS);
       const raw = localStorage.getItem(TOKEN_STORAGE_KEYS.USER);
-      return raw ? JSON.parse(raw) : null;
+      if (!token || !raw) {
+        clearStoredAuth();
+        return null;
+      }
+      return JSON.parse(raw);
     } catch {
+      clearStoredAuth();
       return null;
     }
   });
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => setUser(null));
+    return () => setUnauthorizedHandler(null);
+  }, []);
 
   const setSession = (data) => {
     if (data.user?.role !== 'USER') {

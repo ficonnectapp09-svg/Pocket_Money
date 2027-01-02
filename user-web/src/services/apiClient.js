@@ -8,6 +8,19 @@ export const TOKEN_STORAGE_KEYS = {
   USER: 'pm_user_profile',
 };
 
+let refreshPromise = null;
+let onUnauthorized = null;
+
+export function setUnauthorizedHandler(handler) {
+  onUnauthorized = handler;
+}
+
+export function clearStoredAuth() {
+  localStorage.removeItem(TOKEN_STORAGE_KEYS.ACCESS);
+  localStorage.removeItem(TOKEN_STORAGE_KEYS.REFRESH);
+  localStorage.removeItem(TOKEN_STORAGE_KEYS.USER);
+}
+
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
@@ -32,29 +45,45 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+async function refreshSessionTokens() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const refreshToken = localStorage.getItem(TOKEN_STORAGE_KEYS.REFRESH);
+      if (!refreshToken) {
+        throw new Error('No refresh token');
+      }
+      const { data } = await axios.post(
+        `${API_BASE_URL}/auth/refresh-token`,
+        { refreshToken },
+        { timeout: 15000 }
+      );
+      const payload = data.data;
+      localStorage.setItem(TOKEN_STORAGE_KEYS.ACCESS, payload.accessToken);
+      localStorage.setItem(TOKEN_STORAGE_KEYS.REFRESH, payload.refreshToken);
+      if (payload.user) {
+        localStorage.setItem(TOKEN_STORAGE_KEYS.USER, JSON.stringify(payload.user));
+      }
+      return payload;
+    })().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
-      const refreshToken = localStorage.getItem(TOKEN_STORAGE_KEYS.REFRESH);
-      if (refreshToken) {
-        try {
-          const { data } = await axios.post(`${API_BASE_URL}/auth/refresh-token`, {
-            refreshToken,
-          });
-          const payload = data.data;
-          localStorage.setItem(TOKEN_STORAGE_KEYS.ACCESS, payload.accessToken);
-          localStorage.setItem(TOKEN_STORAGE_KEYS.REFRESH, payload.refreshToken);
-          originalRequest.headers.Authorization = `Bearer ${payload.accessToken}`;
-          return apiClient(originalRequest);
-        } catch {
-          localStorage.removeItem(TOKEN_STORAGE_KEYS.ACCESS);
-          localStorage.removeItem(TOKEN_STORAGE_KEYS.REFRESH);
-          localStorage.removeItem(TOKEN_STORAGE_KEYS.USER);
-          window.location.href = '/login';
-        }
+      try {
+        const payload = await refreshSessionTokens();
+        originalRequest.headers.Authorization = `Bearer ${payload.accessToken}`;
+        return apiClient(originalRequest);
+      } catch {
+        clearStoredAuth();
+        if (onUnauthorized) onUnauthorized();
       }
     }
     return Promise.reject(error);
