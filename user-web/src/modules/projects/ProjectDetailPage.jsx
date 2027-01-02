@@ -2,10 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Briefcase, CheckCircle2, Coins, FileText } from 'lucide-react';
 import { userService } from '../../services/userService';
+import { useAuth } from '../../context/AuthContext';
 import StatusBadge from '../../components/common/StatusBadge';
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
+  const { isAuthenticated, user } = useAuth();
+  const authed = Boolean(isAuthenticated && user?.role === 'USER');
   const { data: project, isLoading, isError, refetch } = useQuery({
     queryKey: ['user-project-detail', id],
     queryFn: () => userService.getProjectById(id),
@@ -91,10 +94,14 @@ export default function ProjectDetailPage() {
             Rewards are credited to your wallet immediately after Manager verification and approval.
           </p>
           <Link
-            to={`/leads/submit/${project._id}`}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFC900] px-5 py-3 text-sm font-extrabold text-[#062B50] hover:bg-[#eab800] transition"
+            to={
+              authed
+                ? `/leads/submit/${project._id}`
+                : `/login?redirect=${encodeURIComponent(`/leads/submit/${project._id}`)}`
+            }
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFCC00] px-5 py-3 text-sm font-extrabold text-[#08243D] hover:bg-amber-300 transition"
           >
-            Submit Customer Lead <ArrowRight className="h-4 w-4" />
+            Refer Now <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

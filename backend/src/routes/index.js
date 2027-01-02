@@ -12,6 +12,10 @@ import {
   publicProjectRoutes,
   adminProjectRoutes,
 } from '../modules/projects/routes/project.routes.js';
+import {
+  publicBannerRoutes,
+  adminBannerRoutes,
+} from '../modules/banners/routes/banner.routes.js';
 import rewardAdminRoutes from '../modules/rewards/routes/reward.routes.js';
 import partnerAdminRoutes from '../modules/partners/routes/partner.routes.js';
 import managerAdminRoutes from '../modules/manager/routes/managerAdmin.routes.js';
@@ -47,6 +51,7 @@ router.use('/auth', authRoutes);
 router.use('/categories', publicCategoryRoutes);
 router.use('/subcategories', publicSubcategoryRoutes);
 router.use('/projects', publicProjectRoutes);
+router.use('/banners', publicBannerRoutes);
 router.use('/terms', publicTermsRoutes);
 router.use('/leads', leadRoutes);
 router.use('/users', userSelfRoutes);
@@ -63,6 +68,7 @@ router.use('/admin', adminDashboardRoutes);
 router.use('/admin/categories', adminCategoryRoutes);
 router.use('/admin/subcategories', adminSubcategoryRoutes);
 router.use('/admin/projects', adminProjectRoutes);
+router.use('/admin/banners', adminBannerRoutes);
 router.use('/admin/rewards', rewardAdminRoutes);
 router.use('/admin/partners', partnerAdminRoutes);
 router.use('/admin/manager', managerAdminRoutes);

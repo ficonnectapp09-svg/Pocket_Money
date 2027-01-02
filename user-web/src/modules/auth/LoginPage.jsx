@@ -1,11 +1,20 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Sparkles, Wallet } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/common/Button';
 
+function getSafeRedirect(raw) {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/projects';
+  if (raw.startsWith('/login') || raw.startsWith('/register')) return '/projects';
+  return raw;
+}
+
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectParam = searchParams.get('redirect');
+  const safeRedirect = getSafeRedirect(redirectParam);
   const { login } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -19,7 +28,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login({ identifier, password });
-      navigate('/', { replace: true });
+      navigate(safeRedirect, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Login failed');
     } finally {
@@ -106,7 +115,10 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-xs text-[#64748B]">
           New partner?{' '}
-          <Link to="/register" className="font-bold text-[#145A91] hover:underline">
+          <Link
+            to={redirectParam ? `/register?redirect=${encodeURIComponent(redirectParam)}` : '/register'}
+            className="font-bold text-[#145A91] hover:underline"
+          >
             Create an account
           </Link>
         </p>

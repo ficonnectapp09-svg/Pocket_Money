@@ -28,6 +28,8 @@ export const userMobileService = {
   getDashboard: () => apiClient.get('/users/dashboard').then((r) => r.data.data),
   getProjects: (params) => apiClient.get('/projects', { params }).then((r) => r.data.data),
   getProjectById: (id) => apiClient.get(`/projects/${id}`).then((r) => r.data.data),
+  getBanners: (audience = 'GUEST') =>
+    apiClient.get('/banners', { params: { audience } }).then((r) => r.data.data),
   submitLead: (payload) => apiClient.post('/leads', payload).then((r) => r.data.data),
   getMyLeads: () => apiClient.get('/leads/my-leads').then((r) => r.data.data),
   getLeadById: (id) => apiClient.get(`/leads/${id}`).then((r) => r.data.data),

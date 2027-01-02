@@ -3,9 +3,9 @@ import { ActivityIndicator, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
-import AuthNavigator from './AuthNavigator';
 import ManagerNavigator from './ManagerNavigator';
 import UserNavigator from './UserNavigator';
+import { USER_COLORS } from '../theme/userTokens';
 
 export default function RootNavigator() {
   const { isAuthenticated, role, initializing } = useAuth();
@@ -13,21 +13,15 @@ export default function RootNavigator() {
 
   if (initializing) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#059669" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: USER_COLORS.bg }}>
+        <ActivityIndicator size="large" color={USER_COLORS.primary} />
       </View>
     );
   }
 
   return (
     <NavigationContainer>
-      {!isAuthenticated ? (
-        <AuthNavigator />
-      ) : role === 'MANAGER' ? (
-        <ManagerNavigator />
-      ) : (
-        <UserNavigator />
-      )}
+      {isAuthenticated && role === 'MANAGER' ? <ManagerNavigator /> : <UserNavigator />}
     </NavigationContainer>
   );
 }

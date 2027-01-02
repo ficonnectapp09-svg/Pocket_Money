@@ -30,6 +30,7 @@ export function useRealtimeSync(enabled = true) {
       qc.invalidateQueries({ queryKey: ['admin-ledger-txns'] });
       qc.invalidateQueries({ queryKey: ['admin-users'] });
       qc.invalidateQueries({ queryKey: ['admin-notifications'] });
+      qc.invalidateQueries({ queryKey: ['admin-banners'] });
     };
 
     [
@@ -56,6 +57,7 @@ export function useRealtimeSync(enabled = true) {
       'bank:verification-requested',
       'bank:verification-updated',
       'notification:created',
+      'banner:updated',
     ].forEach((ev) => socket.on(ev, invalidateAdmin));
 
     socket.io.on('reconnect', invalidateAdmin);

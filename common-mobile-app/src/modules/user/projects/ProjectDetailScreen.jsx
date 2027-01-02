@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
+import { useAuth } from '../../../context/AuthContext';
 import { PrimaryButton, StatusBadge } from '../../../components/common/BankingUI';
 import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 const COLORS = { ...USER_COLORS, navy: USER_COLORS.primary, blue: USER_COLORS.blue, yellow: USER_COLORS.accent, mint: USER_COLORS.infoBg };
@@ -9,6 +10,7 @@ const RADIUS = USER_RADIUS;
 
 export default function ProjectDetailScreen({ route, navigation }) {
   const { id } = route.params;
+  const { isAuthenticated, setPendingIntent } = useAuth();
   const { data: project, isLoading, isError, refetch } = useQuery({
     queryKey: ['common-user-project-detail', id],
     queryFn: () => userMobileService.getProjectById(id),
@@ -78,10 +80,19 @@ export default function ProjectDetailScreen({ route, navigation }) {
 
       {project.status === 'Active' && (
         <PrimaryButton
-          title="Refer Customer Now"
-          onPress={() =>
-            navigation.navigate('SubmitLead', { projectId: project._id, projectName: project.name })
-          }
+          title="Refer Now"
+          onPress={() => {
+            if (!isAuthenticated) {
+              setPendingIntent({
+                action: 'REFER',
+                projectId: project._id,
+                projectName: project.name,
+              });
+              navigation.navigate('Auth');
+              return;
+            }
+            navigation.navigate('SubmitLead', { projectId: project._id, projectName: project.name });
+          }}
         />
       )}
     </ScrollView>

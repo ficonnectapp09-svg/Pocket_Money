@@ -28,6 +28,7 @@ export function useRealtimeSync(isAuthenticated = false) {
         qc.invalidateQueries({ queryKey: ['common-user-projects'] });
         qc.invalidateQueries({ queryKey: ['common-user-project-detail'] });
         qc.invalidateQueries({ queryKey: ['common-user-dashboard'] });
+        qc.invalidateQueries({ queryKey: ['common-user-banners'] });
         qc.invalidateQueries({ queryKey: ['common-mgr-projects'] });
         qc.invalidateQueries({ queryKey: ['common-mgr-dashboard'] });
         qc.invalidateQueries({ queryKey: ['common-mgr-leads'] });
@@ -58,6 +59,7 @@ export function useRealtimeSync(isAuthenticated = false) {
         'project:paused',
         'project:archived',
         'category:updated',
+        'banner:updated',
         'reward:updated',
       ].forEach((ev) => socket.on(ev, invalidateProjects));
       ['lead:submitted', 'lead:updated', 'lead:approved', 'lead:rejected', 'lead:duplicate', 'lead:additional-info-requested'].forEach((ev) =>

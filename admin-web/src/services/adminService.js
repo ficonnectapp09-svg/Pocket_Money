@@ -69,4 +69,20 @@ export const adminService = {
   getSettings: () => apiClient.get('/admin/settings').then((r) => r.data.data),
   updateSettings: (payload) => apiClient.put('/admin/settings', payload).then((r) => r.data.data),
   changePassword: (payload) => apiClient.post('/auth/change-password', payload).then((r) => r.data.data),
+
+  // Advertisement Banners
+  getBanners: (params) => apiClient.get('/admin/banners', { params }).then((r) => r.data.data),
+  createBanner: (payload) => apiClient.post('/admin/banners', payload).then((r) => r.data.data),
+  updateBanner: (id, payload) => apiClient.put(`/admin/banners/${id}`, payload).then((r) => r.data.data),
+  updateBannerStatus: (id, status) =>
+    apiClient.patch(`/admin/banners/${id}/status`, { status }).then((r) => r.data.data),
+  reorderBanners: (orders) => apiClient.patch('/admin/banners/reorder', { orders }).then((r) => r.data.data),
+  deleteBanner: (id) => apiClient.delete(`/admin/banners/${id}`).then((r) => r.data.data),
+  uploadBannerImage: (file) => {
+    const fd = new FormData();
+    fd.append('image', file);
+    return apiClient
+      .post('/admin/banners/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data.data);
+  },
 };

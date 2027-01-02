@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   FlatList,
-  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -9,27 +8,16 @@ import {
   View,
 } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { Briefcase, ChevronRight, Search } from 'lucide-react-native';
+import { Search } from 'lucide-react-native';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
+import ProjectCard from '../../../components/user/ProjectCard';
+import ReferAndEarnHeading from '../../../components/user/ReferAndEarnHeading';
 import {
   EarnEmptyState,
   EarnErrorState,
   EarnSkeletonList,
-  EarnStatusBadge,
 } from '../../../components/user/PocketEarnUI';
 import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
-
-function ProjectThumbnail({ uri }) {
-  const [failed, setFailed] = useState(false);
-  if (!uri || failed) {
-    return (
-      <View style={styles.thumbFallback}>
-        <Briefcase size={24} color={USER_COLORS.primary} />
-      </View>
-    );
-  }
-  return <Image source={{ uri }} style={styles.thumb} resizeMode="cover" onError={() => setFailed(true)} />;
-}
 
 export default function ProjectsScreen({ navigation }) {
   const [searchText, setSearchText] = useState('');
@@ -70,6 +58,10 @@ export default function ProjectsScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      <Text style={styles.subtitle}>
+        Explore eligible projects, refer customers and earn rewards.
+      </Text>
+
       <View style={styles.searchWrap}>
         <Search size={17} color={USER_COLORS.textSecondary} />
         <TextInput
@@ -82,7 +74,7 @@ export default function ProjectsScreen({ navigation }) {
       </View>
 
       <View style={styles.filterRow}>
-        {['ALL', 'Active', 'Inactive'].map((f) => {
+        {['ALL', 'Active'].map((f) => {
           const active = statusFilter === f;
           return (
             <TouchableOpacity
@@ -91,7 +83,7 @@ export default function ProjectsScreen({ navigation }) {
               onPress={() => setStatusFilter(f)}
             >
               <Text style={[styles.pillText, active && styles.pillTextActive]}>
-                {f === 'ALL' ? 'All Projects' : f}
+                {f === 'ALL' ? `All (${projects.length})` : 'Active'}
               </Text>
             </TouchableOpacity>
           );
@@ -101,42 +93,24 @@ export default function ProjectsScreen({ navigation }) {
       <FlatList
         data={filteredProjects}
         keyExtractor={(item) => item._id}
+        numColumns={2}
+        columnWrapperStyle={styles.gridRow}
         onRefresh={refetch}
         refreshing={isRefetching}
-        contentContainerStyle={{ paddingBottom: 28, flexGrow: 1 }}
+        ListHeaderComponent={<ReferAndEarnHeading title="REFER & EARN" />}
+        contentContainerStyle={{ paddingBottom: 112, flexGrow: 1 }}
         ListEmptyComponent={
           <EarnEmptyState
             title="No Projects Available"
             subtitle="Active referral projects will appear here once published."
           />
         }
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            activeOpacity={0.85}
-            style={styles.card}
+        renderItem={({ item, index }) => (
+          <ProjectCard
+            project={item}
+            index={index}
             onPress={() => navigation.navigate('ProjectDetail', { id: item._id, name: item.name })}
-          >
-            <View style={styles.cardTop}>
-              <ProjectThumbnail uri={item.bannerUrl || item.imageUrl} />
-              <View style={{ flex: 1 }}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
-                  <EarnStatusBadge status={item.status} />
-                </View>
-                {item.description ? (
-                  <Text style={styles.desc} numberOfLines={2}>
-                    {item.description}
-                  </Text>
-                ) : null}
-                <View style={styles.footRow}>
-                  <Text style={styles.rewardText}>
-                    {item.effectiveReward ? `₹${item.effectiveReward.amount} / Lead` : item.projectCode}
-                  </Text>
-                  <ChevronRight size={17} color={USER_COLORS.textSecondary} />
-                </View>
-              </View>
-            </View>
-          </TouchableOpacity>
+          />
         )}
       />
     </View>
@@ -144,7 +118,8 @@ export default function ProjectsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: USER_COLORS.bg, paddingHorizontal: 16, paddingTop: 12 },
+  container: { flex: 1, backgroundColor: USER_COLORS.bg, paddingHorizontal: 14, paddingTop: 10 },
+  subtitle: { fontSize: 12, color: USER_COLORS.textSecondary, marginBottom: 10 },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -152,15 +127,15 @@ const styles = StyleSheet.create({
     backgroundColor: USER_COLORS.surface,
     borderWidth: 1,
     borderColor: USER_COLORS.borderMuted,
-    borderRadius: USER_RADIUS.md,
-    paddingHorizontal: 12,
+    borderRadius: 999,
+    paddingHorizontal: 14,
     marginBottom: 10,
   },
-  searchInput: { flex: 1, paddingVertical: 10, fontSize: 13, color: USER_COLORS.textPrimary },
-  filterRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+  searchInput: { flex: 1, paddingVertical: 9, fontSize: 13, color: USER_COLORS.textPrimary },
+  filterRow: { flexDirection: 'row', gap: 8, marginBottom: 6 },
   pill: {
     paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: 999,
     backgroundColor: USER_COLORS.surface,
     borderWidth: 1,
@@ -169,27 +144,5 @@ const styles = StyleSheet.create({
   pillActive: { backgroundColor: USER_COLORS.primary, borderColor: USER_COLORS.primary },
   pillText: { fontSize: 12, fontWeight: '700', color: USER_COLORS.textPrimary },
   pillTextActive: { color: USER_COLORS.white },
-  card: {
-    backgroundColor: USER_COLORS.surface,
-    borderRadius: USER_RADIUS.lg,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: USER_COLORS.borderMuted,
-  },
-  cardTop: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  thumb: { width: 56, height: 56, borderRadius: USER_RADIUS.md, backgroundColor: USER_COLORS.bg },
-  thumbFallback: {
-    width: 56,
-    height: 56,
-    borderRadius: USER_RADIUS.md,
-    backgroundColor: '#EFF6FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  name: { fontSize: 15, fontWeight: '800', color: USER_COLORS.textPrimary, flex: 1 },
-  desc: { fontSize: 12, color: USER_COLORS.textSecondary, marginTop: 4, lineHeight: 17 },
-  footRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
-  rewardText: { fontSize: 13, fontWeight: '800', color: USER_COLORS.success },
+  gridRow: { justifyContent: 'space-between', marginBottom: 12 },
 });

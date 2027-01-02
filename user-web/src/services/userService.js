@@ -8,6 +8,8 @@ export const userService = {
 
   getProjects: (params) => apiClient.get('/projects', { params }).then((r) => r.data),
   getProjectById: (id) => apiClient.get(`/projects/${id}`).then((r) => r.data.data),
+  getBanners: (audience = 'GUEST') =>
+    apiClient.get('/banners', { params: { audience } }).then((r) => r.data.data),
 
   submitLead: (payload) => apiClient.post('/leads', payload).then((r) => r.data.data),
   getMyLeads: (params) => apiClient.get('/leads/my-leads', { params }).then((r) => r.data),

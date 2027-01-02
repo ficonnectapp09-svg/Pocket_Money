@@ -14,6 +14,7 @@ import {
   LifeBuoy,
   ShieldCheck,
   Settings,
+  Image as ImageIcon,
   X,
 } from 'lucide-react';
 
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { to: '/users', label: 'Users', icon: Users },
   { to: '/manager', label: 'Manager', icon: UserCheck },
   { to: '/projects', label: 'Projects', icon: Briefcase },
+  { to: '/banners', label: 'Banners', icon: ImageIcon },
   { to: '/rewards', label: 'Rewards', icon: Award },
   { to: '/wallet', label: 'Wallet & Ledger', icon: Wallet },
   { to: '/partners', label: 'Partners', icon: Handshake },

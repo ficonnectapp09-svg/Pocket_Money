@@ -7,6 +7,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [initializing, setInitializing] = useState(true);
+  const [pendingIntent, setPendingIntent] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -34,6 +35,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     await authService.logout();
+    setPendingIntent(null);
     setUser(null);
   };
 
@@ -44,6 +46,9 @@ export function AuthProvider({ children }) {
         role: user?.role || null,
         initializing,
         isAuthenticated: Boolean(user),
+        pendingIntent,
+        setPendingIntent,
+        clearPendingIntent: () => setPendingIntent(null),
         login,
         setAuthenticatedUser,
         logout,

@@ -1,512 +1,445 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   Award,
-  Banknote,
   Briefcase,
-  Check,
   CheckCircle2,
   ClipboardList,
   Clock,
   Coins,
-  Copy,
   Eye,
   EyeOff,
   FileText,
-  LayoutGrid,
+  Landmark,
+  LogIn,
   Send,
-  TrendingUp,
-  Trophy,
-  User,
+  ShieldCheck,
+  Sparkles,
+  UserPlus,
   Users,
   Wallet,
-  Zap,
 } from 'lucide-react';
 import { userService } from '../../services/userService';
 import { useAuth } from '../../context/AuthContext';
+import BannerCarousel from '../../components/banners/BannerCarousel';
 import StatusBadge from '../../components/common/StatusBadge';
-import DonutChart from '../../components/charts/DonutChart';
 
-const QUICK_ACTIONS = [
-  { label: 'Submit Lead', to: '/leads/submit', icon: Send, highlight: true },
-  { label: 'My Leads', to: '/my-leads', icon: ClipboardList },
-  { label: 'Wallet', to: '/wallet', icon: Wallet },
-  { label: 'Withdraw', to: '/withdrawals', icon: Banknote },
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    title: 'Choose a Project',
+    desc: 'Browse active referral projects, eligibility rules, and verified reward payouts.',
+  },
+  {
+    step: '02',
+    title: 'Refer Customer',
+    desc: 'Sign in and submit accurate customer details with consent in under a minute.',
+  },
+  {
+    step: '03',
+    title: 'Earn & Withdraw',
+    desc: 'Once approved by Manager, rewards credit to your wallet for bank/UPI withdrawal.',
+  },
 ];
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const authed = Boolean(isAuthenticated && user?.role === 'USER');
   const [hideBalance, setHideBalance] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [period, setPeriod] = useState('ALL');
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data: dash } = useQuery({
     queryKey: ['user-dashboard'],
     queryFn: userService.getDashboard,
+    enabled: authed,
   });
 
-  const wallet = data?.wallet || {};
-  const leads = data?.leads || {};
-  const recentLeads = data?.recentLeads || [];
+  const { data: projectsRes, isLoading: projLoading } = useQuery({
+    queryKey: ['user-projects'],
+    queryFn: () => userService.getProjects({ limit: 8 }),
+  });
 
-  const filteredLeads = useMemo(() => {
-    if (period === 'ALL') return recentLeads;
-    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-    return recentLeads.filter((l) => new Date(l.createdAt).getTime() >= cutoff);
-  }, [recentLeads, period]);
+  const { data: bankStatus } = useQuery({
+    queryKey: ['user-bank-status'],
+    queryFn: userService.getBankStatus,
+    enabled: authed,
+  });
 
-  const totalLeadsCount = leads.total ?? 0;
-  const approvedCount = leads.approved ?? 0;
-  const pendingCount = leads.pending ?? 0;
-  const approvalRate = totalLeadsCount > 0 ? Math.round((approvedCount / totalLeadsCount) * 100) : 0;
+  const { data: txnsRes } = useQuery({
+    queryKey: ['user-wallet-txns'],
+    queryFn: () => userService.getWalletTransactions({ limit: 5 }),
+    enabled: authed,
+  });
 
-  const handleCopyCode = () => {
-    if (!data?.referralCode) return;
-    navigator.clipboard?.writeText(data.referralCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
+  const projects = projectsRes?.data || [];
+  const wallet = dash?.wallet || {};
+  const leads = dash?.leads || {};
+  const recentLeads = dash?.recentLeads || [];
+  const recentTxns = txnsRes?.data || [];
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-56 rounded-2xl bg-slate-200/70" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 rounded-2xl bg-slate-200/70" />
-          ))}
-        </div>
-        <div className="h-64 rounded-2xl bg-slate-200/70" />
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-700">
-        Unable to load dashboard data.
-        <button onClick={refetch} className="ml-2 font-semibold underline cursor-pointer">
-          Retry
-        </button>
-      </div>
-    );
+  // Build real pending tasks from actual user records
+  const pendingTasks = [];
+  if (authed) {
+    recentLeads
+      .filter((l) => l.status === 'Additional Info Requested')
+      .forEach((l) =>
+        pendingTasks.push({
+          id: l._id,
+          title: `Additional Info Requested (${l.leadId})`,
+          sub: l.projectId?.name || 'Review & update lead details',
+          to: `/my-leads/${l._id}`,
+        })
+      );
+    if (bankStatus && bankStatus.verificationStatus !== 'VERIFIED') {
+      pendingTasks.push({
+        id: 'bank',
+        title:
+          bankStatus.verificationStatus === 'REJECTED'
+            ? 'Bank Verification Rejected — Re-submit Details'
+            : 'Complete Bank / UPI Verification',
+        sub: 'Required before requesting wallet withdrawals',
+        to: '/bank-details',
+      });
+    }
   }
 
   return (
     <div className="space-y-6">
-      {/* 1. TWO-COLUMN LIGHT HERO + DEEP NAVY WALLET CARD */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-gradient-to-br from-white via-[#F8FAFC] to-[#EFF6FF] p-5 sm:p-6 lg:p-8 shadow-2xs">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Left: Referral Introduction + Illustration */}
-          <div className="lg:col-span-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div className="space-y-3.5 max-w-xl">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-base sm:text-lg font-extrabold text-[#0F172A]">
-                  Hi {user?.fullName || 'Partner'}!
+      {/* 1. Dynamic Advertisement Banner Carousel */}
+      <BannerCarousel />
+
+      {/* 2. Authenticated Wallet & KPIs OR Public Referral Benefits & Sign-In CTA */}
+      {authed ? (
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#0756B5]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#FFCC00]" /> Welcome back, {user?.fullName}
                 </span>
-                {data?.referralCode && (
-                  <button
-                    type="button"
-                    onClick={handleCopyCode}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#062B50] hover:bg-blue-100 transition cursor-pointer"
-                  >
-                    <span>ID: {data.referralCode}</span>
-                    {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-                  </button>
-                )}
+                <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#101828]">
+                  Refer Projects &amp; Earn Real Rewards
+                </h1>
+                <p className="mt-1.5 text-sm text-[#64748B]">
+                  Track your referrals, monitor Manager approvals, and withdraw verified earnings.
+                </p>
               </div>
-
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-[#0F172A] leading-[1.12]">
-                Refer Projects &amp; <br className="hidden sm:inline" />
-                <span className="text-[#F59E0B]">Earn Rewards</span>
-              </h1>
-
-              <p className="text-sm sm:text-base text-[#64748B] leading-relaxed">
-                Share eligible customer leads, get them verified, and earn attractive rewards for every successful referral.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to="/leads/submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#062B50] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#031D36] transition shadow-2xs min-h-[44px]"
-                >
-                  <Send className="h-4 w-4" /> Submit a Referral
-                </Link>
+              <div className="mt-4 flex flex-wrap gap-3">
                 <Link
                   to="/projects"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-5 py-2.5 text-sm font-semibold text-[#062B50] hover:border-[#062B50] transition min-h-[44px]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#08243D] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#003B70] transition"
                 >
-                  <LayoutGrid className="h-4 w-4" /> Explore Projects
+                  Explore Projects <ArrowRight className="h-4 w-4 text-[#FFCC00]" />
+                </Link>
+                <Link
+                  to="/leads/submit"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FFCC00] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#08243D] hover:bg-amber-300 transition"
+                >
+                  <Send className="h-4 w-4" /> Submit Referral
                 </Link>
               </div>
             </div>
 
-            {/* Compact Navy & Gold Fintech Illustration */}
-            <div className="hidden md:flex shrink-0 items-center justify-center">
-              <svg width="160" height="160" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-                <circle cx="90" cy="90" r="76" fill="#EFF6FF" />
-                <rect x="56" y="34" width="68" height="112" rx="14" fill="#FFFFFF" stroke="#062B50" strokeWidth="4" />
-                <rect x="74" y="42" width="32" height="5" rx="2.5" fill="#CBD5E1" />
-                <rect x="72" y="64" width="36" height="36" rx="10" fill="#062B50" />
-                <path d="M84 74H95C98 74 100 76 100 79C100 82 98 84 95 84H88V91H84V74Z" fill="#FFC900" />
-                <circle cx="38" cy="108" r="16" fill="#FFC900" />
-                <text x="38" y="113" textAnchor="middle" fontSize="14" fontWeight="800" fill="#062B50">₹</text>
-                <circle cx="144" cy="56" r="14" fill="#FFC900" />
-                <text x="144" y="61" textAnchor="middle" fontSize="12" fontWeight="800" fill="#062B50">₹</text>
-                <path d="M126 132L140 116L152 122L164 102" stroke="#145A91" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-          </div>
-
-          {/* Right: Deep Navy Wallet Card */}
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#062B50] to-[#031D36] p-6 text-white shadow-lg">
-              <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#145A91]/35 pointer-events-none" />
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-                  <span>My Wallet Balance</span>
-                  <button
-                    type="button"
-                    onClick={() => setHideBalance((v) => !v)}
-                    className="rounded-md p-1 text-slate-300 hover:bg-white/10 cursor-pointer"
-                    aria-label="Toggle wallet balance visibility"
-                  >
-                    {hideBalance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+            <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#08243D] via-[#003B70] to-[#08243D] p-5 sm:p-6 text-white flex flex-col justify-between">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-slate-300">My Wallet Balance</p>
+                  <p className="mt-1 text-3xl font-extrabold text-[#FFCC00] tabular-nums">
+                    {hideBalance
+                      ? '₹ •••••'
+                      : `₹${Number(wallet.availableBalance ?? 0).toLocaleString('en-IN')}`}
+                  </p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#FFC900]">
-                  <Wallet className="h-5 w-5" />
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setHideBalance((v) => !v)}
+                  className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20 cursor-pointer"
+                  aria-label="Toggle balance"
+                >
+                  {hideBalance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
-
-              <p className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#FFC900] tabular-nums">
-                {hideBalance ? '₹ •••••' : `₹${Number(wallet.availableBalance ?? 0).toLocaleString('en-IN')}`}
-              </p>
-              <p className="mt-1 text-xs text-slate-300">
-                Available for withdrawal • Pending: ₹{Number(wallet.pendingRewards ?? 0).toLocaleString('en-IN')}
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link
                   to="/withdrawals"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FFC900] px-4 py-2.5 text-xs font-extrabold text-[#062B50] hover:bg-[#eab800] transition min-h-[42px]"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FFCC00] px-4 py-2 text-xs font-extrabold text-[#08243D] hover:bg-amber-300 transition"
                 >
-                  <Send className="h-3.5 w-3.5" /> Withdraw Now
+                  <Wallet className="h-3.5 w-3.5" /> Withdraw
                 </Link>
                 <Link
                   to="/wallet"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/20 transition min-h-[42px]"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition"
                 >
-                  <FileText className="h-3.5 w-3.5" /> Transaction History
+                  <FileText className="h-3.5 w-3.5" /> Transactions
                 </Link>
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* 2. FOUR HORIZONTAL KPI CARDS */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link
-          to="/my-leads"
-          className="group rounded-2xl border border-blue-100 bg-white p-4 flex items-center justify-between hover:border-[#145A91] transition shadow-2xs"
-        >
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EFF6FF] text-[#145A91]">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#64748B]">Total Referrals</p>
-              <p className="text-2xl font-extrabold text-[#0F172A] tabular-nums">{totalLeadsCount}</p>
-            </div>
+          {/* 4 KPI Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              { label: 'Total Referrals', value: leads.total ?? 0, icon: Users, bg: 'bg-[#EFF6FF]', color: 'text-[#0756B5]' },
+              { label: 'Approved', value: leads.approved ?? 0, icon: CheckCircle2, bg: 'bg-emerald-50', color: 'text-emerald-600' },
+              { label: 'Pending', value: leads.pending ?? 0, icon: Clock, bg: 'bg-amber-50', color: 'text-amber-600' },
+              { label: 'Total Earnings', value: `₹${Number(wallet.totalEarned ?? 0).toLocaleString('en-IN')}`, icon: Coins, bg: 'bg-purple-50', color: 'text-purple-600' },
+            ].map(({ label, value, icon: Icon, bg, color }) => (
+              <div key={label} className="rounded-2xl border border-[#E2E8F0] bg-white p-4 flex items-center gap-3">
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${bg} ${color}`}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[#64748B]">{label}</p>
+                  <p className="text-lg font-extrabold text-[#101828] tabular-nums">{value}</p>
+                </div>
+              </div>
+            ))}
           </div>
-          <TrendingUp className="h-5 w-5 text-[#2563EB] opacity-70 group-hover:opacity-100" />
-        </Link>
 
-        <Link
-          to="/my-leads?status=Approved"
-          className="group rounded-2xl border border-emerald-100 bg-white p-4 flex items-center justify-between hover:border-emerald-400 transition shadow-2xs"
-        >
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ECFDF5] text-emerald-600">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#64748B]">Approved</p>
-              <p className="text-2xl font-extrabold text-[#0F172A] tabular-nums">{approvedCount}</p>
-            </div>
-          </div>
-          <TrendingUp className="h-5 w-5 text-emerald-600 opacity-70 group-hover:opacity-100" />
-        </Link>
-
-        <Link
-          to="/my-leads?status=Pending"
-          className="group rounded-2xl border border-amber-100 bg-white p-4 flex items-center justify-between hover:border-amber-400 transition shadow-2xs"
-        >
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFFBEB] text-amber-600">
-              <Clock className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#64748B]">Pending</p>
-              <p className="text-2xl font-extrabold text-[#0F172A] tabular-nums">{pendingCount}</p>
-            </div>
-          </div>
-          <TrendingUp className="h-5 w-5 text-amber-500 opacity-70 group-hover:opacity-100" />
-        </Link>
-
-        <Link
-          to="/wallet"
-          className="group rounded-2xl border border-purple-100 bg-white p-4 flex items-center justify-between hover:border-purple-400 transition shadow-2xs"
-        >
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F5F3FF] text-purple-600">
-              <Coins className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#64748B]">Total Earnings</p>
-              <p className="text-2xl font-extrabold text-[#0F172A] tabular-nums">
-                ₹{Number(wallet.totalEarned ?? 0).toLocaleString('en-IN')}
+          {/* Real Pending Tasks */}
+          {pendingTasks.length > 0 && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-2.5">
+              <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                <AlertCircle className="h-4 w-4" /> Pending Actions ({pendingTasks.length})
               </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {pendingTasks.map((t) => (
+                  <Link
+                    key={t.id}
+                    to={t.to}
+                    className="flex items-center justify-between rounded-xl border border-amber-200 bg-white px-4 py-3 hover:border-[#08243D] transition"
+                  >
+                    <div>
+                      <p className="text-xs font-bold text-[#101828]">{t.title}</p>
+                      <p className="text-[11px] text-[#64748B]">{t.sub}</p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-[#0756B5] shrink-0" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      ) : (
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-8 shadow-2xs">
+          <div className="lg:col-span-7 space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#0756B5]">
+              <ShieldCheck className="h-3.5 w-3.5" /> Forge India Connect • Pocket Money
+            </span>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#101828] leading-tight">
+              Refer Verified Projects &amp; Earn Real Rewards
+            </h1>
+            <p className="text-sm sm:text-base text-[#64748B] max-w-2xl">
+              Explore active projects, review transparent payout conditions, and earn rewards directly into your wallet after Manager verification.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-2 rounded-full bg-[#08243D] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#003B70] transition"
+              >
+                Explore Projects <ArrowRight className="h-4 w-4 text-[#FFCC00]" />
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FFCC00] px-5 py-2.5 text-sm font-extrabold text-[#08243D] hover:bg-amber-300 transition"
+              >
+                <UserPlus className="h-4 w-4" /> Register Free
+              </Link>
             </div>
           </div>
-          <TrendingUp className="h-5 w-5 text-purple-600 opacity-70 group-hover:opacity-100" />
-        </Link>
-      </section>
 
-      {/* 3. AVAILABLE PROJECTS (65%) + QUICK ACTIONS & BANNER (35%) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left ~65%: Available Projects */}
-        <div className="lg:col-span-8 min-w-0 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Award className="h-5 w-5 text-[#F59E0B]" />
-              <h2 className="text-lg font-bold text-[#0F172A]">Available Projects</h2>
+          <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#08243D] to-[#003B70] p-6 text-white space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Partner Earnings</span>
+              <Wallet className="h-5 w-5 text-[#FFCC00]" />
             </div>
-            <Link to="/projects" className="text-xs font-bold text-[#145A91] hover:underline">
-              View All →
+            <p className="text-lg font-extrabold text-white">Sign In to View Earnings &amp; Wallet</p>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Your personal referral tracking, wallet balance, and withdrawal requests are protected behind partner authentication.
+            </p>
+            <Link
+              to="/login"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FFCC00] px-4 py-2.5 text-xs font-extrabold text-[#08243D] hover:bg-amber-300 transition"
+            >
+              <LogIn className="h-4 w-4" /> Sign In to Continue
             </Link>
           </div>
+        </section>
+      )}
 
-          {data?.activeProjects?.length ? (
-            <div className={`grid gap-4 ${data.activeProjects.length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
-              {data.activeProjects.map((p) => (
-                <div
-                  key={p._id}
-                  className="rounded-2xl border border-[#E2E8F0] bg-white p-4 flex flex-col justify-between hover:border-[#145A91]/50 hover:shadow-sm transition"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="inline-flex items-center rounded-md bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#145A91]">
-                        {p.projectCode}
-                      </span>
-                      <StatusBadge status={p.status} />
-                    </div>
+      {/* 3. Available Projects */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#101828]">Available Projects</h2>
+            <p className="text-xs sm:text-sm text-[#64748B]">Refer eligible leads and earn verified rewards</p>
+          </div>
+          <Link to="/projects" className="text-xs sm:text-sm font-bold text-[#0756B5] hover:underline">
+            View All →
+          </Link>
+        </div>
 
-                    <div className="flex items-start gap-3.5">
-                      {p.imageUrl || p.bannerUrl ? (
-                        <img
-                          src={p.imageUrl || p.bannerUrl}
-                          alt={p.name}
-                          className="h-16 w-20 rounded-xl object-cover border border-[#E2E8F0] shrink-0"
-                        />
-                      ) : (
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#062B50]">
-                          <Briefcase className="h-7 w-7" />
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-bold text-[#0F172A] truncate">{p.name}</h3>
-                        <p className="text-xs text-[#64748B] mt-1 line-clamp-2">
-                          {p.description || p.eligibilityConditions || 'Refer eligible customers for this project.'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {p.effectiveReward && (
-                      <div className="mt-3.5 flex items-center gap-2 rounded-xl bg-[#FEF9C3] border border-amber-200/80 px-3 py-2">
-                        <Coins className="h-4 w-4 text-amber-600 shrink-0" />
-                        <span className="text-xs font-bold text-[#062B50] tabular-nums">
-                          Reward: ₹{p.effectiveReward.amount} / Lead
-                        </span>
+        {projLoading ? (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-48 rounded-2xl bg-slate-200/70" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+            {projects.slice(0, 8).map((p) => (
+              <div
+                key={p._id}
+                className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white flex flex-col justify-between hover:border-[#0756B5]/50 transition"
+              >
+                <div className="p-3.5 sm:p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    {p.imageUrl || p.bannerUrl ? (
+                      <img
+                        src={p.imageUrl || p.bannerUrl}
+                        alt={p.name}
+                        className="h-11 w-11 rounded-xl object-cover border border-[#E2E8F0]"
+                      />
+                    ) : (
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#08243D]">
+                        <Briefcase className="h-5 w-5" />
                       </div>
                     )}
+                    <StatusBadge status={p.status} />
                   </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <Link
-                      to={`/projects/${p._id}`}
-                      className="text-xs font-semibold text-[#64748B] hover:text-[#062B50]"
-                    >
-                      View Details
-                    </Link>
-                    <Link
-                      to={`/leads/submit/${p._id}`}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#062B50] px-4 py-2 text-xs font-semibold text-white hover:bg-[#031D36] transition"
-                    >
-                      Refer Now <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#101828] line-clamp-1">{p.name}</h3>
+                  <p className="text-[11px] sm:text-xs text-[#64748B] line-clamp-2">
+                    {p.description || 'Refer eligible customers for this project.'}
+                  </p>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-[#E2E8F0] py-10 text-center text-sm text-[#64748B]">
-              No active projects available right now.
-            </div>
-          )}
+
+                <div className="bg-[#08243D] px-3.5 py-2.5 text-white flex items-center justify-between gap-2">
+                  <span className="text-xs sm:text-sm font-extrabold text-[#FFCC00] tabular-nums">
+                    {p.effectiveReward ? `₹${p.effectiveReward.amount}` : 'On Review'}
+                  </span>
+                  <Link
+                    to={
+                      authed
+                        ? `/leads/submit/${p._id}`
+                        : `/login?redirect=${encodeURIComponent(`/leads/submit/${p._id}`)}`
+                    }
+                    className="rounded-full bg-[#FFCC00] px-3 py-1 text-[11px] font-extrabold text-[#08243D] hover:bg-amber-300 transition"
+                  >
+                    Refer
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 4. How It Works */}
+      <section id="how-it-works" className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#101828]">How It Works</h2>
+          <p className="text-xs sm:text-sm text-[#64748B]">Simple 3-step referral workflow</p>
         </div>
-
-        {/* Right ~35%: Quick Actions + Refer More, Earn More! Banner */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Zap className="h-4 w-4 text-[#F59E0B]" />
-              <h2 className="text-base font-bold text-[#0F172A]">Quick Actions</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {HOW_IT_WORKS.map((item) => (
+            <div key={item.step} className="rounded-xl border border-[#E2E8F0] bg-[#F3F6FA] p-4 space-y-1.5">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#08243D] text-xs font-extrabold text-[#FFCC00]">
+                {item.step}
+              </span>
+              <h3 className="text-sm font-extrabold text-[#101828]">{item.title}</h3>
+              <p className="text-xs text-[#64748B] leading-relaxed">{item.desc}</p>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
-              {QUICK_ACTIONS.map(({ label, to, icon: Icon, highlight }) => (
-                <Link
-                  key={label}
-                  to={to}
-                  className={`flex flex-col items-center justify-center gap-2 rounded-xl border p-3.5 text-center transition ${
-                    highlight
-                      ? 'border-amber-200 bg-[#FEF9C3]/70 hover:bg-[#FEF9C3]'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#145A91] hover:bg-[#EFF6FF]'
-                  }`}
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#062B50] shadow-2xs">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <span className="text-xs font-bold text-[#0F172A]">{label}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-gradient-to-br from-[#062B50] to-[#0B3B6E] p-5 text-white flex items-center justify-between gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFC900] text-[#062B50]">
-              <Trophy className="h-6 w-6" />
-            </div>
-            <div className="space-y-1 flex-1">
-              <h3 className="text-base font-extrabold text-white">
-                Refer More, <span className="text-[#FFC900]">Earn More!</span>
-              </h3>
-              <p className="text-xs text-slate-200 leading-relaxed">
-                Turn your network into income. Verified leads credit rewards directly to your wallet.
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* 4. RECENT REFERRALS TABLE (65%) + REFERRAL PERFORMANCE (35%) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 min-w-0 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#F59E0B]" />
-              <h2 className="text-lg font-bold text-[#0F172A]">Recent Referrals</h2>
-            </div>
-            <Link to="/my-leads" className="text-xs font-bold text-[#145A91] hover:underline">
-              View All →
-            </Link>
+      {/* 5. Referral Reward Information */}
+      <section className="rounded-2xl bg-[#08243D] p-5 sm:p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#FFCC00]">
+            <Award className="h-6 w-6" />
           </div>
-
-          {recentLeads.length ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] uppercase tracking-wider text-[#64748B]">
-                  <tr>
-                    <th className="px-3 py-2.5">Lead ID</th>
-                    <th className="px-3 py-2.5">Customer Name</th>
-                    <th className="px-3 py-2.5">Project</th>
-                    <th className="px-3 py-2.5">Submitted On</th>
-                    <th className="px-3 py-2.5">Status</th>
-                    <th className="px-3 py-2.5 text-right">Reward</th>
-                    <th className="px-3 py-2.5 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {recentLeads.slice(0, 6).map((l) => (
-                    <tr key={l._id} className="hover:bg-[#F8FAFC] transition">
-                      <td className="px-3 py-3 font-mono font-semibold text-[#145A91]">{l.leadId}</td>
-                      <td className="px-3 py-3 font-semibold text-[#0F172A]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <User className="h-3.5 w-3.5 text-[#64748B]" />
-                          {l.customer?.fullName || '—'}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 text-[#64748B]">{l.projectId?.name || 'Project'}</td>
-                      <td className="px-3 py-3 text-[#64748B] tabular-nums">
-                        {new Date(l.createdAt).toLocaleDateString('en-IN', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </td>
-                      <td className="px-3 py-3">
-                        <StatusBadge status={l.status} />
-                      </td>
-                      <td className="px-3 py-3 text-right font-bold text-[#0F172A] tabular-nums">
-                        ₹{l.rewardSnapshot?.amount ?? 0}
-                      </td>
-                      <td className="px-3 py-3 text-right">
-                        <Link
-                          to={`/my-leads/${l._id}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#64748B] hover:border-[#062B50] hover:text-[#062B50]"
-                          aria-label="View lead details"
-                        >
-                          <Eye className="h-3.5 w-3.5" />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-[#E2E8F0] py-10 text-center text-sm text-[#64748B]">
-              No referrals submitted yet.
-            </div>
-          )}
+          <div>
+            <h2 className="text-base sm:text-lg font-extrabold">Transparent Referral Rewards</h2>
+            <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+              Reward amounts are locked at submission time and credited to your ledger automatically upon Manager approval.
+            </p>
+          </div>
         </div>
+        <Link
+          to={authed ? '/wallet' : '/register'}
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FFCC00] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#08243D] hover:bg-amber-300 transition shrink-0"
+        >
+          {authed ? 'View My Wallet' : 'Start Earning'} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </section>
 
-        {/* Right: Referral Performance */}
-        <div className="lg:col-span-4 space-y-3">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-bold text-[#0F172A]">Referral Performance</h2>
-              <select
-                value={period}
-                onChange={(e) => setPeriod(e.target.value)}
-                className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0F172A]"
-              >
-                <option value="ALL">All Time</option>
-                <option value="30D">This Month</option>
-              </select>
+      {/* 6. Authenticated Recent Leads & Transactions OR Guest CTA */}
+      {authed ? (
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#101828] flex items-center gap-2">
+                <ClipboardList className="h-4 w-4 text-[#0756B5]" /> Recent Leads
+              </h3>
+              <Link to="/my-leads" className="text-xs font-bold text-[#0756B5] hover:underline">
+                View All
+              </Link>
             </div>
-
-            {totalLeadsCount === 0 && filteredLeads.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#64748B]">
-                Submit referrals to see your approval rate analytics.
-              </div>
+            {!recentLeads.length ? (
+              <p className="text-xs text-[#64748B] py-4 text-center">No leads submitted yet.</p>
             ) : (
-              <DonutChart
-                centerValue={`${approvalRate}%`}
-                centerLabel="Approval Rate"
-                segments={[
-                  { label: 'Total Leads', value: totalLeadsCount, color: '#062B50' },
-                  { label: 'Approved Leads', value: approvedCount, color: '#16A34A' },
-                  { label: 'Pending Leads', value: pendingCount, color: '#FFC900' },
-                ]}
-              />
+              <div className="divide-y divide-slate-100">
+                {recentLeads.slice(0, 5).map((l) => (
+                  <Link
+                    key={l._id}
+                    to={`/my-leads/${l._id}`}
+                    className="py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 rounded-lg px-2"
+                  >
+                    <div>
+                      <p className="text-xs font-bold text-[#101828]">{l.customer?.fullName}</p>
+                      <p className="text-[11px] text-[#64748B]">
+                        {l.leadId} • {l.projectId?.name}
+                      </p>
+                    </div>
+                    <StatusBadge status={l.status} />
+                  </Link>
+                ))}
+              </div>
             )}
           </div>
-        </div>
-      </section>
+
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#101828] flex items-center gap-2">
+                <Landmark className="h-4 w-4 text-[#0756B5]" /> Recent Transactions
+              </h3>
+              <Link to="/wallet" className="text-xs font-bold text-[#0756B5] hover:underline">
+                View All
+              </Link>
+            </div>
+            {!recentTxns.length ? (
+              <p className="text-xs text-[#64748B] py-4 text-center">No wallet transactions yet.</p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {recentTxns.slice(0, 5).map((t) => (
+                  <div key={t._id} className="py-2.5 flex items-center justify-between gap-2 px-2">
+                    <div>
+                      <p className="text-xs font-bold text-[#101828]">{t.type}</p>
+                      <p className="text-[11px] text-[#64748B]">{t.description || t.referenceId}</p>
+                    </div>
+                    <span className="text-xs font-extrabold text-[#08243D] tabular-nums">
+                      ₹{Number(t.amount || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

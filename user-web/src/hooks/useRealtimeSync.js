@@ -26,6 +26,7 @@ export function useRealtimeSync(enabled = true) {
       qc.invalidateQueries({ queryKey: ['user-project-detail'] });
       qc.invalidateQueries({ queryKey: ['user-wizard-projects'] });
       qc.invalidateQueries({ queryKey: ['user-dashboard'] });
+      qc.invalidateQueries({ queryKey: ['user-banners'] });
     };
 
     const invalidateLeads = () => {
@@ -49,6 +50,7 @@ export function useRealtimeSync(enabled = true) {
       'project:archived',
       'category:updated',
       'reward:updated',
+      'banner:updated',
     ].forEach((ev) => socket.on(ev, invalidateProjects));
     ['lead:submitted', 'lead:updated', 'lead:approved', 'lead:rejected', 'lead:duplicate', 'lead:additional-info-requested'].forEach((ev) =>
       socket.on(ev, invalidateLeads)

@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/common/Button';
 
+function getSafeRedirect(raw) {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/projects';
+  if (raw.startsWith('/login') || raw.startsWith('/register')) return '/projects';
+  return raw;
+}
+
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectParam = searchParams.get('redirect');
+  const safeRedirect = getSafeRedirect(redirectParam);
   const { setSession } = useAuth();
   const [step, setStep] = useState('REGISTER');
   const [fullName, setFullName] = useState('');
@@ -61,7 +70,7 @@ export default function RegisterPage() {
         otp: otp.trim(),
       });
       setSession(data);
-      navigate('/', { replace: true });
+      navigate(safeRedirect, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'OTP verification failed');
     } finally {
@@ -178,7 +187,10 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-xs text-[#64748B]">
           Already have an account?{' '}
-          <Link to="/login" className="font-bold text-[#145A91] hover:underline">
+          <Link
+            to={redirectParam ? `/login?redirect=${encodeURIComponent(redirectParam)}` : '/login'}
+            className="font-bold text-[#145A91] hover:underline"
+          >
             Sign in
           </Link>
         </p>
