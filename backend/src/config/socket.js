@@ -19,22 +19,27 @@ export function initSocket(httpServer) {
         (socket.handshake.headers?.authorization || '').replace(/^Bearer\s+/i, '').trim();
 
       if (!token) {
-        return next(new Error('Authentication token required for real-time connection'));
+        socket.user = { id: null, role: 'GUEST' };
+        return next();
       }
 
       const decoded = verifyAccessToken(token);
       socket.user = { id: decoded.sub, role: decoded.role };
       return next();
     } catch {
-      return next(new Error('Invalid or expired real-time token'));
+      socket.user = { id: null, role: 'GUEST' };
+      return next();
     }
   });
 
   ioInstance.on('connection', (socket) => {
     const { id, role } = socket.user;
-    socket.join(`role:${role}`);
-    socket.join(`user:${id}`);
-    logger.debug(`Socket connected: ${id} (${role})`);
+    socket.join('public:updates');
+    if (role && role !== 'GUEST' && id) {
+      socket.join(`role:${role}`);
+      socket.join(`user:${id}`);
+    }
+    logger.debug(`Socket connected: ${id || 'guest'} (${role})`);
 
     socket.on('disconnect', () => {
       logger.debug(`Socket disconnected: ${id}`);

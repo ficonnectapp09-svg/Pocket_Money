@@ -44,9 +44,9 @@ export default function LeadDetailPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-[#64748B] mb-1">
             <Link to="/my-leads" className="hover:text-[#047857]">My Leads</Link>
             <span>/</span>
-            <span className="text-[#101828] font-semibold">{lead.leadId}</span>
+            <span className="text-[#111827] font-semibold">{lead.leadId}</span>
           </div>
-          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#101828]">Lead Details</h1>
+          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#111827]">Lead Details</h1>
         </div>
         <StatusBadge status={lead.status} />
       </div>
@@ -55,11 +55,11 @@ export default function LeadDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column (~60%) */}
         <div className="lg:col-span-7 min-w-0 space-y-5">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-5">
+          <div className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <p className="font-mono text-xs font-bold text-[#047857]">{lead.leadId}</p>
-                <h2 className="text-xl font-extrabold text-[#101828] mt-1">{lead.customer?.fullName || '—'}</h2>
+                <h2 className="text-xl font-extrabold text-[#111827] mt-1">{lead.customer?.fullName || '—'}</h2>
                 <p className="text-xs text-[#64748B] mt-1">
                   Submitted on {new Date(lead.createdAt).toLocaleString('en-IN')}
                 </p>
@@ -68,11 +68,11 @@ export default function LeadDetailPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div className="flex items-start gap-2.5 rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E2E8F0]">
+              <div className="flex items-start gap-2.5 rounded-xl bg-[#A6A6A6]/25 p-3.5 border border-[#BDBDBD]">
                 <Briefcase className="h-4 w-4 text-[#047857] mt-0.5 shrink-0" />
                 <div>
                   <p className="text-[11px] font-semibold uppercase text-[#64748B]">Project</p>
-                  <p className="font-bold text-[#101828] mt-0.5">{lead.projectId?.name || '—'}</p>
+                  <p className="font-bold text-[#111827] mt-0.5">{lead.projectId?.name || '—'}</p>
                 </div>
               </div>
 
@@ -80,7 +80,7 @@ export default function LeadDetailPage() {
                 <Award className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
                 <div>
                   <p className="text-[11px] font-semibold uppercase text-[#64748B]">Reward</p>
-                  <p className="font-bold text-[#101828] mt-0.5 tabular-nums">
+                  <p className="font-bold text-[#111827] mt-0.5 tabular-nums">
                     {lead.rewardSnapshot ? `₹${lead.rewardSnapshot.amount}` : '—'}
                     <span className="ml-2 text-xs font-semibold text-[#047857]">
                       ({lead.rewardCredited ? 'Credited' : 'Pending'})
@@ -89,20 +89,20 @@ export default function LeadDetailPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E2E8F0]">
+              <div className="flex items-start gap-2.5 rounded-xl bg-[#A6A6A6]/25 p-3.5 border border-[#BDBDBD]">
                 <Phone className="h-4 w-4 text-[#64748B] mt-0.5 shrink-0" />
                 <div>
                   <p className="text-[11px] font-semibold uppercase text-[#64748B]">Customer Contact</p>
-                  <p className="font-semibold text-[#101828] mt-0.5">{lead.customer?.mobile || '—'}</p>
+                  <p className="font-semibold text-[#111827] mt-0.5">{lead.customer?.mobile || '—'}</p>
                   {lead.customer?.email && <p className="text-xs text-[#64748B]">{lead.customer.email}</p>}
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E2E8F0]">
+              <div className="flex items-start gap-2.5 rounded-xl bg-[#A6A6A6]/25 p-3.5 border border-[#BDBDBD]">
                 <MapPin className="h-4 w-4 text-[#64748B] mt-0.5 shrink-0" />
                 <div>
                   <p className="text-[11px] font-semibold uppercase text-[#64748B]">Location</p>
-                  <p className="font-semibold text-[#101828] mt-0.5">
+                  <p className="font-semibold text-[#111827] mt-0.5">
                     {[lead.customer?.city, lead.customer?.district, lead.customer?.state].filter(Boolean).join(', ') || '—'}
                   </p>
                 </div>
@@ -117,9 +117,9 @@ export default function LeadDetailPage() {
             )}
 
             {lead.publicRemarks && (
-              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm">
+              <div className="rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 p-4 text-sm">
                 <p className="text-xs font-bold uppercase text-[#64748B]">Review Remarks</p>
-                <p className="mt-1 text-[#101828]">{lead.publicRemarks}</p>
+                <p className="mt-1 text-[#111827]">{lead.publicRemarks}</p>
               </div>
             )}
 
@@ -138,7 +138,7 @@ export default function LeadDetailPage() {
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}
                   rows={3}
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
                 />
                 <Button type="submit" disabled={infoMutation.isPending}>
                   {infoMutation.isPending ? 'Submitting...' : 'Submit Information'}
@@ -149,10 +149,10 @@ export default function LeadDetailPage() {
         </div>
 
         {/* Right Column (~40%): Status History Timeline */}
-        <div className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white p-6">
+        <div className="lg:col-span-5 rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-6">
           <div className="flex items-center gap-2 mb-4">
             <Clock className="h-4 w-4 text-[#047857]" />
-            <h2 className="text-base font-bold text-[#101828]">Status History</h2>
+            <h2 className="text-base font-bold text-[#111827]">Status History</h2>
           </div>
 
           {!history.length ? (
@@ -163,7 +163,7 @@ export default function LeadDetailPage() {
                 <li key={i} className="relative border-l-2 border-[#047857] pl-4 pb-1">
                   <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-[#047857]" />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-[#101828]">{h.status}</p>
+                    <p className="text-sm font-bold text-[#111827]">{h.status}</p>
                     <span className="text-[11px] text-[#64748B] tabular-nums">
                       {new Date(h.timestamp).toLocaleString('en-IN')}
                     </span>

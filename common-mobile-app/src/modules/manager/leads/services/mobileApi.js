@@ -48,4 +48,8 @@ export const userMobileService = {
   getMyTickets: () => apiClient.get('/support/my-tickets').then((r) => r.data.data),
   createTicket: (payload) => apiClient.post('/support', payload).then((r) => r.data.data),
   changePassword: (payload) => apiClient.post('/auth/change-password', payload).then((r) => r.data.data),
+  getMyTeam: (params) => apiClient.get('/teams/my-team', { params }).then((r) => r.data.data),
+  getTeamMember: (memberId) => apiClient.get(`/teams/members/${memberId}`).then((r) => r.data.data),
+  saveTeamRewardConfig: (payload) => apiClient.post('/teams/reward-config', payload).then((r) => r.data.data),
+  distributeTeamReward: (payload) => apiClient.post('/teams/distribute', payload).then((r) => r.data.data),
 };

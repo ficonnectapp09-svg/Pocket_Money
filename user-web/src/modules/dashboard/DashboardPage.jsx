@@ -114,15 +114,15 @@ export default function DashboardPage() {
       {authed ? (
         <section className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-7 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 flex flex-col justify-between">
+            <div className="lg:col-span-7 rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-5 sm:p-6 flex flex-col justify-between shadow-sm">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#0756B5]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#FFCC00]" /> Welcome back, {user?.fullName}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E0EFFF] px-3 py-1 text-xs font-bold text-[#003B8F]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#071B45]" /> Welcome back, {user?.fullName}
                 </span>
-                <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#101828]">
+                <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#111827]">
                   Refer Projects &amp; Earn Real Rewards
                 </h1>
-                <p className="mt-1.5 text-sm text-[#64748B]">
+                <p className="mt-1.5 text-sm text-[#4B5563]">
                   Track your referrals, monitor Manager approvals, and withdraw verified earnings.
                 </p>
               </div>
@@ -186,13 +186,13 @@ export default function DashboardPage() {
               { label: 'Pending', value: leads.pending ?? 0, icon: Clock, bg: 'bg-amber-50', color: 'text-amber-600' },
               { label: 'Total Earnings', value: `₹${Number(wallet.totalEarned ?? 0).toLocaleString('en-IN')}`, icon: Coins, bg: 'bg-purple-50', color: 'text-purple-600' },
             ].map(({ label, value, icon: Icon, bg, color }) => (
-              <div key={label} className="rounded-2xl border border-[#E2E8F0] bg-white p-4 flex items-center gap-3">
+              <div key={label} className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-4 flex items-center gap-3 shadow-sm">
                 <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${bg} ${color}`}>
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-[#64748B]">{label}</p>
-                  <p className="text-lg font-extrabold text-[#101828] tabular-nums">{value}</p>
+                  <p className="text-xs font-semibold text-[#4B5563]">{label}</p>
+                  <p className="text-lg font-extrabold text-[#111827] tabular-nums">{value}</p>
                 </div>
               </div>
             ))}
@@ -225,13 +225,13 @@ export default function DashboardPage() {
       ) : null}
 
       {/* 3. Available Projects */}
-      <section className="space-y-4">
+      <section className="space-y-4 rounded-3xl bg-[#A6A6A6] border border-[#BDBDBD] p-4 sm:p-6 shadow-sm">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#101828]">Available Projects</h2>
-            <p className="text-xs sm:text-sm text-[#64748B]">Refer eligible leads and earn verified rewards</p>
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#071B45]">Available Projects</h2>
+            <p className="text-xs sm:text-sm font-medium text-[#111827]">Refer eligible leads and earn verified rewards</p>
           </div>
-          <Link to="/projects" className="text-xs sm:text-sm font-bold text-[#0756B5] hover:underline">
+          <Link to="/projects" className="text-xs sm:text-sm font-bold text-[#071B45] hover:underline">
             View All →
           </Link>
         </div>
@@ -239,7 +239,7 @@ export default function DashboardPage() {
         {projLoading ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-48 rounded-2xl bg-slate-200/70" />
+              <div key={i} className="h-48 rounded-2xl bg-[#F5F5F5]/70" />
             ))}
           </div>
         ) : (
@@ -247,7 +247,7 @@ export default function DashboardPage() {
             {projects.slice(0, 8).map((p) => (
               <div
                 key={p._id}
-                className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white flex flex-col justify-between hover:border-[#0756B5]/50 transition"
+                className="overflow-hidden rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] flex flex-col justify-between shadow-sm hover:border-[#003B8F] transition"
               >
                 <div className="p-3.5 sm:p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -255,22 +255,22 @@ export default function DashboardPage() {
                       <img
                         src={p.imageUrl || p.bannerUrl}
                         alt={p.name}
-                        className="h-11 w-11 rounded-xl object-cover border border-[#E2E8F0]"
+                        className="h-11 w-11 rounded-xl object-cover border border-[#BDBDBD]"
                       />
                     ) : (
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#08243D]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E0EFFF] text-[#071B45]">
                         <Briefcase className="h-5 w-5" />
                       </div>
                     )}
                     <StatusBadge status={p.status} />
                   </div>
-                  <h3 className="text-sm sm:text-base font-extrabold text-[#101828] line-clamp-1">{p.name}</h3>
-                  <p className="text-[11px] sm:text-xs text-[#64748B] line-clamp-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#111827] line-clamp-1">{p.name}</h3>
+                  <p className="text-[11px] sm:text-xs text-[#4B5563] line-clamp-2">
                     {p.description || 'Refer eligible customers for this project.'}
                   </p>
                 </div>
 
-                <div className="bg-[#08243D] px-3.5 py-2.5 text-white flex items-center justify-between gap-2">
+                <div className="bg-[#003B8F] px-3.5 py-2.5 text-white flex items-center justify-between gap-2">
                   <span className="text-xs sm:text-sm font-extrabold text-[#FFCC00] tabular-nums">
                     {p.effectiveReward ? `₹${p.effectiveReward.amount}` : 'On Review'}
                   </span>
@@ -280,7 +280,7 @@ export default function DashboardPage() {
                         ? `/leads/submit/${p._id}`
                         : `/login?redirect=${encodeURIComponent(`/leads/submit/${p._id}`)}`
                     }
-                    className="rounded-full bg-[#FFCC00] px-3 py-1 text-[11px] font-extrabold text-[#08243D] hover:bg-amber-300 transition"
+                    className="rounded-full bg-[#FFCC00] px-3 py-1 text-[11px] font-extrabold text-[#071B45] hover:bg-amber-300 transition"
                   >
                     Refer
                   </Link>
@@ -292,19 +292,19 @@ export default function DashboardPage() {
       </section>
 
       {/* 4. How It Works */}
-      <section id="how-it-works" className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 space-y-4">
+      <section id="how-it-works" className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-5 sm:p-6 space-y-4 shadow-sm">
         <div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#101828]">How It Works</h2>
-          <p className="text-xs sm:text-sm text-[#64748B]">Simple 3-step referral workflow</p>
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#111827]">How It Works</h2>
+          <p className="text-xs sm:text-sm text-[#4B5563]">Simple 3-step referral workflow</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {HOW_IT_WORKS.map((item) => (
-            <div key={item.step} className="rounded-xl border border-[#E2E8F0] bg-[#F3F6FA] p-4 space-y-1.5">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#08243D] text-xs font-extrabold text-[#FFCC00]">
+            <div key={item.step} className="rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/35 p-4 space-y-1.5">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#071B45] text-xs font-extrabold text-[#FFCC00]">
                 {item.step}
               </span>
-              <h3 className="text-sm font-extrabold text-[#101828]">{item.title}</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">{item.desc}</p>
+              <h3 className="text-sm font-extrabold text-[#111827]">{item.title}</h3>
+              <p className="text-xs text-[#111827]/80 leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
@@ -334,28 +334,28 @@ export default function DashboardPage() {
       {/* 6. Authenticated Recent Leads & Transactions OR Guest CTA */}
       {authed ? (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+          <div className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-5 space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#101828] flex items-center gap-2">
-                <ClipboardList className="h-4 w-4 text-[#0756B5]" /> Recent Leads
+              <h3 className="text-base font-extrabold text-[#111827] flex items-center gap-2">
+                <ClipboardList className="h-4 w-4 text-[#003B8F]" /> Recent Leads
               </h3>
-              <Link to="/my-leads" className="text-xs font-bold text-[#0756B5] hover:underline">
+              <Link to="/my-leads" className="text-xs font-bold text-[#003B8F] hover:underline">
                 View All
               </Link>
             </div>
             {!recentLeads.length ? (
-              <p className="text-xs text-[#64748B] py-4 text-center">No leads submitted yet.</p>
+              <p className="text-xs text-[#4B5563] py-4 text-center">No leads submitted yet.</p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#BDBDBD]/60">
                 {recentLeads.slice(0, 5).map((l) => (
                   <Link
                     key={l._id}
                     to={`/my-leads/${l._id}`}
-                    className="py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 rounded-lg px-2"
+                    className="py-2.5 flex items-center justify-between gap-2 hover:bg-[#A6A6A6]/20 rounded-lg px-2"
                   >
                     <div>
-                      <p className="text-xs font-bold text-[#101828]">{l.customer?.fullName}</p>
-                      <p className="text-[11px] text-[#64748B]">
+                      <p className="text-xs font-bold text-[#111827]">{l.customer?.fullName}</p>
+                      <p className="text-[11px] text-[#4B5563]">
                         {l.leadId} • {l.projectId?.name}
                       </p>
                     </div>
@@ -366,26 +366,26 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+          <div className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-5 space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#101828] flex items-center gap-2">
-                <Landmark className="h-4 w-4 text-[#0756B5]" /> Recent Transactions
+              <h3 className="text-base font-extrabold text-[#111827] flex items-center gap-2">
+                <Landmark className="h-4 w-4 text-[#003B8F]" /> Recent Transactions
               </h3>
-              <Link to="/wallet" className="text-xs font-bold text-[#0756B5] hover:underline">
+              <Link to="/wallet" className="text-xs font-bold text-[#003B8F] hover:underline">
                 View All
               </Link>
             </div>
             {!recentTxns.length ? (
-              <p className="text-xs text-[#64748B] py-4 text-center">No wallet transactions yet.</p>
+              <p className="text-xs text-[#4B5563] py-4 text-center">No wallet transactions yet.</p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#BDBDBD]/60">
                 {recentTxns.slice(0, 5).map((t) => (
                   <div key={t._id} className="py-2.5 flex items-center justify-between gap-2 px-2">
                     <div>
-                      <p className="text-xs font-bold text-[#101828]">{t.type}</p>
-                      <p className="text-[11px] text-[#64748B]">{t.description || t.referenceId}</p>
+                      <p className="text-xs font-bold text-[#111827]">{t.type}</p>
+                      <p className="text-[11px] text-[#4B5563]">{t.description || t.referenceId}</p>
                     </div>
-                    <span className="text-xs font-extrabold text-[#08243D] tabular-nums">
+                    <span className="text-xs font-extrabold text-[#071B45] tabular-nums">
                       ₹{Number(t.amount || 0).toLocaleString('en-IN')}
                     </span>
                   </div>

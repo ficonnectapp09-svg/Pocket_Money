@@ -38,6 +38,7 @@ router.post('/register', authRateLimiter, validateRequest(registerSchema), authC
  */
 router.post('/verify-otp', otpRateLimiter, validateRequest(verifyOtpSchema), authController.verifyOtp);
 
+router.get('/referral/:code', authController.validateReferralCode);
 router.post('/register-otp/send', authRateLimiter, validateRequest(registerOtpSendSchema), authController.sendRegisterOtp);
 router.post('/register-otp/verify', otpRateLimiter, validateRequest(registerOtpVerifySchema), authController.verifyRegisterOtp);
 router.post('/login-otp/send', authRateLimiter, validateRequest(loginOtpSendSchema), authController.sendLoginOtp);

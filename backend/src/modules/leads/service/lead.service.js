@@ -1,9 +1,11 @@
 import { Lead } from '../model/Lead.model.js';
 import { Project } from '../../projects/model/Project.model.js';
+import { User } from '../../users/model/User.model.js';
 import { Manager } from '../../manager/model/Manager.model.js';
 import { Admin } from '../../admins/model/Admin.model.js';
 import { Notification } from '../../notifications/model/Notification.model.js';
 import { resolveEffectiveRewardForProject } from '../../rewards/service/reward.service.js';
+import { computeMemberShareAmount, resolveTeamSharingRule } from '../../teams/service/team.service.js';
 import { LEAD_STATUS } from '../../../constants/leadStatus.js';
 import { ROLES } from '../../../constants/roles.js';
 import { ApiError } from '../../../utils/ApiError.js';
@@ -41,6 +43,39 @@ export async function submitLead(data, userId, req) {
     throw ApiError.badRequest('This project is not currently accepting new leads');
   }
 
+  // Backend Eligibility Criteria Validation
+  const criteria = project.eligibilityCriteria || {};
+  const answers = { ...(data.customFieldsData || {}), ...(data.eligibilityAnswers || {}) };
+  const candidateAge =
+    data.customer?.age != null && data.customer.age !== '' ? Number(data.customer.age) : null;
+
+  if (criteria.minAge != null && candidateAge != null && candidateAge < criteria.minAge) {
+    throw ApiError.badRequest(`Candidate must be at least ${criteria.minAge} years old for this project`);
+  }
+  if (criteria.maxAge != null && candidateAge != null && candidateAge > criteria.maxAge) {
+    throw ApiError.badRequest(`Candidate age must not exceed ${criteria.maxAge} years for this project`);
+  }
+  if (Array.isArray(criteria.customCriteria)) {
+    for (const c of criteria.customCriteria) {
+      const val = answers[c.key];
+      if (c.required && (val === undefined || val === null || val === '')) {
+        throw ApiError.badRequest(`Eligibility criterion "${c.label}" is required`);
+      }
+      if (val !== undefined && val !== null && val !== '' && (c.type === 'number' || c.type === 'range')) {
+        const num = Number(val);
+        if (Number.isNaN(num)) {
+          throw ApiError.badRequest(`"${c.label}" must be a valid number`);
+        }
+        if (c.minValue != null && num < c.minValue) {
+          throw ApiError.badRequest(`"${c.label}" must be at least ${c.minValue}`);
+        }
+        if (c.maxValue != null && num > c.maxValue) {
+          throw ApiError.badRequest(`"${c.label}" must not exceed ${c.maxValue}`);
+        }
+      }
+    }
+  }
+
   const normalizedMobile = normalizeCustomerMobile(data.customer.mobile);
 
   // Global duplicate check
@@ -52,6 +87,20 @@ export async function submitLead(data, userId, req) {
 
   // Resolve immutable reward snapshot on the backend (never trust client)
   const rewardSnapshot = await resolveEffectiveRewardForProject(project);
+
+  // Resolve immutable Team Owner + sharing snapshot if submitting user belongs to a team
+  const submittingUser = await User.findById(userId).select('fullName teamOwnerId').lean();
+  let teamOwnerId = submittingUser?.teamOwnerId || null;
+  let teamSharingSnapshot = null;
+  if (teamOwnerId) {
+    const rule = await resolveTeamSharingRule(teamOwnerId, userId, project._id);
+    const totalAmount = rewardSnapshot?.amount || 0;
+    teamSharingSnapshot = {
+      sharingType: rule.sharingType,
+      value: rule.value,
+      memberShareAmount: computeMemberShareAmount(totalAmount, rule),
+    };
+  }
 
   // Check single common Manager availability
   const singleManager = await Manager.findOne({ singletonKey: 'SINGLE_COMMON_MANAGER' });
@@ -69,6 +118,13 @@ export async function submitLead(data, userId, req) {
 
   const lead = await Lead.create({
     userId,
+    teamOwnerId,
+    teamSharingSnapshot,
+    eligibilitySnapshot: {
+      criteria,
+      answers,
+      candidateAge,
+    },
     categoryId: project.categoryId || null,
     subcategoryId: project.subcategoryId || null,
     projectId: project._id,

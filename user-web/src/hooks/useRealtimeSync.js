@@ -11,10 +11,9 @@ export function useRealtimeSync(enabled = true) {
   useEffect(() => {
     if (!enabled) return undefined;
     const token = localStorage.getItem(TOKEN_STORAGE_KEYS.ACCESS);
-    if (!token) return undefined;
 
     const socket = io(SOCKET_URL, {
-      auth: { token },
+      ...(token ? { auth: { token } } : {}),
       transports: ['websocket', 'polling'],
       reconnection: true,
     });
@@ -55,8 +54,11 @@ export function useRealtimeSync(enabled = true) {
     ['lead:submitted', 'lead:updated', 'lead:approved', 'lead:rejected', 'lead:duplicate', 'lead:additional-info-requested'].forEach((ev) =>
       socket.on(ev, invalidateLeads)
     );
-    ['wallet:updated', 'reward:credited', 'transaction:created', 'withdrawal:requested', 'withdrawal:approved', 'withdrawal:rejected', 'withdrawal:processing', 'withdrawal:paid'].forEach((ev) =>
-      socket.on(ev, invalidateFinance)
+    ['wallet:updated', 'reward:credited', 'transaction:created', 'withdrawal:requested', 'withdrawal:approved', 'withdrawal:rejected', 'withdrawal:processing', 'withdrawal:paid', 'team:member_joined', 'team:reward_updated'].forEach((ev) =>
+      socket.on(ev, () => {
+        invalidateFinance();
+        qc.invalidateQueries({ queryKey: ['user-my-team'] });
+      })
     );
     socket.on('user:bank-updated', () => {
       qc.invalidateQueries({ queryKey: ['user-profile'] });

@@ -10,11 +10,21 @@ export const TOKEN_STORAGE_KEYS = {
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 });
 
 apiClient.interceptors.request.use((config) => {
+  const method = (config.method || 'get').toLowerCase();
+  if (!config.timeout || config.timeout === 15000) {
+    if (String(config.headers?.['Content-Type'] || '').includes('multipart/form-data')) {
+      config.timeout = 45000;
+    } else if (method === 'get') {
+      config.timeout = 10000;
+    } else {
+      config.timeout = 15000;
+    }
+  }
   const token = localStorage.getItem(TOKEN_STORAGE_KEYS.ACCESS);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

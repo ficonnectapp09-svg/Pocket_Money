@@ -20,13 +20,13 @@ export default function NotificationsPage() {
     <div className="space-y-4">
       <h1 className="text-xl font-bold text-[#15263B]">Notifications</h1>
       {!items.length ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-[#64748B]">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-[#F5F5F5] p-10 text-center text-sm text-[#64748B]">
           No notifications yet.
         </div>
       ) : (
         <div className="space-y-3">
           {items.map((n) => (
-            <div key={n._id} className="rounded-xl border border-slate-200 bg-white p-4 flex items-center justify-between">
+            <div key={n._id} className="rounded-xl border border-[#BDBDBD] bg-[#F5F5F5] p-4 flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold text-[#15263B]">{n.title}</p>
                 <p className="text-xs text-[#64748B] mt-0.5">{n.message}</p>

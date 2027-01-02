@@ -11,6 +11,7 @@ import WalletScreen from '../modules/user/wallet/WalletScreen';
 import BankDetailsScreen from '../modules/user/bank-details/BankDetailsScreen';
 import NotificationsScreen from '../modules/user/notifications/NotificationsScreen';
 import SupportScreen from '../modules/user/support/SupportScreen';
+import UserProfileScreen from '../modules/user/profile/UserProfileScreen';
 import HeaderBackButton from '../components/common/HeaderBackButton';
 import { USER_COLORS } from '../theme/userTokens';
 
@@ -74,6 +75,7 @@ export default function UserNavigator() {
         <Stack.Screen name="BankDetails" component={BankDetailsScreen} options={{ title: 'Bank / UPI Details' }} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Notifications' }} />
         <Stack.Screen name="Support" component={SupportScreen} options={{ title: 'Support & Help' }} />
+        <Stack.Screen name="UserProfile" component={UserProfileScreen} options={{ title: 'My Profile' }} />
       </Stack.Navigator>
     </>
   );

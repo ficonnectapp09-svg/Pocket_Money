@@ -12,6 +12,7 @@ const walletSchema = new mongoose.Schema(
     pendingRewards: { type: Number, default: 0, min: 0 },
     availableBalance: { type: Number, default: 0, min: 0 },
     reservedWithdrawal: { type: Number, default: 0, min: 0 },
+    reservedTeamLiability: { type: Number, default: 0, min: 0 },
     totalWithdrawn: { type: Number, default: 0, min: 0 },
     currency: { type: String, default: 'INR' },
   },

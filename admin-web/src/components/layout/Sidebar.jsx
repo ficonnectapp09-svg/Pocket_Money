@@ -23,6 +23,7 @@ const NAV_ITEMS = [
   { to: '/leads', label: 'Leads', icon: ClipboardList },
   { to: '/withdrawals', label: 'Withdrawals', icon: Banknote },
   { to: '/users', label: 'Users', icon: Users },
+  { to: '/teams', label: 'Teams', icon: Handshake },
   { to: '/manager', label: 'Manager', icon: UserCheck },
   { to: '/projects', label: 'Projects', icon: Briefcase },
   { to: '/banners', label: 'Banners', icon: ImageIcon },

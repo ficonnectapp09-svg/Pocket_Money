@@ -12,10 +12,12 @@ export const submitLeadSchema = Joi.object({
     district: Joi.string().trim().min(2).max(80).required(),
     city: Joi.string().trim().min(2).max(80).required(),
     pincode: Joi.string().trim().pattern(/^\d{6}$/).required(),
+    age: Joi.number().integer().min(14).max(100).allow(null, '').optional(),
     interest: Joi.string().trim().max(300).allow('', null).optional(),
     description: Joi.string().trim().max(1500).allow('', null).optional(),
   }).required(),
   customFieldsData: Joi.object().unknown(true).default({}),
+  eligibilityAnswers: Joi.object().unknown(true).default({}),
   consent: Joi.object({
     obtained: Joi.boolean().valid(true).required().messages({
       'any.only': 'Customer consent must be obtained before submitting a lead',

@@ -54,17 +54,7 @@ export default function BannerCarousel({ navigation }) {
   }
 
   if (!banners.length) {
-    return (
-      <View style={[styles.wrap, styles.emptyBanner]}>
-        <View style={styles.emptyPill}>
-          <Text style={styles.emptyPillText}>SPONSORED &amp; FEATURED</Text>
-        </View>
-        <Text style={styles.title}>Advertisement &amp; Campaign Highlights</Text>
-        <Text style={styles.desc}>
-          Active promotions published by Admin will appear here.
-        </Text>
-      </View>
-    );
+    return null;
   }
 
   const handlePress = (b) => {

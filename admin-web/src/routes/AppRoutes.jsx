@@ -8,6 +8,7 @@ import BannersPage from '../modules/banners/BannersPage';
 import RewardsPage from '../modules/rewards/RewardsPage';
 import ManagerPage from '../modules/manager/ManagerPage';
 import UsersPage from '../modules/users/UsersPage';
+import TeamsPage from '../modules/teams/TeamsPage';
 import LeadsPage from '../modules/leads/LeadsPage';
 import WalletOverviewPage from '../modules/wallet/WalletOverviewPage';
 import PartnersPage from '../modules/partners/PartnersPage';
@@ -36,6 +37,7 @@ export default function AppRoutes() {
         <Route path="rewards" element={<RewardsPage />} />
         <Route path="manager" element={<ManagerPage />} />
         <Route path="users" element={<UsersPage />} />
+        <Route path="teams" element={<TeamsPage />} />
         <Route path="leads" element={<LeadsPage />} />
         <Route path="wallet" element={<WalletOverviewPage />} />
         <Route path="partners" element={<PartnersPage />} />

@@ -15,16 +15,28 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectParam = searchParams.get('redirect');
+  const refParam = (searchParams.get('ref') || '').trim().toUpperCase();
   const safeRedirect = getSafeRedirect(redirectParam);
   const { setSession } = useAuth();
   const [step, setStep] = useState('REGISTER');
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
+  const [referralCode, setReferralCode] = useState(refParam);
+  const [teamInfo, setTeamInfo] = useState(null);
+  const [teamConsent, setTeamConsent] = useState(false);
   const [otp, setOtp] = useState('');
   const [mockOtp, setMockOtp] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!refParam) return;
+    authService
+      .validateReferralCode(refParam)
+      .then((info) => setTeamInfo(info))
+      .catch(() => setError('The referral link code is invalid or inactive.'));
+  }, [refParam]);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -41,11 +53,15 @@ export default function RegisterPage() {
     if (!/^[6-9]\d{9}$/.test(mobile.trim())) {
       return setError('Mobile number must be 10 digits starting with 6, 7, 8, or 9');
     }
+    if (referralCode.trim() && !teamConsent) {
+      return setError('Please acknowledge the team referral relationship to proceed');
+    }
     setLoading(true);
     try {
       const res = await authService.sendRegisterOtp({
         fullName: fullName.trim(),
         mobile: mobile.trim(),
+        ...(referralCode.trim() ? { referralCode: referralCode.trim(), teamConsentAccepted: teamConsent } : {}),
       });
       setMockOtp(res?.mockOtp || '');
       setCooldown(res?.cooldownSeconds || 30);
@@ -79,8 +95,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#062B50] via-[#0B3B6E] to-[#031D36] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-white p-8 shadow-2xl">
+    <div className="min-h-screen bg-[#949494] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#F5F5F5] p-8 shadow-2xl">
         <div className="rounded-2xl bg-[#062B50] px-4 py-3.5 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
@@ -89,12 +105,12 @@ export default function RegisterPage() {
               <p className="text-[10px] font-bold tracking-widest text-[#FFC900] leading-tight">CONNECT</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5]/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
             <Sparkles className="h-3 w-3" /> Onboarding
           </span>
         </div>
 
-        <h1 className="text-2xl font-extrabold text-[#101828]">
+        <h1 className="text-2xl font-extrabold text-[#111827]">
           {step === 'REGISTER' ? 'Join Pocket Money' : 'Verify Mobile OTP'}
         </h1>
         <p className="mt-1 text-sm text-[#64748B]">
@@ -112,28 +128,54 @@ export default function RegisterPage() {
         {step === 'REGISTER' ? (
           <form onSubmit={handleSendOtp} className="mt-6 space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#101828]">Full Name *</label>
+              <label className="block text-xs font-bold text-[#111827]">Full Name *</label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
                 placeholder="Enter your full name"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#101828]">Mobile Number *</label>
+              <label className="block text-xs font-bold text-[#111827]">Mobile Number *</label>
               <input
                 type="tel"
                 required
                 maxLength={10}
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
                 placeholder="10-digit mobile number"
               />
             </div>
+
+            {teamInfo && (
+              <div className="rounded-xl border border-[#003B8F]/30 bg-[#E0EFFF] p-3.5 space-y-2 text-xs text-[#071B45]">
+                <p className="font-extrabold">
+                  Invited by Team Owner: {teamInfo.teamOwnerName} ({teamInfo.referralCode})
+                </p>
+                <p className="text-[#111827]">
+                  Default Team Reward Share:{' '}
+                  <strong>
+                    {teamInfo.defaultSharing?.sharingType === 'FIXED'
+                      ? `₹${teamInfo.defaultSharing.value} per approved lead`
+                      : `${teamInfo.defaultSharing?.value ?? 50}% of approved project reward`}
+                  </strong>
+                  . Approved rewards are credited to the Team Owner wallet and distributed per this arrangement.
+                </p>
+                <label className="flex items-start gap-2 cursor-pointer font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={teamConsent}
+                    onChange={(e) => setTeamConsent(e.target.checked)}
+                    className="mt-0.5 h-4 w-4"
+                  />
+                  <span>I acknowledge joining {teamInfo.teamOwnerName}&apos;s team under this reward-sharing arrangement.</span>
+                </label>
+              </div>
+            )}
             <Button type="submit" disabled={loading} className="w-full" size="lg">
               {loading ? 'Sending OTP...' : 'Send OTP'}
             </Button>
@@ -146,14 +188,14 @@ export default function RegisterPage() {
               </div>
             )}
             <div>
-              <label className="block text-xs font-bold text-[#101828]">6-Digit OTP *</label>
+              <label className="block text-xs font-bold text-[#111827]">6-Digit OTP *</label>
               <input
                 type="text"
                 required
                 maxLength={6}
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-center tracking-widest font-bold text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-center tracking-widest font-bold text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
                 placeholder="••••••"
               />
             </div>

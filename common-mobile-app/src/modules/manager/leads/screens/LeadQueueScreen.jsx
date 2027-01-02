@@ -162,6 +162,7 @@ export default function LeadQueueScreen({ navigation }) {
             <Text style={styles.name}>{item.customer?.fullName || 'Customer'}</Text>
             <Text style={styles.meta}>
               {item.projectId?.name || 'Project'} • By {item.userId?.fullName || 'User'}
+              {item.teamOwnerId?.fullName ? ` (Team: ${item.teamOwnerId.fullName})` : ''}
             </Text>
             <View style={styles.footerRow}>
               <Text style={styles.reward}>Reward: ₹{item.rewardSnapshot?.amount ?? 0}</Text>

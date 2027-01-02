@@ -9,7 +9,7 @@ import { USER_COLORS } from '../theme/userTokens';
 
 export default function RootNavigator() {
   const { isAuthenticated, role, initializing } = useAuth();
-  useRealtimeSync(isAuthenticated);
+  useRealtimeSync(true);
 
   if (initializing) {
     return (

@@ -16,10 +16,10 @@ export function useRealtimeSync(isAuthenticated = false) {
 
     (async () => {
       const session = await getSession();
-      if (!mounted || !session?.accessToken) return;
+      if (!mounted) return;
 
       socket = io(SOCKET_URL, {
-        auth: { token: session.accessToken },
+        ...(session?.accessToken ? { auth: { token: session.accessToken } } : {}),
         transports: ['websocket', 'polling'],
         reconnection: true,
       });
@@ -50,6 +50,7 @@ export function useRealtimeSync(isAuthenticated = false) {
         qc.invalidateQueries({ queryKey: ['common-user-dashboard'] });
         qc.invalidateQueries({ queryKey: ['common-user-leads'] });
         qc.invalidateQueries({ queryKey: ['common-user-lead-detail'] });
+        qc.invalidateQueries({ queryKey: ['common-user-my-team'] });
       };
 
       [
@@ -65,8 +66,11 @@ export function useRealtimeSync(isAuthenticated = false) {
       ['lead:submitted', 'lead:updated', 'lead:approved', 'lead:rejected', 'lead:duplicate', 'lead:additional-info-requested'].forEach((ev) =>
         socket.on(ev, invalidateLeads)
       );
-      ['wallet:updated', 'reward:credited', 'transaction:created', 'withdrawal:requested', 'withdrawal:approved', 'withdrawal:rejected', 'withdrawal:processing', 'withdrawal:paid'].forEach((ev) =>
-        socket.on(ev, invalidateFinance)
+      ['wallet:updated', 'reward:credited', 'transaction:created', 'withdrawal:requested', 'withdrawal:approved', 'withdrawal:rejected', 'withdrawal:processing', 'withdrawal:paid', 'team:member_joined', 'team:reward_updated'].forEach((ev) =>
+        socket.on(ev, () => {
+          invalidateFinance();
+          qc.invalidateQueries({ queryKey: ['common-user-my-team'] });
+        })
       );
       socket.on('user:bank-updated', () => {
         qc.invalidateQueries({ queryKey: ['common-user-profile'] });

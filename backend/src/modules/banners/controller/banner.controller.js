@@ -1,6 +1,6 @@
-import { ApiError } from '../../../utils/ApiError.js';
 import { ApiResponse } from '../../../utils/ApiResponse.js';
 import * as bannerService from '../service/banner.service.js';
+import { persistImageAsset } from '../../media/routes/media.routes.js';
 
 export async function listPublic(req, res, next) {
   try {
@@ -68,22 +68,8 @@ export async function remove(req, res, next) {
 
 export async function uploadImage(req, res, next) {
   try {
-    if (!req.file) {
-      throw ApiError.badRequest('Banner image file is required');
-    }
-    const relativePath = `/uploads/${req.file.filename}`;
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    return ApiResponse.created(
-      res,
-      {
-        filename: req.file.filename,
-        path: relativePath,
-        url: `${baseUrl}${relativePath}`,
-        size: req.file.size,
-        mimetype: req.file.mimetype,
-      },
-      'Banner image uploaded'
-    );
+    const data = await persistImageAsset(req.file, req.user?.id, req);
+    return ApiResponse.created(res, data, 'Banner image uploaded');
   } catch (error) {
     return next(error);
   }

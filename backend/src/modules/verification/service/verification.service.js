@@ -162,6 +162,7 @@ export async function getCommonLeadQueue({
   const [items, total] = await Promise.all([
     Lead.find(filter)
       .populate('userId', 'userId fullName mobile email ownReferralCode createdAt')
+      .populate('teamOwnerId', 'userId fullName mobile ownReferralCode')
       .populate('categoryId', 'name')
       .populate('subcategoryId', 'name')
       .populate('projectId', 'name projectCode')
@@ -180,6 +181,7 @@ export async function getCommonLeadQueue({
 export async function getManagerLeadDetail(leadId) {
   const lead = await Lead.findById(leadId)
     .populate('userId', 'userId fullName mobile email ownReferralCode createdAt state city')
+    .populate('teamOwnerId', 'userId fullName mobile ownReferralCode')
     .populate('categoryId', 'name')
     .populate('subcategoryId', 'name')
     .populate('projectId', 'name projectCode eligibilityConditions termsAndConditions');

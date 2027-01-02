@@ -85,4 +85,12 @@ export const adminService = {
       .post('/admin/banners/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
       .then((r) => r.data.data);
   },
+  uploadProjectLogo: (file) => {
+    const fd = new FormData();
+    fd.append('logo', file);
+    return apiClient
+      .post('/admin/projects/upload-logo', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data.data);
+  },
+  getTeams: () => apiClient.get('/admin/teams').then((r) => r.data.data),
 };

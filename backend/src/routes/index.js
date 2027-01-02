@@ -16,6 +16,11 @@ import {
   publicBannerRoutes,
   adminBannerRoutes,
 } from '../modules/banners/routes/banner.routes.js';
+import {
+  userTeamRoutes,
+  adminTeamRoutes,
+} from '../modules/teams/routes/team.routes.js';
+import mediaRoutes from '../modules/media/routes/media.routes.js';
 import rewardAdminRoutes from '../modules/rewards/routes/reward.routes.js';
 import partnerAdminRoutes from '../modules/partners/routes/partner.routes.js';
 import managerAdminRoutes from '../modules/manager/routes/managerAdmin.routes.js';
@@ -52,8 +57,10 @@ router.use('/categories', publicCategoryRoutes);
 router.use('/subcategories', publicSubcategoryRoutes);
 router.use('/projects', publicProjectRoutes);
 router.use('/banners', publicBannerRoutes);
+router.use('/media', mediaRoutes);
 router.use('/terms', publicTermsRoutes);
 router.use('/leads', leadRoutes);
+router.use('/teams', userTeamRoutes);
 router.use('/users', userSelfRoutes);
 router.use('/wallet', walletRoutes);
 router.use('/wallet/withdrawals', userWithdrawalRoutes);
@@ -81,5 +88,6 @@ router.use('/admin/terms', adminTermsRoutes);
 router.use('/admin/audit-logs', auditLogAdminRoutes);
 router.use('/admin/settings', settingsAdminRoutes);
 router.use('/admin/leads', adminLeadRoutes);
+router.use('/admin/teams', adminTeamRoutes);
 
 export default router;

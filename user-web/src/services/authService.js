@@ -16,6 +16,11 @@ export const authService = {
     return data.data;
   },
 
+  async validateReferralCode(code) {
+    const { data } = await apiClient.get(`/auth/referral/${encodeURIComponent(code)}`);
+    return data.data;
+  },
+
   async verifyRegisterOtp(payload) {
     const { data } = await apiClient.post('/auth/register-otp/verify', payload);
     return data.data;

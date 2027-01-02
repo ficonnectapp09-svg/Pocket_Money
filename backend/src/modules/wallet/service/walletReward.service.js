@@ -4,6 +4,9 @@ import { Lead } from '../../leads/model/Lead.model.js';
 import { Project } from '../../projects/model/Project.model.js';
 import { Wallet } from '../model/Wallet.model.js';
 import { WalletTransaction } from '../../transactions/model/WalletTransaction.model.js';
+import { TeamEarning } from '../../teams/model/TeamEarning.model.js';
+import { Notification } from '../../notifications/model/Notification.model.js';
+import { computeMemberShareAmount } from '../../teams/service/team.service.js';
 import { recordAuditLog } from '../../audit-logs/service/auditLog.service.js';
 import { ROLES } from '../../../constants/roles.js';
 import { ApiError } from '../../../utils/ApiError.js';
@@ -59,25 +62,46 @@ export async function creditRewardForApprovedLead(leadId, managerId, req) {
   }
 
   const rewardAmount = lockedLead.rewardSnapshot.amount;
+  const isTeamLead = Boolean(lockedLead.teamOwnerId);
+  const creditTargetUserId = isTeamLead ? lockedLead.teamOwnerId : lockedLead.userId;
+  const txnType = isTeamLead
+    ? TRANSACTION_TYPES.TEAM_LEAD_REWARD
+    : TRANSACTION_TYPES.PERSONAL_LEAD_REWARD;
+
+  let memberShareAmount = 0;
+  if (isTeamLead) {
+    const rule = lockedLead.teamSharingSnapshot || { sharingType: 'PERCENTAGE', value: 50 };
+    memberShareAmount =
+      typeof lockedLead.teamSharingSnapshot?.memberShareAmount === 'number' &&
+      lockedLead.teamSharingSnapshot.memberShareAmount > 0
+        ? Math.min(rewardAmount, lockedLead.teamSharingSnapshot.memberShareAmount)
+        : computeMemberShareAmount(rewardAmount, rule);
+  }
 
   const wallet = await Wallet.findOneAndUpdate(
-    { userId: lockedLead.userId },
+    { userId: creditTargetUserId },
     {
-      $setOnInsert: { userId: lockedLead.userId, currency: lockedLead.rewardSnapshot.currency || 'INR' },
-      $inc: { totalEarned: rewardAmount, availableBalance: rewardAmount },
+      $setOnInsert: { userId: creditTargetUserId, currency: lockedLead.rewardSnapshot.currency || 'INR' },
+      $inc: {
+        totalEarned: rewardAmount,
+        availableBalance: rewardAmount,
+        ...(isTeamLead && memberShareAmount > 0 ? { reservedTeamLiability: memberShareAmount } : {}),
+      },
     },
     { upsert: true, new: true }
   );
 
   const txn = await WalletTransaction.create({
-    userId: lockedLead.userId,
+    userId: creditTargetUserId,
     walletId: wallet._id,
-    type: TRANSACTION_TYPES.REWARD_CREDIT,
+    type: txnType,
     amount: rewardAmount,
     currency: wallet.currency,
     referenceId: lockedLead._id.toString(),
     referenceModel: 'Lead',
-    description: `Reward credited for approved lead ${lockedLead.leadId}`,
+    description: isTeamLead
+      ? `Team lead reward credited for ${lockedLead.leadId}`
+      : `Reward credited for approved lead ${lockedLead.leadId}`,
     status: 'COMPLETED',
     authorizedBy: managerId,
     authorizedByRole: ROLES.MANAGER,
@@ -85,9 +109,55 @@ export async function creditRewardForApprovedLead(leadId, managerId, req) {
     metadata: {
       leadId: lockedLead.leadId,
       projectId: lockedLead.projectId,
+      submittingMemberId: lockedLead.userId,
+      teamOwnerId: lockedLead.teamOwnerId || null,
+      memberShareAmount,
       rewardSnapshotVersion: lockedLead.rewardSnapshot.version,
     },
   });
+
+  if (isTeamLead) {
+    await TeamEarning.create({
+      leadObjectId: lockedLead._id,
+      leadCode: lockedLead.leadId,
+      projectId: lockedLead.projectId,
+      teamOwnerId: lockedLead.teamOwnerId,
+      memberId: lockedLead.userId,
+      totalReward: rewardAmount,
+      memberShareAmount,
+      ownerRetainedAmount: Math.max(0, rewardAmount - memberShareAmount),
+      sharingSnapshot: {
+        sharingType: lockedLead.teamSharingSnapshot?.sharingType || 'PERCENTAGE',
+        value: lockedLead.teamSharingSnapshot?.value ?? 50,
+      },
+      status: memberShareAmount === 0 ? 'DISTRIBUTED' : 'PENDING_DISTRIBUTION',
+    });
+
+    await Promise.all([
+      Notification.create({
+        recipientId: lockedLead.teamOwnerId,
+        recipientRole: ROLES.USER,
+        type: 'TEAM_REWARD_CREDITED',
+        title: 'Team Lead Approved & Credited',
+        message: `₹${rewardAmount} credited for ${lockedLead.leadId} (Member share payable: ₹${memberShareAmount}).`,
+        deepLink: '/my-teams',
+      }),
+      Notification.create({
+        recipientId: lockedLead.userId,
+        recipientRole: ROLES.USER,
+        type: 'MEMBER_REWARD_PAYABLE',
+        title: 'Lead Approved — Reward Share Recorded',
+        message: `Your lead ${lockedLead.leadId} was approved! Agreed share ₹${memberShareAmount} is pending distribution from your Team Owner.`,
+        deepLink: '/my-teams',
+      }),
+    ]);
+
+    emitPlatformEvent(
+      'team:reward_updated',
+      { leadId: lockedLead.leadId, teamOwnerId: lockedLead.teamOwnerId, memberId: lockedLead.userId },
+      { userIds: [lockedLead.teamOwnerId, lockedLead.userId], roles: [ROLES.SUPER_ADMIN] }
+    );
+  }
 
   await recordAuditLog({
     actorId: managerId,

@@ -11,6 +11,13 @@ import { Admin } from '../../admins/model/Admin.model.js';
 import { Manager } from '../../manager/model/Manager.model.js';
 import { createOtpPayload, dispatchOtp, verifyOtpPayload } from '../../../services/otp/otp.service.js';
 import { recordAuditLog } from '../../audit-logs/service/auditLog.service.js';
+import { Notification } from '../../notifications/model/Notification.model.js';
+import { emitPlatformEvent } from '../../../config/socket.js';
+import { resolveTeamSharingRule } from '../../teams/service/team.service.js';
+
+function generateSecureReferralCode() {
+  return `PM${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+}
 
 const MODEL_BY_ROLE = {
   [ROLES.SUPER_ADMIN]: Admin,
@@ -334,7 +341,25 @@ export async function resetPassword({ identifier, otp, newPassword }, req) {
 const OTP_COOLDOWN_MS = 30 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
 
-export async function sendRegisterOtp({ fullName, mobile }, req) {
+export async function validateReferralCode(code) {
+  const clean = String(code || '').trim().toUpperCase();
+  if (!clean) throw ApiError.badRequest('Referral code is required');
+  const owner = await User.findOne({ ownReferralCode: clean, status: 'ACTIVE', isOtpVerified: true })
+    .select('fullName ownReferralCode')
+    .lean();
+  if (!owner) {
+    throw ApiError.notFound('Invalid or inactive referral code');
+  }
+  const defaultSharing = await resolveTeamSharingRule(owner._id, null, null);
+  return {
+    valid: true,
+    referralCode: owner.ownReferralCode,
+    teamOwnerName: owner.fullName,
+    defaultSharing,
+  };
+}
+
+export async function sendRegisterOtp({ fullName, mobile, referralCode, teamConsentAccepted }, req) {
   const existing = await User.findOne({ mobile }).select('+otpLastSentAt');
 
   if (existing && existing.isOtpVerified) {
@@ -345,6 +370,22 @@ export async function sendRegisterOtp({ fullName, mobile }, req) {
     throw ApiError.tooManyRequests('Please wait 30 seconds before requesting another OTP');
   }
 
+  let validatedRefCode = null;
+  if (referralCode && String(referralCode).trim()) {
+    const cleanCode = String(referralCode).trim().toUpperCase();
+    const owner = await User.findOne({ ownReferralCode: cleanCode, status: 'ACTIVE', isOtpVerified: true }).lean();
+    if (!owner) {
+      throw ApiError.badRequest('Invalid referral code');
+    }
+    if (owner.mobile === mobile || (existing && String(existing._id) === String(owner._id))) {
+      throw ApiError.badRequest('Self-referral is not permitted');
+    }
+    if (!teamConsentAccepted) {
+      throw ApiError.badRequest('Please acknowledge the team referral relationship to continue');
+    }
+    validatedRefCode = cleanCode;
+  }
+
   const { otp, otpCodeHash, otpExpiresAt } = createOtpPayload();
   let user = existing;
 
@@ -352,7 +393,9 @@ export async function sendRegisterOtp({ fullName, mobile }, req) {
     user = await User.create({
       fullName: fullName.trim(),
       mobile,
-      ownReferralCode: generateId('REF'),
+      referralCode: validatedRefCode,
+      ownReferralCode: generateSecureReferralCode(),
+      teamConsentAccepted: Boolean(validatedRefCode && teamConsentAccepted),
       termsAccepted: true,
       termsAcceptedAt: new Date(),
       isOtpVerified: false,
@@ -364,6 +407,9 @@ export async function sendRegisterOtp({ fullName, mobile }, req) {
     });
   } else {
     user.fullName = fullName.trim();
+    user.referralCode = validatedRefCode;
+    user.teamConsentAccepted = Boolean(validatedRefCode && teamConsentAccepted);
+    if (!user.ownReferralCode) user.ownReferralCode = generateSecureReferralCode();
     user.otpCodeHash = otpCodeHash;
     user.otpExpiresAt = otpExpiresAt;
     user.otpAttempts = 0;
@@ -417,6 +463,37 @@ export async function verifyRegisterOtp({ mobile, otp }, req) {
   user.otpExpiresAt = null;
   user.otpAttempts = 0;
   user.otpPurpose = null;
+
+  // Bind team relationship only after OTP verification succeeds
+  if (user.referralCode && !user.teamOwnerId) {
+    const owner = await User.findOne({
+      ownReferralCode: user.referralCode,
+      status: 'ACTIVE',
+      isOtpVerified: true,
+    });
+    if (owner && String(owner._id) !== String(user._id)) {
+      user.teamOwnerId = owner._id;
+      user.teamJoinedAt = new Date();
+      await user.save();
+
+      await Notification.create({
+        recipientId: owner._id,
+        recipientRole: ROLES.USER,
+        type: 'TEAM_MEMBER_JOINED',
+        title: 'New Team Member Joined!',
+        message: `${user.fullName} joined your team using your referral link.`,
+        deepLink: '/my-teams',
+      });
+
+      emitPlatformEvent(
+        'team:member_joined',
+        { teamOwnerId: owner._id, memberId: user._id, memberName: user.fullName },
+        { userIds: [owner._id], roles: [ROLES.SUPER_ADMIN] }
+      );
+    }
+  } else {
+    await user.save();
+  }
 
   const { accessToken, refreshToken } = await issueTokensAndPersist(user, ROLES.USER);
 
@@ -489,6 +566,37 @@ export async function verifyLoginOtp({ mobile, otp }, req) {
   user.otpExpiresAt = null;
   user.otpAttempts = 0;
   user.otpPurpose = null;
+
+  // Bind team relationship only after OTP verification succeeds
+  if (user.referralCode && !user.teamOwnerId) {
+    const owner = await User.findOne({
+      ownReferralCode: user.referralCode,
+      status: 'ACTIVE',
+      isOtpVerified: true,
+    });
+    if (owner && String(owner._id) !== String(user._id)) {
+      user.teamOwnerId = owner._id;
+      user.teamJoinedAt = new Date();
+      await user.save();
+
+      await Notification.create({
+        recipientId: owner._id,
+        recipientRole: ROLES.USER,
+        type: 'TEAM_MEMBER_JOINED',
+        title: 'New Team Member Joined!',
+        message: `${user.fullName} joined your team using your referral link.`,
+        deepLink: '/my-teams',
+      });
+
+      emitPlatformEvent(
+        'team:member_joined',
+        { teamOwnerId: owner._id, memberId: user._id, memberName: user.fullName },
+        { userIds: [owner._id], roles: [ROLES.SUPER_ADMIN] }
+      );
+    }
+  } else {
+    await user.save();
+  }
 
   const { accessToken, refreshToken } = await issueTokensAndPersist(user, ROLES.USER);
 

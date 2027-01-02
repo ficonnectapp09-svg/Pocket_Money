@@ -38,25 +38,11 @@ export default function BannerCarousel() {
   }, [safeBanners.length, paused]);
 
   if (isLoading) {
-    return <div className="h-48 sm:h-64 lg:h-72 w-full rounded-2xl bg-slate-200/70 animate-pulse" />;
+    return <div className="h-48 sm:h-64 lg:h-72 w-full rounded-2xl bg-[#A6A6A6]/60 animate-pulse" />;
   }
 
   if (!safeBanners.length) {
-    return (
-      <section className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-gradient-to-r from-[#071B45] via-[#003B8F] to-[#0756B5] p-6 sm:p-10 text-white shadow-sm">
-        <div className="max-w-xl space-y-1.5">
-          <span className="inline-block rounded-full bg-[#FFCC00] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#071B45]">
-            Sponsored &amp; Featured
-          </span>
-          <h2 className="text-lg sm:text-2xl font-extrabold">
-            Advertisement &amp; Campaign Highlights
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-200">
-            Active promotions and featured referral campaigns published by Admin will appear here.
-          </p>
-        </div>
-      </section>
-    );
+    return null;
   }
 
   const current = safeBanners[activeIdx % safeBanners.length];
@@ -83,7 +69,7 @@ export default function BannerCarousel() {
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#08243D] shadow-sm"
+      className="relative overflow-hidden rounded-2xl border border-[#BDBDBD] bg-[#071B45] shadow-sm"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}

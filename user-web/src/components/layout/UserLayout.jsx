@@ -21,11 +21,11 @@ import {
   HelpCircle,
   LogIn,
   UserPlus,
+  Users,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 import { userService } from '../../services/userService';
-import BackButton from '../common/BackButton';
 import FloatingBottomNavbar from './FloatingBottomNavbar';
 
 export function ProtectedLayout({ children }) {
@@ -42,6 +42,7 @@ const AUTH_TOP_NAV = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/projects', label: 'Projects', icon: Briefcase },
   { to: '/my-leads', label: 'My Leads', icon: ClipboardList },
+  { to: '/my-teams', label: 'My Teams', icon: Users },
   { to: '/wallet', label: 'Wallet', icon: Wallet },
   { to: '/withdrawals', label: 'Withdrawals', icon: Banknote },
 ];
@@ -73,7 +74,7 @@ export default function UserLayout() {
   const dropdownRef = useRef(null);
   const authed = Boolean(isAuthenticated && user?.role === 'USER');
 
-  useRealtimeSync(authed);
+  useRealtimeSync(true);
 
   const { data: notifications = [] } = useQuery({
     queryKey: ['user-notifications'],
@@ -123,7 +124,7 @@ export default function UserLayout() {
     .join('');
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#F3F6FA] flex flex-col">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#949494] text-[#111827] flex flex-col">
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
@@ -189,8 +190,8 @@ export default function UserLayout() {
         </div>
       )}
 
-      {/* Crisp White Sticky Header */}
-      <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] w-full shrink-0 bg-white text-[#101828] border-b border-[#E2E8F0] shadow-2xs">
+      {/* Soft-White Sticky Header */}
+      <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] w-full shrink-0 bg-[#F5F5F5] text-[#111827] border-b border-[#BDBDBD] shadow-sm">
         <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-10">
           {/* Left: Logo + Tagline */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -201,7 +202,6 @@ export default function UserLayout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <BackButton />
             <Link to="/" className="flex items-center gap-2.5 min-w-0">
               <img
                 src="/forge-logo.jpg"
@@ -248,7 +248,7 @@ export default function UserLayout() {
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 to="/login"
-                className="rounded-full border border-[#E2E8F0] px-3.5 py-2 text-xs font-bold text-[#08243D] hover:bg-slate-50 transition"
+                className="rounded-full border border-[#BDBDBD] bg-[#F5F5F5] px-3.5 py-2 text-xs font-bold text-[#071B45] hover:bg-[#A6A6A6]/30 transition"
               >
                 Sign In
               </Link>
@@ -263,25 +263,25 @@ export default function UserLayout() {
             <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               <form
                 onSubmit={handleSearch}
-                className="hidden xl:flex items-center gap-2 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-1.5 w-60 focus-within:border-[#0756B5] focus-within:bg-white transition"
+                className="hidden xl:flex items-center gap-2 rounded-full bg-[#A6A6A6]/25 border border-[#BDBDBD] px-3.5 py-1.5 w-60 focus-within:border-[#003B8F] focus-within:bg-[#F5F5F5] transition"
               >
-                <Search className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
+                <Search className="h-3.5 w-3.5 text-[#4B5563] shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search projects, leads..."
-                  className="w-full bg-transparent text-xs text-[#101828] placeholder:text-[#94A3B8] focus:outline-none"
+                  className="w-full bg-transparent text-xs text-[#111827] placeholder:text-[#4B5563] focus:outline-none"
                 />
-                <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-[#64748B]">
+                <span className="rounded bg-[#BDBDBD]/60 px-1.5 py-0.5 text-[10px] font-semibold text-[#111827]">
                   Ctrl+K
                 </span>
               </form>
 
               <Link
                 to="/notifications"
-                className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#08243D] hover:bg-slate-100 transition shrink-0"
+                className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-[#A6A6A6]/25 border border-[#BDBDBD] text-[#071B45] hover:bg-[#A6A6A6]/40 transition shrink-0"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
@@ -311,23 +311,23 @@ export default function UserLayout() {
                 </button>
 
                 {dropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl text-[#101828] z-50">
-                    <div className="px-3 py-2 border-b border-[#E2E8F0] mb-1">
-                      <p className="text-xs font-bold text-[#101828] truncate">{user?.fullName}</p>
-                      <p className="text-[11px] text-[#64748B] truncate">{user?.mobile || user?.email}</p>
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-1.5 shadow-xl text-[#111827] z-50">
+                    <div className="px-3 py-2 border-b border-[#BDBDBD] mb-1">
+                      <p className="text-xs font-bold text-[#111827] truncate">{user?.fullName}</p>
+                      <p className="text-[11px] text-[#4B5563] truncate">{user?.mobile || user?.email}</p>
                     </div>
                     {DROPDOWN_ITEMS.map(({ to, label, icon: Icon }) => (
                       <Link
                         key={to}
                         to={to}
                         onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#101828] hover:bg-[#EFF6FF] hover:text-[#08243D] transition"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#A6A6A6]/30 hover:text-[#071B45] transition"
                       >
-                        <Icon className="h-4 w-4 text-[#64748B]" />
+                        <Icon className="h-4 w-4 text-[#4B5563]" />
                         {label}
                       </Link>
                     ))}
-                    <div className="my-1 border-t border-[#E2E8F0]" />
+                    <div className="my-1 border-t border-[#BDBDBD]" />
                     <button
                       type="button"
                       onClick={() => {
@@ -353,8 +353,8 @@ export default function UserLayout() {
         </div>
       </main>
 
-      <footer className="hidden lg:block border-t border-[#E2E8F0] bg-white px-4 sm:px-6 lg:px-10 py-4">
-        <div className="mx-auto max-w-[1600px] flex flex-wrap justify-between gap-2 text-xs text-[#64748B]">
+      <footer className="hidden lg:block border-t border-[#BDBDBD] bg-[#F5F5F5] px-4 sm:px-6 lg:px-10 py-4">
+        <div className="mx-auto max-w-[1600px] flex flex-wrap justify-between gap-2 text-xs text-[#4B5563]">
           <span>Forge India Connect — Pocket Money (Refer. Connect. Earn.)</span>
           <span>Rewards credited after Manager verification & backend eligibility checks</span>
         </div>

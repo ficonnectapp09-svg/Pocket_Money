@@ -1,5 +1,6 @@
 import { ApiResponse } from '../../../utils/ApiResponse.js';
 import * as projectService from '../service/project.service.js';
+import { persistImageAsset } from '../../media/routes/media.routes.js';
 
 export async function listPublic(req, res, next) {
   try {
@@ -57,6 +58,15 @@ export async function update(req, res, next) {
   try {
     const data = await projectService.updateProject(req.params.id, req.body, req.user.id, req);
     return ApiResponse.ok(res, data, 'Project updated');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function uploadLogo(req, res, next) {
+  try {
+    const data = await persistImageAsset(req.file, req.user?.id, req);
+    return ApiResponse.created(res, data, 'Project logo uploaded');
   } catch (error) {
     return next(error);
   }

@@ -22,7 +22,7 @@ export default function WalletPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#101828]">My Wallet</h1>
+          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#111827]">My Wallet</h1>
           <p className="text-sm text-[#64748B]">Earnings overview and immutable transaction ledger</p>
         </div>
         <Link
@@ -44,27 +44,27 @@ export default function WalletPage() {
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="rounded-xl bg-white/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F5F5F5]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Total Earned</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalEarned ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-white/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F5F5F5]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Pending</p>
             <p className="mt-1 text-lg font-bold tabular-nums text-[#FFC900]">₹{wallet?.pendingRewards ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-white/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F5F5F5]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Reserved</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.reservedWithdrawal ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-white/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F5F5F5]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Withdrawn</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalWithdrawn ?? 0}</p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E8F0] font-bold text-sm text-[#101828]">
+      <div className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#BDBDBD] font-bold text-sm text-[#111827]">
           Transaction Ledger
         </div>
         {!txns.length ? (
@@ -72,7 +72,7 @@ export default function WalletPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#F8FAFC] text-[11px] uppercase tracking-wider text-[#64748B]">
+              <thead className="bg-[#A6A6A6]/25 text-[11px] uppercase tracking-wider text-[#64748B]">
                 <tr>
                   <th className="px-4 py-3">Transaction ID</th>
                   <th className="px-4 py-3">Type</th>
@@ -83,9 +83,9 @@ export default function WalletPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {txns.map((t) => (
-                  <tr key={t._id} className="hover:bg-[#F8FAFC]">
+                  <tr key={t._id} className="hover:bg-[#A6A6A6]/25">
                     <td className="px-4 py-3 font-mono text-xs font-semibold text-[#145A91]">{t.transactionId}</td>
-                    <td className="px-4 py-3 font-semibold text-[#101828]">{t.type}</td>
+                    <td className="px-4 py-3 font-semibold text-[#111827]">{t.type}</td>
                     <td className="px-4 py-3 text-[#64748B]">{t.description}</td>
                     <td className="px-4 py-3 text-right font-bold text-[#047857] tabular-nums">₹{t.amount}</td>
                     <td className="px-4 py-3 text-right text-xs text-[#64748B] tabular-nums">

@@ -82,7 +82,10 @@ export async function requestWithdrawal(userId, { amount, payoutMethod }, req) {
   const todayTotal = todayRequests.reduce((sum, r) => sum + r.amount, 0);
 
   const currentWallet = await Wallet.findOne({ userId });
-  const available = currentWallet?.availableBalance ?? 0;
+  const available = Math.max(
+    0,
+    (currentWallet?.availableBalance ?? 0) - (currentWallet?.reservedTeamLiability ?? 0)
+  );
 
   const check = validateWithdrawalEligibility({
     amount,
@@ -94,9 +97,17 @@ export async function requestWithdrawal(userId, { amount, payoutMethod }, req) {
     throw ApiError.badRequest(check.errors.join('; '));
   }
 
-  // Atomic balance reservation preventing negative balance or concurrent double-spend
+  // Atomic balance reservation preventing negative balance, reserved team liability breach, or double-spend
   const updatedWallet = await Wallet.findOneAndUpdate(
-    { userId, availableBalance: { $gte: amount } },
+    {
+      userId,
+      $expr: {
+        $gte: [
+          { $subtract: ['$availableBalance', { $ifNull: ['$reservedTeamLiability', 0] }] },
+          amount,
+        ],
+      },
+    },
     { $inc: { availableBalance: -amount, reservedWithdrawal: amount } },
     { new: true }
   );

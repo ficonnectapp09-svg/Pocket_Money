@@ -13,7 +13,6 @@ function formatRewardAmount(reward) {
 
 export default function ProjectCard({ project, index = 0, onPress }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const isActive = project?.status === 'Active';
   const reward = project?.effectiveReward;
   const isVariable = Boolean(reward?.isVariable || reward?.maxAmount || reward?.rewardType === 'PERCENTAGE');
   const iconBg = index % 2 === 0 ? USER_COLORS.infoBg : USER_COLORS.accentSoft;
@@ -26,16 +25,6 @@ export default function ProjectCard({ project, index = 0, onPress }) {
       onPress={onPress}
     >
       <View style={styles.body}>
-        {/* Top-right status badge */}
-        <View style={styles.statusRow}>
-          <View style={[styles.statusBadge, isActive ? styles.statusActiveBg : styles.statusInactiveBg]}>
-            <View style={[styles.statusDot, isActive ? styles.dotActive : styles.dotInactive]} />
-            <Text style={[styles.statusText, isActive ? styles.textActive : styles.textInactive]}>
-              {isActive ? 'Active' : project?.status || 'Inactive'}
-            </Text>
-          </View>
-        </View>
-
         {/* Middle icon + name beside it */}
         <View style={styles.middleRow}>
           {uri && !imgFailed ? (
@@ -50,9 +39,16 @@ export default function ProjectCard({ project, index = 0, onPress }) {
               <Briefcase size={20} color={USER_COLORS.primary} />
             </View>
           )}
-          <Text style={styles.name} numberOfLines={2}>
-            {project?.name}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name} numberOfLines={2}>
+              {project?.name}
+            </Text>
+            {project?.description ? (
+              <Text style={styles.desc} numberOfLines={1}>
+                {project.description}
+              </Text>
+            ) : null}
+          </View>
         </View>
 
         {/* Centered reward caption */}
@@ -74,7 +70,7 @@ export default function ProjectCard({ project, index = 0, onPress }) {
 const styles = StyleSheet.create({
   card: {
     width: '48.2%',
-    minHeight: 162,
+    minHeight: 152,
     backgroundColor: USER_COLORS.surface,
     borderRadius: 16,
     borderWidth: 1,
@@ -89,55 +85,39 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    padding: 11,
+    padding: 12,
     justifyContent: 'space-between',
   },
-  statusRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
-  statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  statusActiveBg: { backgroundColor: USER_COLORS.successBg },
-  statusInactiveBg: { backgroundColor: '#F1F5F9' },
-  statusDot: { width: 6, height: 6, borderRadius: 3 },
-  dotActive: { backgroundColor: USER_COLORS.success },
-  dotInactive: { backgroundColor: '#94A3B8' },
-  statusText: { fontSize: 10, fontWeight: '700' },
-  textActive: { color: USER_COLORS.success },
-  textInactive: { color: '#64748B' },
   middleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
-    marginVertical: 10,
+    marginVertical: 8,
   },
   thumb: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     borderWidth: 1,
     borderColor: USER_COLORS.borderMuted,
   },
   iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
   },
   name: {
-    flex: 1,
     fontSize: 13.5,
     fontWeight: '800',
     color: USER_COLORS.textPrimary,
     lineHeight: 17,
+  },
+  desc: {
+    fontSize: 10.5,
+    color: USER_COLORS.textSecondary,
+    marginTop: 2,
   },
   caption: {
     textAlign: 'center',

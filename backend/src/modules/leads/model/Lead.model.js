@@ -43,6 +43,21 @@ const leadSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    teamOwnerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
+    },
+    teamSharingSnapshot: {
+      sharingType: { type: String, enum: ['FIXED', 'PERCENTAGE', null], default: null },
+      value: { type: Number, default: 0 },
+      memberShareAmount: { type: Number, default: 0 },
+    },
+    eligibilitySnapshot: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
     categoryId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',

@@ -37,7 +37,7 @@ export default function WithdrawalsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#101828]">Withdrawals</h1>
+        <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#111827]">Withdrawals</h1>
         <p className="text-sm text-[#64748B]">Request payouts to your verified bank account or UPI</p>
       </div>
 
@@ -64,7 +64,7 @@ export default function WithdrawalsPage() {
                 e.preventDefault();
                 mutation.mutate({ amount: Number(amount), payoutMethod });
               }}
-              className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4"
+              className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-6 space-y-4"
             >
               <div className="flex justify-between items-center rounded-xl bg-[#EFF6FF] px-4 py-3 text-sm">
                 <span className="font-medium text-[#062B50]">Available Balance</span>
@@ -72,7 +72,7 @@ export default function WithdrawalsPage() {
               </div>
               {error && <p className="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl">{error}</p>}
               <div>
-                <label className="block text-xs font-bold text-[#101828] mb-1.5">Amount (INR)</label>
+                <label className="block text-xs font-bold text-[#111827] mb-1.5">Amount (INR)</label>
                 <input
                   required
                   type="number"
@@ -80,15 +80,15 @@ export default function WithdrawalsPage() {
                   placeholder="Enter amount"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#101828] mb-1.5">Payout Method</label>
+                <label className="block text-xs font-bold text-[#111827] mb-1.5">Payout Method</label>
                 <select
                   value={payoutMethod}
                   onChange={(e) => setPayoutMethod(e.target.value)}
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#101828] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
                 >
                   <option value="BANK_TRANSFER">Bank Transfer (NEFT/IMPS)</option>
                   <option value="UPI">UPI</option>
@@ -102,8 +102,8 @@ export default function WithdrawalsPage() {
         </div>
 
         {/* Right 7 cols: Withdrawal History */}
-        <div className="lg:col-span-7 min-w-0 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E2E8F0] font-bold text-sm text-[#101828]">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#BDBDBD] font-bold text-sm text-[#111827]">
             Withdrawal History
           </div>
           {isLoading ? (
@@ -113,7 +113,7 @@ export default function WithdrawalsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#F8FAFC] text-[11px] uppercase tracking-wider text-[#64748B]">
+                <thead className="bg-[#A6A6A6]/25 text-[11px] uppercase tracking-wider text-[#64748B]">
                   <tr>
                     <th className="px-4 py-3">Withdrawal ID</th>
                     <th className="px-4 py-3">Method</th>
@@ -124,10 +124,10 @@ export default function WithdrawalsPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {withdrawals.map((w) => (
-                    <tr key={w._id} className="hover:bg-[#F8FAFC]">
+                    <tr key={w._id} className="hover:bg-[#A6A6A6]/25">
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-[#145A91]">{w.withdrawalId}</td>
-                      <td className="px-4 py-3 text-[#101828]">{w.payoutMethod}</td>
-                      <td className="px-4 py-3 text-right font-bold text-[#101828] tabular-nums">₹{w.amount}</td>
+                      <td className="px-4 py-3 text-[#111827]">{w.payoutMethod}</td>
+                      <td className="px-4 py-3 text-right font-bold text-[#111827] tabular-nums">₹{w.amount}</td>
                       <td className="px-4 py-3"><StatusBadge status={w.status} /></td>
                       <td className="px-4 py-3 text-xs text-[#64748B]">
                         {w.paymentRecordId?.utrOrReference || w.rejectionReason || '—'}

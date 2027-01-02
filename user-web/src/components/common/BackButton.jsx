@@ -1,24 +1,31 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
-function resolveFallback(pathname) {
-  if (/^\/projects\//.test(pathname)) return '/projects';
-  if (/^\/my-leads\//.test(pathname)) return '/my-leads';
-  if (/^\/leads\/submit/.test(pathname)) return '/projects';
-  return '/';
+function resolveBackMeta(pathname) {
+  if (/^\/projects\//.test(pathname)) return { label: 'Back to Projects', to: '/projects' };
+  if (/^\/my-leads\//.test(pathname)) return { label: 'Back to My Leads', to: '/my-leads' };
+  if (/^\/leads\/submit/.test(pathname)) return { label: 'Back to Projects', to: '/projects' };
+  if (/^\/my-teams/.test(pathname)) return { label: 'Back to Dashboard', to: '/' };
+  if (/^\/wallet/.test(pathname)) return { label: 'Back to Dashboard', to: '/' };
+  if (/^\/withdrawals/.test(pathname)) return { label: 'Back to Wallet', to: '/wallet' };
+  return { label: 'Back to Dashboard', to: '/' };
 }
 
-export default function BackButton({ fallback }) {
+export default function BackButton({ label, fallback }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
   if (pathname === '/' || pathname === '/dashboard') return null;
 
+  const meta = resolveBackMeta(pathname);
+  const text = label || meta.label;
+  const target = fallback || meta.to;
+
   const handleBack = () => {
     if (window.history.length > 1) {
       navigate(-1);
     } else {
-      navigate(fallback || resolveFallback(pathname));
+      navigate(target);
     }
   };
 
@@ -26,11 +33,10 @@ export default function BackButton({ fallback }) {
     <button
       type="button"
       onClick={handleBack}
-      aria-label="Go Back"
-      title="Go Back"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#062B50] hover:bg-[#EFF6FF] active:scale-95 transition cursor-pointer shrink-0"
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold text-[#071B45] hover:bg-[#A6A6A6]/35 active:scale-95 transition cursor-pointer"
     >
-      <ArrowLeft className="h-4 w-4" />
+      <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+      <span>{text}</span>
     </button>
   );
 }

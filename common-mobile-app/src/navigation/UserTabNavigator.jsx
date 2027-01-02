@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import UserDashboardScreen from '../modules/user/dashboard/UserDashboardScreen';
 import ProjectsScreen from '../modules/user/projects/ProjectsScreen';
 import MyLeadsScreen from '../modules/user/leads/MyLeadsScreen';
-import UserProfileScreen from '../modules/user/profile/UserProfileScreen';
+import MyTeamsScreen from '../modules/user/teams/MyTeamsScreen';
 import { USER_COLORS } from '../theme/userTokens';
 
 const Tab = createBottomTabNavigator();
@@ -164,16 +164,16 @@ export default function UserTabNavigator({ navigation }) {
         }}
       />
       <Tab.Screen
-        name="UserProfile"
-        component={UserProfileScreen}
+        name="MyTeams"
+        component={MyTeamsScreen}
         listeners={{
           tabPress: handleProtectedTabPress,
         }}
         options={{
-          title: 'Profile',
+          title: 'My Teams',
           tabBarIcon: ({ color, size, focused }) => (
             <NavTabIcon focused={focused}>
-              <User color={focused ? USER_COLORS.primaryDark : color} size={size} />
+              <Users color={focused ? USER_COLORS.primaryDark : color} size={size} />
             </NavTabIcon>
           ),
         }}

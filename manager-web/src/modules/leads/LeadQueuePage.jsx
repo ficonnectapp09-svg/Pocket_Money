@@ -110,7 +110,14 @@ export default function LeadQueuePage() {
                       <p className="text-[#15263B]">{lead.projectId?.name || '—'}</p>
                       <p className="text-xs text-emerald-700 font-medium">₹{lead.rewardSnapshot?.amount ?? 0}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-[#64748B]">{lead.userId?.fullName}</td>
+                    <td className="px-4 py-3.5 text-[#64748B]">
+                      <span>{lead.userId?.fullName}</span>
+                      {lead.teamOwnerId?.fullName && (
+                        <span className="block text-[11px] font-semibold text-blue-700">
+                          Team: {lead.teamOwnerId.fullName}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-3.5"><StatusBadge status={lead.status} /></td>
                     <td className="px-4 py-3.5 text-right">
                       <Link

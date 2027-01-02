@@ -37,6 +37,8 @@ export const verifyOtpSchema = Joi.object({
 export const registerOtpSendSchema = Joi.object({
   fullName: Joi.string().trim().min(2).max(120).required(),
   mobile: indianMobileSchema.required(),
+  referralCode: Joi.string().trim().max(32).allow('', null).optional(),
+  teamConsentAccepted: Joi.boolean().optional(),
 });
 
 export const registerOtpVerifySchema = Joi.object({

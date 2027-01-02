@@ -19,6 +19,15 @@ export async function verifyOtp(req, res, next) {
   }
 }
 
+export async function validateReferralCode(req, res, next) {
+  try {
+    const result = await authService.validateReferralCode(req.params.code);
+    return ApiResponse.ok(res, result, 'Referral code validated');
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function sendRegisterOtp(req, res, next) {
   try {
     const result = await authService.sendRegisterOtp(req.body, req);
