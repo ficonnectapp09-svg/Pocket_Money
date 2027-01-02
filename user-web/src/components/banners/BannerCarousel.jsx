@@ -12,7 +12,7 @@ export default function BannerCarousel() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const { data: banners = [] } = useQuery({
+  const { data: banners = [], isLoading } = useQuery({
     queryKey: ['user-banners', audience],
     queryFn: () => userService.getBanners(audience),
     staleTime: 30_000,
@@ -37,7 +37,27 @@ export default function BannerCarousel() {
     return () => clearInterval(timer);
   }, [safeBanners.length, paused]);
 
-  if (!safeBanners.length) return null;
+  if (isLoading) {
+    return <div className="h-48 sm:h-64 lg:h-72 w-full rounded-2xl bg-slate-200/70 animate-pulse" />;
+  }
+
+  if (!safeBanners.length) {
+    return (
+      <section className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-gradient-to-r from-[#071B45] via-[#003B8F] to-[#0756B5] p-6 sm:p-10 text-white shadow-sm">
+        <div className="max-w-xl space-y-1.5">
+          <span className="inline-block rounded-full bg-[#FFCC00] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#071B45]">
+            Sponsored &amp; Featured
+          </span>
+          <h2 className="text-lg sm:text-2xl font-extrabold">
+            Advertisement &amp; Campaign Highlights
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-200">
+            Active promotions and featured referral campaigns published by Admin will appear here.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   const current = safeBanners[activeIdx % safeBanners.length];
 

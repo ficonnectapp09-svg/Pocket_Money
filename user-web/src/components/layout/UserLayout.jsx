@@ -220,19 +220,10 @@ export default function UserLayout() {
             </Link>
           </div>
 
-          {/* Centre: Outline Icon Navigation with Golden Yellow Active Pill */}
-          <nav className="hidden lg:flex items-center gap-1">
-            {(authed ? AUTH_TOP_NAV : GUEST_TOP_NAV).map(({ to, label, icon: Icon, isHash }) =>
-              isHash ? (
-                <a
-                  key={to}
-                  href={to}
-                  className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-[#475569] hover:bg-slate-100 hover:text-[#08243D] transition-all"
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{label}</span>
-                </a>
-              ) : (
+          {/* Centre: Outline Icon Navigation (Shown after login only) */}
+          {authed && (
+            <nav className="hidden lg:flex items-center gap-1">
+              {AUTH_TOP_NAV.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -248,9 +239,9 @@ export default function UserLayout() {
                   <Icon className="h-4 w-4 shrink-0" />
                   <span>{label}</span>
                 </NavLink>
-              )
-            )}
-          </nav>
+              ))}
+            </nav>
+          )}
 
           {/* Right: Guest CTAs or Authenticated Search + Notifications + Profile */}
           {!authed ? (

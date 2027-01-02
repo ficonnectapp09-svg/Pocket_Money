@@ -25,7 +25,7 @@ export default function BannerCarousel({ navigation }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['common-user-banners', audience],
     queryFn: () => userMobileService.getBanners(audience),
     staleTime: 30_000,
@@ -49,7 +49,23 @@ export default function BannerCarousel({ navigation }) {
     return () => clearInterval(timer);
   }, [banners.length, paused]);
 
-  if (!banners.length) return null;
+  if (isLoading) {
+    return <View style={[styles.wrap, styles.skeleton]} />;
+  }
+
+  if (!banners.length) {
+    return (
+      <View style={[styles.wrap, styles.emptyBanner]}>
+        <View style={styles.emptyPill}>
+          <Text style={styles.emptyPillText}>SPONSORED &amp; FEATURED</Text>
+        </View>
+        <Text style={styles.title}>Advertisement &amp; Campaign Highlights</Text>
+        <Text style={styles.desc}>
+          Active promotions published by Admin will appear here.
+        </Text>
+      </View>
+    );
+  }
 
   const handlePress = (b) => {
     if (!b) return;
@@ -133,6 +149,22 @@ export default function BannerCarousel({ navigation }) {
 
 const styles = StyleSheet.create({
   wrap: { marginHorizontal: 16, marginTop: 14, borderRadius: USER_RADIUS.lg, overflow: 'hidden' },
+  skeleton: { height: 168, backgroundColor: '#E2E8F0' },
+  emptyBanner: {
+    height: 152,
+    backgroundColor: USER_COLORS.primaryDark,
+    padding: 16,
+    justifyContent: 'center',
+  },
+  emptyPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: USER_COLORS.accent,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    marginBottom: 8,
+  },
+  emptyPillText: { fontSize: 9.5, fontWeight: '800', color: USER_COLORS.primary },
   slide: { height: 168, backgroundColor: USER_COLORS.primary, borderRadius: USER_RADIUS.lg, overflow: 'hidden' },
   img: { width: '100%', height: '100%', opacity: 0.78 },
   overlay: {

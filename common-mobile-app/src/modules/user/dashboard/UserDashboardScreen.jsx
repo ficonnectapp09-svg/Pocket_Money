@@ -135,10 +135,10 @@ export default function UserDashboardScreen({ navigation }) {
           )}
         </View>
 
-        {/* 1. Dynamic Advertisement Banner Carousel */}
+        {/* 1. Dynamic Admin-Controlled Advertisement Banner Carousel */}
         <BannerCarousel navigation={navigation} />
 
-        {/* 2. Authenticated Wallet Hero OR Guest Sign-In Hero */}
+        {/* 2. Authenticated Wallet Card & Button (Hidden before login) */}
         {isAuthenticated ? (
           <View style={styles.navyHero}>
             <View style={styles.heroHeaderRow}>
@@ -181,31 +181,7 @@ export default function UserDashboardScreen({ navigation }) {
               </View>
             </View>
           </View>
-        ) : (
-          <View style={styles.navyHero}>
-            <View style={styles.heroHeaderRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.greet}>Refer &amp; Earn Real Rewards</Text>
-                <Text style={styles.subGreet}>
-                  Explore active projects and sign in when ready to submit a referral.
-                </Text>
-              </View>
-              <View style={styles.heroBadge}>
-                <Award size={24} color={USER_COLORS.accent} />
-              </View>
-            </View>
-            <View style={styles.guestCtaCard}>
-              <Text style={styles.guestCtaTitle}>Sign In to View Earnings &amp; Wallet</Text>
-              <Text style={styles.guestCtaSub}>
-                Track referrals, verify bank details, and withdraw rewards securely.
-              </Text>
-              <TouchableOpacity style={styles.guestBtn} onPress={() => navigation.navigate('Auth')}>
-                <LogIn size={15} color={USER_COLORS.primary} />
-                <Text style={styles.guestBtnText}>Sign In / Register</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
+        ) : null}
 
         <View style={styles.body}>
           {/* 3. KPI Grid (Authenticated Only) */}

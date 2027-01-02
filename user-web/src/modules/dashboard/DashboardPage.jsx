@@ -107,10 +107,10 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* 1. Dynamic Advertisement Banner Carousel */}
+      {/* 1. Dynamic Admin-Controlled Advertisement Banner Carousel */}
       <BannerCarousel />
 
-      {/* 2. Authenticated Wallet & KPIs OR Public Referral Benefits & Sign-In CTA */}
+      {/* 2. Authenticated Wallet, Button & KPIs (Hidden before login) */}
       {authed ? (
         <section className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -222,52 +222,7 @@ export default function DashboardPage() {
             </div>
           )}
         </section>
-      ) : (
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-8 shadow-2xs">
-          <div className="lg:col-span-7 space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#0756B5]">
-              <ShieldCheck className="h-3.5 w-3.5" /> Forge India Connect • Pocket Money
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#101828] leading-tight">
-              Refer Verified Projects &amp; Earn Real Rewards
-            </h1>
-            <p className="text-sm sm:text-base text-[#64748B] max-w-2xl">
-              Explore active projects, review transparent payout conditions, and earn rewards directly into your wallet after Manager verification.
-            </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-2 rounded-full bg-[#08243D] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#003B70] transition"
-              >
-                Explore Projects <ArrowRight className="h-4 w-4 text-[#FFCC00]" />
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 rounded-full bg-[#FFCC00] px-5 py-2.5 text-sm font-extrabold text-[#08243D] hover:bg-amber-300 transition"
-              >
-                <UserPlus className="h-4 w-4" /> Register Free
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#08243D] to-[#003B70] p-6 text-white space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Partner Earnings</span>
-              <Wallet className="h-5 w-5 text-[#FFCC00]" />
-            </div>
-            <p className="text-lg font-extrabold text-white">Sign In to View Earnings &amp; Wallet</p>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Your personal referral tracking, wallet balance, and withdrawal requests are protected behind partner authentication.
-            </p>
-            <Link
-              to="/login"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FFCC00] px-4 py-2.5 text-xs font-extrabold text-[#08243D] hover:bg-amber-300 transition"
-            >
-              <LogIn className="h-4 w-4" /> Sign In to Continue
-            </Link>
-          </div>
-        </section>
-      )}
+      ) : null}
 
       {/* 3. Available Projects */}
       <section className="space-y-4">
