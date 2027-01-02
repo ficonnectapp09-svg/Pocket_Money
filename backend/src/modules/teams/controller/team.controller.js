@@ -10,9 +10,31 @@ export async function getMyTeam(req, res, next) {
   }
 }
 
+export async function getHierarchy(req, res, next) {
+  try {
+    const data = await teamService.getTeamHierarchy(req.user.id, req.query);
+    return ApiResponse.ok(res, data, 'Team hierarchy fetched');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function getBranch(req, res, next) {
+  try {
+    const data = await teamService.getTeamBranch(req.user.id, req.params.nodeId, {
+      isAdmin: req.user.role === 'SUPER_ADMIN',
+    });
+    return ApiResponse.ok(res, data, 'Team branch fetched');
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function getMemberDetail(req, res, next) {
   try {
-    const data = await teamService.getMemberDetails(req.user.id, req.params.memberId);
+    const data = await teamService.getMemberDetails(req.user.id, req.params.memberId, {
+      isAdmin: req.user.role === 'SUPER_ADMIN',
+    });
     return ApiResponse.ok(res, data, 'Team member details fetched');
   } catch (error) {
     return next(error);

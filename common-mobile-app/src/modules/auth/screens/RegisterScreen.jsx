@@ -15,16 +15,43 @@ import BrandLogo from '../../../components/common/BrandLogo';
 import { EarnInput, EarnPrimaryButton, EarnSecondaryButton } from '../../../components/user/PocketEarnUI';
 import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
 
-export default function RegisterScreen({ navigation }) {
+export default function RegisterScreen({ navigation, route }) {
   const { setAuthenticatedUser } = useAuth();
+  const initialRef = (route?.params?.ref || '').trim().toUpperCase();
   const [step, setStep] = useState('REGISTER');
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
+  const [referralCode, setReferralCode] = useState(initialRef);
+  const [teamInfo, setTeamInfo] = useState(null);
+  const [teamConsent, setTeamConsent] = useState(false);
   const [otp, setOtp] = useState('');
   const [mockOtp, setMockOtp] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const clean = referralCode.trim().toUpperCase();
+    if (clean.length < 6) {
+      setTeamInfo(null);
+      return;
+    }
+    let active = true;
+    authService
+      .validateReferralCode(clean)
+      .then((info) => {
+        if (active) {
+          setTeamInfo(info);
+          setError('');
+        }
+      })
+      .catch(() => {
+        if (active) setTeamInfo(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [referralCode]);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -40,12 +67,20 @@ export default function RegisterScreen({ navigation }) {
     if (!/^[6-9]\d{9}$/.test(mobile.trim())) {
       return setError('Enter a valid 10-digit Indian mobile number starting with 6-9.');
     }
+    const cleanCode = referralCode.trim().toUpperCase();
+    if (cleanCode && !teamInfo) {
+      return setError('Invalid or inactive referral code.');
+    }
+    if (cleanCode && !teamConsent) {
+      return setError('Please acknowledge the team referral relationship to proceed.');
+    }
 
     setLoading(true);
     try {
       const res = await authService.sendRegisterOtp({
         fullName: fullName.trim(),
         mobile: mobile.trim(),
+        ...(cleanCode ? { referralCode: cleanCode, teamConsentAccepted: teamConsent } : {}),
       });
       setMockOtp(res?.mockOtp || '');
       setCooldown(res?.cooldownSeconds || 30);
@@ -113,6 +148,34 @@ export default function RegisterScreen({ navigation }) {
                   value={mobile}
                   onChangeText={setMobile}
                 />
+                <EarnInput
+                  label="Referral Code (Optional)"
+                  placeholder="e.g. PMXXXXXXXX"
+                  autoCapitalize="characters"
+                  value={referralCode}
+                  onChangeText={setReferralCode}
+                />
+                {teamInfo ? (
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => setTeamConsent((v) => !v)}
+                    style={{
+                      backgroundColor: '#E0EFFF',
+                      borderColor: '#003B8F',
+                      borderWidth: 1,
+                      borderRadius: 12,
+                      padding: 12,
+                      marginBottom: 12,
+                    }}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: '800', color: '#08243D' }}>
+                      Invited by: {teamInfo.teamOwnerName} ({teamInfo.referralCode})
+                    </Text>
+                    <Text style={{ fontSize: 11, color: '#1F2937', marginTop: 4 }}>
+                      {teamConsent ? '[✓] ' : '[ ] '}I acknowledge joining {teamInfo.teamOwnerName}&apos;s team under the agreed reward-sharing arrangement.
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
                 <EarnPrimaryButton title="Send OTP" loading={loading} onPress={handleSendOtp} />
               </>
             ) : (

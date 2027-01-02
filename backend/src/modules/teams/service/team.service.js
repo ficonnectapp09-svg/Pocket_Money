@@ -71,6 +71,152 @@ export function computeMemberShareAmount(totalReward, sharingRule) {
   return Math.min(safeTotal, Math.max(0, share));
 }
 
+async function getDescendantMap(rootUserId, maxDepth = 12) {
+  const rows = await User.aggregate([
+    { $match: { _id: new mongoose.Types.ObjectId(String(rootUserId)) } },
+    {
+      $graphLookup: {
+        from: 'users',
+        startWith: '$_id',
+        connectFromField: '_id',
+        connectToField: 'teamOwnerId',
+        as: 'network',
+        maxDepth: maxDepth - 1,
+        depthField: 'depth',
+      },
+    },
+    { $project: { network: { _id: 1, userId: 1, fullName: 1, status: 1, teamOwnerId: 1, teamJoinedAt: 1, createdAt: 1, depth: 1 } } },
+  ]);
+  const raw = rows[0]?.network || [];
+  return raw.map((n) => ({
+    ...n,
+    level: (n.depth ?? 0) + 1,
+  }));
+}
+
+async function resolveRelativeLevel(viewerId, targetUserId) {
+  if (String(viewerId) === String(targetUserId)) return 0;
+  const visited = new Set([String(targetUserId)]);
+  let currentId = targetUserId;
+  for (let level = 1; level <= 20; level += 1) {
+    const doc = await User.findById(currentId).select('teamOwnerId').lean();
+    if (!doc || !doc.teamOwnerId) return null;
+    const parentStr = String(doc.teamOwnerId);
+    if (parentStr === String(viewerId)) return level;
+    if (visited.has(parentStr)) return null;
+    visited.add(parentStr);
+    currentId = doc.teamOwnerId;
+  }
+  return null;
+}
+
+async function buildBranchNodes(parentIds, baseLevel = 1) {
+  if (!parentIds.length) return [];
+  const children = await User.find({ teamOwnerId: { $in: parentIds } })
+    .select('userId fullName status teamOwnerId teamJoinedAt createdAt')
+    .sort({ teamJoinedAt: -1, createdAt: -1 })
+    .lean();
+  if (!children.length) return [];
+
+  const childIds = children.map((c) => c._id);
+  const counts = await User.aggregate([
+    { $match: { teamOwnerId: { $in: childIds } } },
+    { $group: { _id: '$teamOwnerId', count: { $sum: 1 } } },
+  ]);
+  const countMap = new Map(counts.map((c) => [String(c._id), c.count]));
+
+  return children.map((c) => ({
+    _id: c._id,
+    userId: c.userId,
+    fullName: c.fullName,
+    status: c.status,
+    teamOwnerId: c.teamOwnerId,
+    joinedAt: c.teamJoinedAt || c.createdAt,
+    level: baseLevel,
+    directReferralCount: countMap.get(String(c._id)) || 0,
+  }));
+}
+
+export async function getTeamHierarchy(viewerId, query = {}) {
+  const rootUser = await User.findById(viewerId)
+    .select('userId fullName status ownReferralCode createdAt')
+    .lean();
+  if (!rootUser) throw ApiError.notFound('User not found');
+
+  const search = String(query.search || '').trim().toLowerCase();
+  const statusFilter = query.status || 'ALL';
+  const levelFilter = query.level ? Number(query.level) : null;
+
+  const [level1, network] = await Promise.all([
+    buildBranchNodes([viewerId], 1),
+    getDescendantMap(viewerId),
+  ]);
+
+  // Preload level 2 children for initial tree expansion
+  const level1Ids = level1.map((n) => n._id);
+  const level2 = level1Ids.length ? await buildBranchNodes(level1Ids, 2) : [];
+
+  const childCounts = new Map();
+  for (const n of network) {
+    const p = String(n.teamOwnerId || '');
+    childCounts.set(p, (childCounts.get(p) || 0) + 1);
+  }
+
+  let flatFiltered = null;
+  if (search || statusFilter !== 'ALL' || levelFilter) {
+    flatFiltered = network
+      .filter((n) => {
+        const sOk = statusFilter === 'ALL' || n.status === statusFilter;
+        const lOk = !levelFilter || n.level === levelFilter;
+        const qOk =
+          !search ||
+          n.fullName?.toLowerCase().includes(search) ||
+          n.userId?.toLowerCase().includes(search);
+        return sOk && lOk && qOk;
+      })
+      .map((n) => ({
+        _id: n._id,
+        userId: n.userId,
+        fullName: n.fullName,
+        status: n.status,
+        teamOwnerId: n.teamOwnerId,
+        joinedAt: n.teamJoinedAt || n.createdAt,
+        level: n.level,
+        directReferralCount: childCounts.get(String(n._id)) || 0,
+      }))
+      .slice(0, 100);
+  }
+
+  return {
+    root: {
+      _id: rootUser._id,
+      userId: rootUser.userId,
+      fullName: rootUser.fullName,
+      status: rootUser.status,
+      level: 0,
+      directReferralCount: level1.length,
+      totalNetworkCount: network.length,
+    },
+    level1,
+    level2,
+    filteredNodes: flatFiltered,
+  };
+}
+
+export async function getTeamBranch(viewerId, nodeId, { isAdmin = false } = {}) {
+  let baseLevel = 1;
+  if (!isAdmin && String(viewerId) !== String(nodeId)) {
+    const rel = await resolveRelativeLevel(viewerId, nodeId);
+    if (!rel) {
+      throw ApiError.forbidden('You are not authorized to view this branch');
+    }
+    baseLevel = rel + 1;
+  } else if (isAdmin) {
+    baseLevel = 1;
+  }
+  return buildBranchNodes([new mongoose.Types.ObjectId(String(nodeId))], baseLevel);
+}
+
 export async function getMyTeamOverview(userId, query = {}) {
   const user = await User.findById(userId)
     .populate('teamOwnerId', 'fullName userId ownReferralCode')
@@ -89,11 +235,12 @@ export async function getMyTeamOverview(userId, query = {}) {
   const page = Math.max(1, Number(query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(query.limit) || 20));
 
-  const [members, teamLeads, earnings, configs, wallet] = await Promise.all([
+  const [members, network, teamLeads, earnings, configs, wallet] = await Promise.all([
     User.find({ teamOwnerId: userId })
       .select('userId fullName mobile status teamJoinedAt createdAt')
       .sort({ teamJoinedAt: -1, createdAt: -1 })
       .lean(),
+    getDescendantMap(userId),
     Lead.find({ teamOwnerId: userId })
       .select('leadId userId projectId status rewardSnapshot rewardCredited createdAt')
       .populate('projectId', 'name projectCode')
@@ -192,8 +339,13 @@ export async function getMyTeamOverview(userId, query = {}) {
     referralLink: buildReferralLink(user.ownReferralCode),
     overview: {
       totalMembers: members.length,
+      directMembers: members.length,
+      indirectMembers: Math.max(0, network.length - members.length),
+      totalNetworkMembers: network.length,
       activeMembers: members.filter((m) => m.status === 'ACTIVE').length,
+      activeDirectMembers: members.filter((m) => m.status === 'ACTIVE').length,
       totalTeamLeads: teamLeads.length,
+      directTeamLeads: teamLeads.length,
       pendingLeads: teamLeads.filter((l) =>
         [LEAD_STATUS.SUBMITTED, LEAD_STATUS.UNDER_VERIFICATION, LEAD_STATUS.ADDITIONAL_INFO_REQUIRED].includes(l.status)
       ).length,
@@ -214,43 +366,80 @@ export async function getMyTeamOverview(userId, query = {}) {
   };
 }
 
-export async function getMemberDetails(teamOwnerId, memberId) {
-  const member = await User.findOne({ _id: memberId, teamOwnerId })
-    .select('userId fullName status teamJoinedAt createdAt')
+export async function getMemberDetails(teamOwnerId, memberId, { isAdmin = false } = {}) {
+  const member = await User.findById(memberId)
+    .select('userId fullName mobile email status teamOwnerId teamJoinedAt createdAt')
+    .populate('teamOwnerId', 'userId fullName')
     .lean();
   if (!member) throw ApiError.notFound('Team member not found');
 
-  const [leads, earnings, configs] = await Promise.all([
-    Lead.find({ userId: memberId, teamOwnerId })
+  let relativeLevel = 1;
+  if (!isAdmin) {
+    relativeLevel = await resolveRelativeLevel(teamOwnerId, memberId);
+    if (!relativeLevel) {
+      throw ApiError.forbidden('You are not authorized to view this member');
+    }
+  }
+
+  const isDirectMember = isAdmin || relativeLevel === 1;
+
+  const [leads, earnings, configs, downstream] = await Promise.all([
+    Lead.find({ userId: memberId })
       .select('leadId projectId status rewardSnapshot createdAt')
       .populate('projectId', 'name projectCode')
       .sort({ createdAt: -1 })
       .lean(),
-    TeamEarning.find({ memberId, teamOwnerId })
-      .populate('projectId', 'name projectCode')
-      .sort({ createdAt: -1 })
-      .lean(),
-    TeamRewardConfig.find({ teamOwnerId, memberId, isActive: true })
-      .populate('projectId', 'name projectCode')
-      .lean(),
+    isDirectMember
+      ? TeamEarning.find({ memberId, teamOwnerId: member.teamOwnerId?._id || teamOwnerId })
+          .populate('projectId', 'name projectCode')
+          .sort({ createdAt: -1 })
+          .lean()
+      : Promise.resolve([]),
+    isDirectMember
+      ? TeamRewardConfig.find({ teamOwnerId: member.teamOwnerId?._id || teamOwnerId, memberId, isActive: true })
+          .populate('projectId', 'name projectCode')
+          .lean()
+      : Promise.resolve([]),
+    getDescendantMap(memberId),
   ]);
 
   const totalShare = earnings.reduce((s, e) => s + (e.memberShareAmount || 0), 0);
   const distributed = earnings.reduce((s, e) => s + (e.distributedAmount || 0), 0);
+  const generatedRewards = earnings.reduce((s, e) => s + (e.totalReward || 0), 0);
 
   return {
-    member,
+    member: {
+      _id: member._id,
+      userId: member.userId,
+      fullName: member.fullName,
+      status: member.status,
+      teamJoinedAt: member.teamJoinedAt || member.createdAt,
+      createdAt: member.createdAt,
+      // Only expose direct contact details to authorized direct Team Owner or Super Admin
+      mobile: isDirectMember ? member.mobile : null,
+      email: isDirectMember ? member.email || null : null,
+      directReferrerName: member.teamOwnerId?.fullName || null,
+      relativeLevel,
+      isDirectMember,
+      directReferralCount: downstream.filter((d) => d.level === 1).length,
+      downstreamNetworkCount: downstream.length,
+    },
     leadStats: {
       total: leads.length,
       approved: leads.filter((l) => l.status === LEAD_STATUS.APPROVED).length,
       pending: leads.filter((l) =>
-        [LEAD_STATUS.SUBMITTED, LEAD_STATUS.UNDER_VERIFICATION, LEAD_STATUS.ADDITIONAL_INFO_REQUIRED].includes(l.status)
+        [LEAD_STATUS.SUBMITTED, LEAD_STATUS.UNDER_VERIFICATION, LEAD_STATUS.PENDING, LEAD_STATUS.PENDING_ASSIGNMENT].includes(l.status)
       ).length,
       rejected: leads.filter((l) => l.status === LEAD_STATUS.REJECTED).length,
+      duplicate: leads.filter((l) => l.status === LEAD_STATUS.DUPLICATE).length,
+      additionalInfoRequested: leads.filter((l) =>
+        ['Additional Info Requested', 'Additional Information Required'].includes(l.status)
+      ).length,
     },
-    leads: leads.slice(0, 20),
+    leads: isDirectMember ? leads.slice(0, 20) : [],
     earnings,
     configs,
+    generatedRewards,
     pendingAgreedRewards: Math.max(0, totalShare - distributed),
     distributedRewards: distributed,
   };
@@ -475,7 +664,7 @@ export async function distributeTeamReward(teamOwnerId, { teamEarningId, amount,
 }
 
 export async function getAdminTeamsOverview() {
-  const [members, ownersIds, teamLeads, earnings, configs] = await Promise.all([
+  const [members, ownersIds, teamLeads, earnings, configs, inconsistentReferrals] = await Promise.all([
     User.find({ teamOwnerId: { $ne: null } })
       .select('userId fullName mobile status teamOwnerId teamJoinedAt')
       .populate('teamOwnerId', 'userId fullName mobile ownReferralCode')
@@ -494,6 +683,10 @@ export async function getAdminTeamsOverview() {
       .populate('teamOwnerId', 'fullName userId')
       .populate('projectId', 'name')
       .populate('memberId', 'fullName')
+      .lean(),
+    User.find({ isOtpVerified: true, referralCode: { $nin: [null, ''] }, teamOwnerId: null })
+      .select('userId fullName referralCode createdAt')
+      .limit(50)
       .lean(),
   ]);
 
@@ -541,5 +734,6 @@ export async function getAdminTeamsOverview() {
     teams,
     earnings,
     configs,
+    inconsistentReferrals,
   };
 }

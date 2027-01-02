@@ -9,6 +9,8 @@ import { distributeRewardSchema, upsertRewardConfigSchema } from '../validation/
 export const userTeamRoutes = Router();
 userTeamRoutes.use(authenticate, authorize(ROLES.USER));
 userTeamRoutes.get('/my-team', controller.getMyTeam);
+userTeamRoutes.get('/hierarchy', controller.getHierarchy);
+userTeamRoutes.get('/branch/:nodeId', controller.getBranch);
 userTeamRoutes.get('/members/:memberId', controller.getMemberDetail);
 userTeamRoutes.post('/reward-config', validateRequest(upsertRewardConfigSchema), controller.saveRewardConfig);
 userTeamRoutes.post('/distribute', validateRequest(distributeRewardSchema), controller.distribute);
@@ -16,3 +18,5 @@ userTeamRoutes.post('/distribute', validateRequest(distributeRewardSchema), cont
 export const adminTeamRoutes = Router();
 adminTeamRoutes.use(authenticate, authorize(ROLES.SUPER_ADMIN));
 adminTeamRoutes.get('/', controller.listAdminTeams);
+adminTeamRoutes.get('/branch/:nodeId', controller.getBranch);
+adminTeamRoutes.get('/members/:memberId', controller.getMemberDetail);

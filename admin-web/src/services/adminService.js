@@ -93,4 +93,6 @@ export const adminService = {
       .then((r) => r.data.data);
   },
   getTeams: () => apiClient.get('/admin/teams').then((r) => r.data.data),
+  getTeamBranch: (nodeId) => apiClient.get(`/admin/teams/branch/${nodeId}`).then((r) => r.data.data),
+  getTeamMember: (memberId) => apiClient.get(`/admin/teams/members/${memberId}`).then((r) => r.data.data),
 };

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Alert,
+  Linking,
   Modal,
   RefreshControl,
   ScrollView,
@@ -12,7 +13,19 @@ import {
   View,
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Coins, Send, Share2, Users, Wallet, X } from 'lucide-react-native';
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Coins,
+  MessageCircle,
+  Phone,
+  Send,
+  Share2,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react-native';
 import { userMobileService } from '../../manager/leads/services/mobileApi';
 import { EarnErrorState, EarnSkeletonList } from '../../../components/user/PocketEarnUI';
 import { USER_COLORS, USER_RADIUS } from '../../../theme/userTokens';
@@ -23,11 +36,41 @@ export default function MyTeamsScreen() {
   const [distModal, setDistModal] = useState(null);
   const [distAmount, setDistAmount] = useState('');
   const [distNote, setDistNote] = useState('');
+  const [expandedMap, setExpandedMap] = useState({});
+  const [branchMap, setBranchMap] = useState({});
+  const [memberDetail, setMemberDetail] = useState(null);
 
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ['common-user-my-team', search],
     queryFn: () => userMobileService.getMyTeam({ search }),
   });
+
+  const { data: hierarchy, refetch: refetchHierarchy } = useQuery({
+    queryKey: ['common-user-team-hierarchy', search],
+    queryFn: () => userMobileService.getTeamHierarchy({ search }),
+  });
+
+  const toggleBranch = async (node) => {
+    const id = node._id;
+    if (expandedMap[id]) {
+      setExpandedMap((p) => ({ ...p, [id]: false }));
+      return;
+    }
+    if (!branchMap[id] && (node.directReferralCount || 0) > 0) {
+      const kids = await userMobileService.getTeamBranch(id);
+      setBranchMap((p) => ({ ...p, [id]: kids }));
+    }
+    setExpandedMap((p) => ({ ...p, [id]: true }));
+  };
+
+  const openMemberDetails = async (memberId) => {
+    try {
+      const detail = await userMobileService.getTeamMember(memberId);
+      setMemberDetail(detail);
+    } catch (err) {
+      Alert.alert('Error', err.response?.data?.message || 'Unable to load member details');
+    }
+  };
 
   const distributeMutation = useMutation({
     mutationFn: userMobileService.distributeTeamReward,
@@ -55,11 +98,48 @@ export default function MyTeamsScreen() {
     }).catch(() => {});
   };
 
+  const renderHierarchyBranch = (node, depth = 0) => {
+    const kids = branchMap[node._id] || [];
+    const isExp = Boolean(expandedMap[node._id]);
+    const hasKids = (node.directReferralCount || 0) > 0;
+    return (
+      <View key={node._id} style={{ marginLeft: Math.min(depth, 4) * 14, marginBottom: 6 }}>
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+              {hasKids ? (
+                <TouchableOpacity onPress={() => toggleBranch(node)} style={styles.expandBtn}>
+                  {isExp ? <ChevronDown size={14} color={USER_COLORS.primary} /> : <ChevronRight size={14} color={USER_COLORS.primary} />}
+                </TouchableOpacity>
+              ) : null}
+              <Text style={styles.name} numberOfLines={1}>{node.fullName}</Text>
+            </View>
+            <TouchableOpacity onPress={() => openMemberDetails(node._id)}>
+              <Text style={styles.code}>View Details →</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.meta}>
+            {node.userId} • Level {node.level} • Direct: {node.directReferralCount ?? 0}
+          </Text>
+        </View>
+        {isExp && kids.map((k) => renderHierarchyBranch(k, depth + 1))}
+      </View>
+    );
+  };
+
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={{ paddingBottom: 112 }}
-      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefetching}
+          onRefresh={() => {
+            refetch();
+            refetchHierarchy();
+          }}
+        />
+      }
     >
       {/* My Team Membership (if user joined via referral) */}
       {myMembership && (
@@ -99,9 +179,9 @@ export default function MyTeamsScreen() {
       {/* Overview KPIs */}
       <View style={styles.kpiGrid}>
         {[
-          { label: 'Team Members', value: `${ov.activeMembers ?? 0} / ${ov.totalMembers ?? 0}`, icon: Users },
-          { label: 'Team Earnings', value: `₹${Number(ov.totalTeamEarnings ?? 0).toLocaleString('en-IN')}`, icon: Coins },
-          { label: 'Shared', value: `₹${Number(ov.rewardsShared ?? 0).toLocaleString('en-IN')}`, icon: CheckCircle2 },
+          { label: 'Direct Members', value: `${ov.activeDirectMembers ?? ov.activeMembers ?? 0} / ${ov.directMembers ?? ov.totalMembers ?? 0}`, icon: Users },
+          { label: 'Indirect Network', value: ov.indirectMembers ?? 0, icon: Users },
+          { label: 'Total Network', value: ov.totalNetworkMembers ?? ov.totalMembers ?? 0, icon: Users },
           { label: 'Pending Share', value: `₹${Number(ov.pendingRewardDistribution ?? 0).toLocaleString('en-IN')}`, icon: Wallet },
         ].map(({ label, value, icon: Icon }) => (
           <View key={label} style={styles.kpiCard}>
@@ -121,8 +201,20 @@ export default function MyTeamsScreen() {
         onChangeText={setSearch}
       />
 
-      {/* Members List */}
-      <Text style={styles.secTitle}>Team Members ({members.length})</Text>
+      {/* Team Network Hierarchy */}
+      <Text style={styles.secTitle}>
+        Team Network Hierarchy ({hierarchy?.root?.totalNetworkCount ?? 0})
+      </Text>
+      {!(hierarchy?.level1 || []).length ? (
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyText}>No referral hierarchy yet. Share your link to invite members.</Text>
+        </View>
+      ) : (
+        (hierarchy?.level1 || []).map((n) => renderHierarchyBranch(n, 0))
+      )}
+
+      {/* Direct Members List */}
+      <Text style={[styles.secTitle, { marginTop: 10 }]}>Direct Members ({members.length})</Text>
       {!members.length ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>No team members yet. Share your link to build your team.</Text>
@@ -172,6 +264,52 @@ export default function MyTeamsScreen() {
           </View>
         );
       })}
+
+      {/* Member Details Modal */}
+      <Modal visible={Boolean(memberDetail)} transparent animationType="fade">
+        <View style={styles.modalBg}>
+          <View style={styles.modalCard}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.name}>{memberDetail?.member?.fullName}</Text>
+              <TouchableOpacity onPress={() => setMemberDetail(null)}>
+                <X size={20} color={USER_COLORS.textPrimary} />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.meta}>
+              {memberDetail?.member?.userId} • Level {memberDetail?.member?.relativeLevel ?? 1} •{' '}
+              {memberDetail?.member?.status}
+            </Text>
+            <Text style={styles.meta}>
+              Referrer: {memberDetail?.member?.directReferrerName || '—'} • Downstream:{' '}
+              {memberDetail?.member?.downstreamNetworkCount ?? 0}
+            </Text>
+            <Text style={styles.meta}>
+              Leads: {memberDetail?.leadStats?.total ?? 0} (Approved: {memberDetail?.leadStats?.approved ?? 0}, Pending:{' '}
+              {memberDetail?.leadStats?.pending ?? 0}, Rejected: {memberDetail?.leadStats?.rejected ?? 0})
+            </Text>
+            {memberDetail?.member?.isDirectMember && memberDetail?.member?.mobile ? (
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                <TouchableOpacity
+                  style={styles.distBtn}
+                  onPress={() => Linking.openURL(`tel:${memberDetail.member.mobile}`).catch(() => {})}
+                >
+                  <Phone size={13} color={USER_COLORS.primary} />
+                  <Text style={styles.distBtnText}>Call</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.distBtn, { backgroundColor: '#166534' }]}
+                  onPress={() =>
+                    Linking.openURL(`https://wa.me/91${memberDetail.member.mobile}`).catch(() => {})
+                  }
+                >
+                  <MessageCircle size={13} color="#FFFFFF" />
+                  <Text style={[styles.distBtnText, { color: '#FFFFFF' }]}>WhatsApp</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </Modal>
 
       {/* Distribution Modal */}
       <Modal visible={Boolean(distModal)} transparent animationType="fade">
@@ -319,5 +457,13 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     fontSize: 13,
     color: USER_COLORS.textPrimary,
+  },
+  expandBtn: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    backgroundColor: USER_COLORS.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -58,6 +58,8 @@ export function useRealtimeSync(enabled = true) {
       socket.on(ev, () => {
         invalidateFinance();
         qc.invalidateQueries({ queryKey: ['user-my-team'] });
+        qc.invalidateQueries({ queryKey: ['user-team-hierarchy'] });
+        qc.invalidateQueries({ queryKey: ['user-team-branch'] });
       })
     );
     socket.on('user:bank-updated', () => {

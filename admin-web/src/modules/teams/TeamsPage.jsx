@@ -8,6 +8,9 @@ import ErrorState from '../../components/common/ErrorState';
 export default function TeamsPage() {
   const [search, setSearch] = useState('');
   const [selectedTeam, setSelectedTeam] = useState(null);
+  const [expandedNodes, setExpandedNodes] = useState({});
+  const [branchMap, setBranchMap] = useState({});
+  const [memberDetail, setMemberDetail] = useState(null);
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-teams'],
     queryFn: adminService.getTeams,
@@ -16,6 +19,24 @@ export default function TeamsPage() {
   const summary = data?.summary || {};
   const teams = useMemo(() => data?.teams || [], [data]);
   const earnings = useMemo(() => data?.earnings || [], [data]);
+  const inconsistentReferrals = useMemo(() => data?.inconsistentReferrals || [], [data]);
+
+  const toggleAdminBranch = async (nodeId) => {
+    if (expandedNodes[nodeId]) {
+      setExpandedNodes((p) => ({ ...p, [nodeId]: false }));
+      return;
+    }
+    if (!branchMap[nodeId]) {
+      const kids = await adminService.getTeamBranch(nodeId);
+      setBranchMap((p) => ({ ...p, [nodeId]: kids }));
+    }
+    setExpandedNodes((p) => ({ ...p, [nodeId]: true }));
+  };
+
+  const openMemberDetail = async (memberId) => {
+    const detail = await adminService.getTeamMember(memberId);
+    setMemberDetail(detail);
+  };
 
   const filteredTeams = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -140,11 +161,81 @@ export default function TeamsPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {selectedTeam.members.map((m) => (
-              <div key={m._id} className="rounded-xl border border-slate-200 p-3 text-xs space-y-1">
+              <div key={m._id} className="rounded-xl border border-slate-200 p-3 text-xs space-y-1.5">
                 <p className="font-bold text-slate-900">{m.fullName}</p>
                 <p className="text-slate-500">{m.userId} • {m.status}</p>
                 <p className="text-slate-500">Joined: {new Date(m.teamJoinedAt || m.createdAt).toLocaleDateString('en-IN')}</p>
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => openMemberDetail(m._id)}
+                    className="font-bold text-blue-700 hover:underline cursor-pointer"
+                  >
+                    Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleAdminBranch(m._id)}
+                    className="font-bold text-slate-700 hover:underline cursor-pointer"
+                  >
+                    {expandedNodes[m._id] ? 'Hide Downstream' : 'Expand Downstream'}
+                  </button>
+                </div>
+                {expandedNodes[m._id] && (
+                  <div className="mt-2 border-t border-slate-100 pt-2 space-y-1">
+                    {(branchMap[m._id] || []).length === 0 ? (
+                      <p className="text-[11px] text-slate-400">No downstream members.</p>
+                    ) : (
+                      (branchMap[m._id] || []).map((kid) => (
+                        <div key={kid._id} className="flex justify-between text-[11px] text-slate-700">
+                          <span>↳ {kid.fullName} ({kid.userId})</span>
+                          <button
+                            type="button"
+                            onClick={() => openMemberDetail(kid._id)}
+                            className="text-blue-700 font-semibold cursor-pointer"
+                          >
+                            View
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
               </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {memberDetail && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2 text-xs">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-slate-900">
+              Member Audit: {memberDetail.member?.fullName} ({memberDetail.member?.userId})
+            </h3>
+            <button type="button" onClick={() => setMemberDetail(null)} className="font-bold text-slate-500 cursor-pointer">
+              Close
+            </button>
+          </div>
+          <p>
+            Mobile: {memberDetail.member?.mobile || '—'} • Direct Referrer: {memberDetail.member?.directReferrerName || '—'} • Downstream Count: {memberDetail.member?.downstreamNetworkCount ?? 0}
+          </p>
+          <p>
+            Leads: {memberDetail.leadStats?.total ?? 0} (Approved: {memberDetail.leadStats?.approved ?? 0}, Pending: {memberDetail.leadStats?.pending ?? 0})
+          </p>
+        </div>
+      )}
+
+      {inconsistentReferrals.length > 0 && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-2 text-xs">
+          <p className="font-extrabold text-amber-900">
+            Historical / Unlinked Referral Codes ({inconsistentReferrals.length})
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {inconsistentReferrals.map((u) => (
+              <span key={u._id} className="rounded-lg bg-white border border-amber-200 px-2.5 py-1">
+                {u.fullName} ({u.userId}) — ref: <strong>{u.referralCode}</strong>
+              </span>
             ))}
           </div>
         </div>

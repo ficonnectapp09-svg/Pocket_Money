@@ -70,6 +70,7 @@ export function useRealtimeSync(isAuthenticated = false) {
         socket.on(ev, () => {
           invalidateFinance();
           qc.invalidateQueries({ queryKey: ['common-user-my-team'] });
+          qc.invalidateQueries({ queryKey: ['common-user-team-hierarchy'] });
         })
       );
       socket.on('user:bank-updated', () => {

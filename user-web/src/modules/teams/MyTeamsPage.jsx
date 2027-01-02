@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { userService } from '../../services/userService';
 import BackButton from '../../components/common/BackButton';
+import TeamNetworkHierarchy from '../../components/teams/TeamNetworkHierarchy';
+import MemberDetailsDrawer from '../../components/teams/MemberDetailsDrawer';
 
 export default function MyTeamsPage() {
   const qc = useQueryClient();
@@ -194,25 +196,29 @@ export default function MyTeamsPage() {
         </div>
       </section>
 
-      {/* Team Overview KPIs */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      {/* Team Overview KPIs (Direct vs Indirect Network) */}
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         {[
-          { label: 'Team Members', value: `${ov.activeMembers ?? 0} / ${ov.totalMembers ?? 0}`, icon: Users },
-          { label: 'Team Leads (Approved)', value: `${ov.approvedLeads ?? 0} / ${ov.totalTeamLeads ?? 0}`, icon: ClipboardList },
-          { label: 'Total Team Earnings', value: `₹${Number(ov.totalTeamEarnings ?? 0).toLocaleString('en-IN')}`, icon: Coins },
+          { label: 'Direct Members', value: `${ov.activeDirectMembers ?? ov.activeMembers ?? 0} / ${ov.directMembers ?? ov.totalMembers ?? 0}`, icon: Users },
+          { label: 'Indirect Network', value: ov.indirectMembers ?? 0, icon: Users },
+          { label: 'Total Network', value: ov.totalNetworkMembers ?? ov.totalMembers ?? 0, icon: Users },
+          { label: 'Direct Leads (App)', value: `${ov.directTeamLeads ?? ov.totalTeamLeads ?? 0} (${ov.approvedLeads ?? 0})`, icon: ClipboardList },
           { label: 'Pending Distribution', value: `₹${Number(ov.pendingRewardDistribution ?? 0).toLocaleString('en-IN')}`, icon: Wallet },
         ].map(({ label, value, icon: Icon }) => (
-          <div key={label} className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-4 flex items-center gap-3 shadow-sm">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E0EFFF] text-[#08243D] shrink-0">
+          <div key={label} className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-4 flex items-center gap-3 shadow-xs">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5E7EB] text-[#08243D] shrink-0">
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-[#4B5563]">{label}</p>
+              <p className="text-[11px] font-semibold text-[#374151]">{label}</p>
               <p className="text-base sm:text-lg font-extrabold text-[#0F172A]">{value}</p>
             </div>
           </div>
         ))}
       </section>
+
+      {/* Dynamic Multi-Level Team Network Hierarchy */}
+      <TeamNetworkHierarchy onSelectMember={(id) => setSelectedMemberId(id)} />
 
       {/* Reward Sharing Configuration */}
       <section className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 space-y-3 shadow-sm">
@@ -425,28 +431,12 @@ export default function MyTeamsPage() {
         </div>
       </section>
 
-      {/* Member Details Modal */}
+      {/* Member Details Drawer */}
       {selectedMemberId && memberDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-[#F8F9FA] border border-[#D1D5DB] p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#D1D5DB] pb-3">
-              <h3 className="text-base font-extrabold text-[#0F172A]">{memberDetail.member.fullName}</h3>
-              <button type="button" onClick={() => setSelectedMemberId(null)} className="cursor-pointer">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl bg-white p-3 border border-[#D1D5DB]">
-                <p className="text-[#4B5563]">Total / Approved Leads</p>
-                <p className="text-base font-extrabold">{memberDetail.leadStats.total} / {memberDetail.leadStats.approved}</p>
-              </div>
-              <div className="rounded-xl bg-white p-3 border border-[#D1D5DB]">
-                <p className="text-[#4B5563]">Pending Agreed Share</p>
-                <p className="text-base font-extrabold text-amber-700">₹{memberDetail.pendingAgreedRewards}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <MemberDetailsDrawer
+          memberDetail={memberDetail}
+          onClose={() => setSelectedMemberId(null)}
+        />
       )}
 
       {/* Share Reward Modal */}

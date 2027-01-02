@@ -152,7 +152,39 @@ export async function verifyUserOtp({ mobile, otp, purpose }, req) {
   user.otpCodeHash = null;
   user.otpExpiresAt = null;
   user.otpPurpose = null;
-  await user.save();
+
+  if (user.referralCode && !user.teamOwnerId) {
+    const cleanCode = String(user.referralCode).trim().toUpperCase();
+    const owner = await User.findOne({
+      ownReferralCode: cleanCode,
+      status: 'ACTIVE',
+      isOtpVerified: true,
+    });
+    if (owner && String(owner._id) !== String(user._id) && owner.mobile !== user.mobile) {
+      user.teamOwnerId = owner._id;
+      user.teamJoinedAt = new Date();
+      await user.save();
+
+      await Notification.create({
+        recipientId: owner._id,
+        recipientRole: ROLES.USER,
+        type: 'TEAM_MEMBER_JOINED',
+        title: 'New Team Member Joined!',
+        message: `${user.fullName} joined your team using your referral link.`,
+        deepLink: '/my-teams',
+      });
+
+      emitPlatformEvent(
+        'team:member_joined',
+        { teamOwnerId: owner._id, memberId: user._id, memberName: user.fullName },
+        { userIds: [owner._id], roles: [ROLES.SUPER_ADMIN] }
+      );
+    } else {
+      await user.save();
+    }
+  } else {
+    await user.save();
+  }
 
   await recordAuditLog({
     actorId: user._id,
