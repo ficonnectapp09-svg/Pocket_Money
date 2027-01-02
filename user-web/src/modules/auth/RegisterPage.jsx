@@ -95,8 +95,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#949494] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#F5F5F5] p-8 shadow-2xl">
+    <div className="min-h-screen bg-[#A6A6A6] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#F8F9FA] p-8 shadow-2xl">
         <div className="rounded-2xl bg-[#062B50] px-4 py-3.5 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
@@ -105,15 +105,15 @@ export default function RegisterPage() {
               <p className="text-[10px] font-bold tracking-widest text-[#FFC900] leading-tight">CONNECT</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5]/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#F8F9FA]/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
             <Sparkles className="h-3 w-3" /> Onboarding
           </span>
         </div>
 
-        <h1 className="text-2xl font-extrabold text-[#111827]">
+        <h1 className="text-2xl font-extrabold text-[#0F172A]">
           {step === 'REGISTER' ? 'Join Pocket Money' : 'Verify Mobile OTP'}
         </h1>
-        <p className="mt-1 text-sm text-[#64748B]">
+        <p className="mt-1 text-sm text-[#374151]">
           {step === 'REGISTER'
             ? 'Register quickly with your name and mobile number'
             : `Enter the 6-digit OTP sent to ${mobile}`}
@@ -128,35 +128,35 @@ export default function RegisterPage() {
         {step === 'REGISTER' ? (
           <form onSubmit={handleSendOtp} className="mt-6 space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#111827]">Full Name *</label>
+              <label className="block text-xs font-bold text-[#0F172A]">Full Name *</label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
                 placeholder="Enter your full name"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#111827]">Mobile Number *</label>
+              <label className="block text-xs font-bold text-[#0F172A]">Mobile Number *</label>
               <input
                 type="tel"
                 required
                 maxLength={10}
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
                 placeholder="10-digit mobile number"
               />
             </div>
 
             {teamInfo && (
-              <div className="rounded-xl border border-[#003B8F]/30 bg-[#E0EFFF] p-3.5 space-y-2 text-xs text-[#071B45]">
+              <div className="rounded-xl border border-[#003B8F]/30 bg-[#E0EFFF] p-3.5 space-y-2 text-xs text-[#08243D]">
                 <p className="font-extrabold">
                   Invited by Team Owner: {teamInfo.teamOwnerName} ({teamInfo.referralCode})
                 </p>
-                <p className="text-[#111827]">
+                <p className="text-[#0F172A]">
                   Default Team Reward Share:{' '}
                   <strong>
                     {teamInfo.defaultSharing?.sharingType === 'FIXED'
@@ -188,14 +188,14 @@ export default function RegisterPage() {
               </div>
             )}
             <div>
-              <label className="block text-xs font-bold text-[#111827]">6-Digit OTP *</label>
+              <label className="block text-xs font-bold text-[#0F172A]">6-Digit OTP *</label>
               <input
                 type="text"
                 required
                 maxLength={6}
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-center tracking-widest font-bold text-[#111827] focus:border-[#047857] focus:bg-[#F5F5F5] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-center tracking-widest font-bold text-[#0F172A] focus:border-[#047857] focus:bg-[#F8F9FA] focus:outline-none"
                 placeholder="••••••"
               />
             </div>
@@ -227,7 +227,7 @@ export default function RegisterPage() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-xs text-[#64748B]">
+        <p className="mt-6 text-center text-xs text-[#374151]">
           Already have an account?{' '}
           <Link
             to={redirectParam ? `/login?redirect=${encodeURIComponent(redirectParam)}` : '/login'}

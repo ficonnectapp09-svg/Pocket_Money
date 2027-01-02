@@ -14,7 +14,7 @@ export default function WalletPage() {
     queryFn: () => userService.getWalletTransactions(),
   });
 
-  if (isLoading) return <div className="py-12 text-center text-sm text-[#64748B]">Loading wallet...</div>;
+  if (isLoading) return <div className="py-12 text-center text-sm text-[#374151]">Loading wallet...</div>;
 
   const txns = txnRes?.data || [];
 
@@ -22,8 +22,8 @@ export default function WalletPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#111827]">My Wallet</h1>
-          <p className="text-sm text-[#64748B]">Earnings overview and immutable transaction ledger</p>
+          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0F172A]">My Wallet</h1>
+          <p className="text-sm text-[#374151]">Earnings overview and immutable transaction ledger</p>
         </div>
         <Link
           to="/withdrawals"
@@ -44,35 +44,35 @@ export default function WalletPage() {
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="rounded-xl bg-[#F5F5F5]/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F8F9FA]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Total Earned</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalEarned ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-[#F5F5F5]/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F8F9FA]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Pending</p>
             <p className="mt-1 text-lg font-bold tabular-nums text-[#FFC900]">₹{wallet?.pendingRewards ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-[#F5F5F5]/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F8F9FA]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Reserved</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.reservedWithdrawal ?? 0}</p>
           </div>
-          <div className="rounded-xl bg-[#F5F5F5]/10 px-4 py-3">
+          <div className="rounded-xl bg-[#F8F9FA]/10 px-4 py-3">
             <p className="text-[11px] text-slate-300">Withdrawn</p>
             <p className="mt-1 text-lg font-bold tabular-nums">₹{wallet?.totalWithdrawn ?? 0}</p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#BDBDBD] font-bold text-sm text-[#111827]">
+      <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#D1D5DB] font-bold text-sm text-[#0F172A]">
           Transaction Ledger
         </div>
         {!txns.length ? (
-          <p className="p-8 text-center text-sm text-[#64748B]">No wallet transactions yet.</p>
+          <p className="p-8 text-center text-sm text-[#374151]">No wallet transactions yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#A6A6A6]/25 text-[11px] uppercase tracking-wider text-[#64748B]">
+              <thead className="bg-[#FFFFFF] text-[11px] uppercase tracking-wider text-[#374151]">
                 <tr>
                   <th className="px-4 py-3">Transaction ID</th>
                   <th className="px-4 py-3">Type</th>
@@ -83,12 +83,12 @@ export default function WalletPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {txns.map((t) => (
-                  <tr key={t._id} className="hover:bg-[#A6A6A6]/25">
+                  <tr key={t._id} className="hover:bg-[#FFFFFF]">
                     <td className="px-4 py-3 font-mono text-xs font-semibold text-[#145A91]">{t.transactionId}</td>
-                    <td className="px-4 py-3 font-semibold text-[#111827]">{t.type}</td>
-                    <td className="px-4 py-3 text-[#64748B]">{t.description}</td>
+                    <td className="px-4 py-3 font-semibold text-[#0F172A]">{t.type}</td>
+                    <td className="px-4 py-3 text-[#374151]">{t.description}</td>
                     <td className="px-4 py-3 text-right font-bold text-[#047857] tabular-nums">₹{t.amount}</td>
-                    <td className="px-4 py-3 text-right text-xs text-[#64748B] tabular-nums">
+                    <td className="px-4 py-3 text-right text-xs text-[#374151] tabular-nums">
                       {new Date(t.createdAt).toLocaleString('en-IN')}
                     </td>
                   </tr>

@@ -68,20 +68,20 @@ export default function ProfilePage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-6 space-y-3">
-          <h2 className="text-lg font-bold text-[#111827]">Personal Details</h2>
-          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#111827]">User ID:</span> {profile?.userId}</p>
-          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#111827]">Name:</span> {profile?.fullName}</p>
-          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#111827]">Mobile:</span> {profile?.mobile}</p>
-          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#111827]">Email:</span> {profile?.email}</p>
-          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#111827]">Location:</span> {profile?.city}, {profile?.district}, {profile?.state} - {profile?.pincode}</p>
-          <p className="text-sm text-[#64748B]"><span className="font-semibold text-[#111827]">My Referral Code:</span> {profile?.ownReferralCode}</p>
+        <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-3">
+          <h2 className="text-lg font-bold text-[#0F172A]">Personal Details</h2>
+          <p className="text-sm text-[#374151]"><span className="font-semibold text-[#0F172A]">User ID:</span> {profile?.userId}</p>
+          <p className="text-sm text-[#374151]"><span className="font-semibold text-[#0F172A]">Name:</span> {profile?.fullName}</p>
+          <p className="text-sm text-[#374151]"><span className="font-semibold text-[#0F172A]">Mobile:</span> {profile?.mobile}</p>
+          <p className="text-sm text-[#374151]"><span className="font-semibold text-[#0F172A]">Email:</span> {profile?.email}</p>
+          <p className="text-sm text-[#374151]"><span className="font-semibold text-[#0F172A]">Location:</span> {profile?.city}, {profile?.district}, {profile?.state} - {profile?.pincode}</p>
+          <p className="text-sm text-[#374151]"><span className="font-semibold text-[#0F172A]">My Referral Code:</span> {profile?.ownReferralCode}</p>
         </div>
 
-        <form id="security" onSubmit={handlePasswordSubmit} className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-6 space-y-4">
+        <form id="security" onSubmit={handlePasswordSubmit} className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-4">
           <div className="flex items-center gap-2">
             <Lock className="h-5 w-5 text-[#062B50]" />
-            <h2 className="text-lg font-bold text-[#111827]">Security &amp; Change Password</h2>
+            <h2 className="text-lg font-bold text-[#0F172A]">Security &amp; Change Password</h2>
           </div>
 
         {passwordError && (

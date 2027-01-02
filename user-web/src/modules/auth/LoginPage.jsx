@@ -37,8 +37,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#949494] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#F5F5F5] p-8 shadow-2xl">
+    <div className="min-h-screen bg-[#A6A6A6] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#F8F9FA] p-8 shadow-2xl">
         <div className="rounded-2xl bg-[#062B50] px-4 py-3.5 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img src="/forge-logo.jpg" alt="Forge India Connect" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/25 shrink-0" />
@@ -47,13 +47,13 @@ export default function LoginPage() {
               <p className="text-[10px] font-bold tracking-widest text-[#FFC900] leading-tight">CONNECT</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5]/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#F8F9FA]/10 px-2.5 py-1 text-[11px] font-bold text-[#FFC900]">
             <Sparkles className="h-3 w-3" /> Partner Portal
           </span>
         </div>
 
-        <h1 className="text-2xl font-extrabold text-[#111827]">Partner Sign In</h1>
-        <p className="mt-1 text-sm text-[#64748B]">Refer. Connect. Earn. — Pocket Money</p>
+        <h1 className="text-2xl font-extrabold text-[#0F172A]">Partner Sign In</h1>
+        <p className="mt-1 text-sm text-[#374151]">Refer. Connect. Earn. — Pocket Money</p>
 
         {error && (
           <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
@@ -63,31 +63,31 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#111827]">Email or 10-digit Mobile</label>
+            <label className="block text-xs font-bold text-[#0F172A]">Email or 10-digit Mobile</label>
             <input
               type="text"
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#145A91] focus:bg-[#F5F5F5] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#145A91] focus:bg-[#F8F9FA] focus:outline-none"
               placeholder="user@pocketmoney.in"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#111827]">Password</label>
+            <label className="block text-xs font-bold text-[#0F172A]">Password</label>
             <div className="relative mt-1.5">
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-[#A6A6A6]/25 px-3.5 py-2.5 pr-10 text-sm text-[#111827] focus:border-[#145A91] focus:bg-[#F5F5F5] focus:outline-none"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2.5 pr-10 text-sm text-[#0F172A] focus:border-[#145A91] focus:bg-[#F8F9FA] focus:outline-none"
                 placeholder="Enter password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#111827] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#0F172A] cursor-pointer"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -113,7 +113,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-[#64748B]">
+        <p className="mt-6 text-center text-xs text-[#374151]">
           New partner?{' '}
           <Link
             to={redirectParam ? `/register?redirect=${encodeURIComponent(redirectParam)}` : '/register'}

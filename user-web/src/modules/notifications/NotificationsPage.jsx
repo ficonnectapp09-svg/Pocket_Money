@@ -14,22 +14,22 @@ export default function NotificationsPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['user-notifications'] }),
   });
 
-  if (isLoading) return <div className="py-12 text-center text-sm text-[#64748B]">Loading notifications...</div>;
+  if (isLoading) return <div className="py-12 text-center text-sm text-[#374151]">Loading notifications...</div>;
 
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold text-[#15263B]">Notifications</h1>
       {!items.length ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-[#F5F5F5] p-10 text-center text-sm text-[#64748B]">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-[#F8F9FA] p-10 text-center text-sm text-[#374151]">
           No notifications yet.
         </div>
       ) : (
         <div className="space-y-3">
           {items.map((n) => (
-            <div key={n._id} className="rounded-xl border border-[#BDBDBD] bg-[#F5F5F5] p-4 flex items-center justify-between">
+            <div key={n._id} className="rounded-xl border border-[#D1D5DB] bg-[#F8F9FA] p-4 flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold text-[#15263B]">{n.title}</p>
-                <p className="text-xs text-[#64748B] mt-0.5">{n.message}</p>
+                <p className="text-xs text-[#374151] mt-0.5">{n.message}</p>
               </div>
               {!n.isRead && (
                 <Button size="sm" variant="secondary" onClick={() => readMutation.mutate(n._id)}>

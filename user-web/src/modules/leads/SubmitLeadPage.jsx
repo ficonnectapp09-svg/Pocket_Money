@@ -68,23 +68,23 @@ export default function SubmitLeadPage() {
 
   if (createdLead) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-6 sm:p-8 text-center space-y-4 shadow-sm">
+      <div className="mx-auto max-w-xl rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 sm:p-8 text-center space-y-4 shadow-sm">
         <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
-        <h1 className="text-2xl font-extrabold text-[#071B45]">Referral Submitted!</h1>
-        <p className="text-sm text-[#111827]">
+        <h1 className="text-2xl font-extrabold text-[#08243D]">Referral Submitted!</h1>
+        <p className="text-sm text-[#0F172A]">
           Lead ID: <strong className="font-mono">{createdLead.leadId}</strong>
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             to={`/my-leads/${createdLead._id}`}
-            className="rounded-full bg-[#FFCC00] px-5 py-2.5 text-xs font-extrabold text-[#071B45] hover:bg-amber-300"
+            className="rounded-full bg-[#FFCC00] px-5 py-2.5 text-xs font-extrabold text-[#08243D] hover:bg-amber-300"
           >
             Track My Lead
           </Link>
           <button
             type="button"
             onClick={() => navigate('/projects')}
-            className="rounded-full border border-[#BDBDBD] bg-white px-5 py-2.5 text-xs font-bold text-[#111827] cursor-pointer"
+            className="rounded-full border border-[#D1D5DB] bg-white px-5 py-2.5 text-xs font-bold text-[#0F172A] cursor-pointer"
           >
             Back to Projects
           </button>
@@ -142,7 +142,7 @@ export default function SubmitLeadPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <BackButton label="Back to Projects" fallback="/projects" />
 
-      <div className="rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-5 sm:p-7 space-y-5 shadow-sm">
+      <div className="rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-5 sm:p-7 space-y-5 shadow-sm">
         {/* Compact Step Progress Header */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-[#003B8F]">
@@ -155,7 +155,7 @@ export default function SubmitLeadPage() {
               style={{ width: `${(step / 4) * 100}%` }}
             />
           </div>
-          <h1 className="pt-1 text-xl font-extrabold text-[#071B45]">{stepMeta.title}</h1>
+          <h1 className="pt-1 text-xl font-extrabold text-[#08243D]">{stepMeta.title}</h1>
           <p className="text-xs text-[#4B5563]">{stepMeta.desc}</p>
         </div>
 
@@ -174,7 +174,7 @@ export default function SubmitLeadPage() {
                 value={projectSearch}
                 onChange={(e) => setProjectSearch(e.target.value)}
                 placeholder="Search projects..."
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white pl-9 pr-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white pl-9 pr-3 py-2 text-sm"
               />
             </div>
             <div className="max-h-72 overflow-y-auto space-y-2">
@@ -188,19 +188,19 @@ export default function SubmitLeadPage() {
                     className={`w-full flex items-center justify-between rounded-xl border p-3 text-left transition cursor-pointer ${
                       selected
                         ? 'border-[#003B8F] bg-[#E0EFFF]'
-                        : 'border-[#BDBDBD] bg-white hover:border-[#071B45]'
+                        : 'border-[#D1D5DB] bg-white hover:border-[#071B45]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {p.imageUrl ? (
                         <img src={p.imageUrl} alt={p.name} className="h-10 w-10 rounded-full object-cover" />
                       ) : (
-                        <div className="h-10 w-10 rounded-full bg-[#E0EFFF] flex items-center justify-center text-[#071B45]">
+                        <div className="h-10 w-10 rounded-full bg-[#E0EFFF] flex items-center justify-center text-[#08243D]">
                           <Briefcase className="h-5 w-5" />
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="text-sm font-extrabold text-[#111827] truncate">{p.name}</p>
+                        <p className="text-sm font-extrabold text-[#0F172A] truncate">{p.name}</p>
                         <p className="text-[11px] text-[#4B5563] truncate">{p.eligibilityConditions || p.projectCode}</p>
                       </div>
                     </div>
@@ -218,81 +218,81 @@ export default function SubmitLeadPage() {
         {step === 2 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-[#111827] mb-1">Candidate Name *</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">Candidate Name *</label>
               <input
                 value={customer.fullName}
                 onChange={(e) => setCustomer({ ...customer, fullName: e.target.value })}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                 placeholder="Enter full name"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#111827] mb-1">Mobile Number *</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">Mobile Number *</label>
               <input
                 type="tel"
                 maxLength={10}
                 value={customer.mobile}
                 onChange={(e) => setCustomer({ ...customer, mobile: e.target.value })}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                 placeholder="10-digit mobile"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#111827] mb-1">Candidate Age</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">Candidate Age</label>
               <input
                 type="number"
                 min={14}
                 max={100}
                 value={customer.age}
                 onChange={(e) => setCustomer({ ...customer, age: e.target.value })}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                 placeholder="e.g. 25"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#111827] mb-1">Email (Optional)</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">Email (Optional)</label>
               <input
                 type="email"
                 value={customer.email}
                 onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                 placeholder="email@example.com"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#111827] mb-1">Pincode *</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">Pincode *</label>
               <input
                 maxLength={6}
                 value={customer.pincode}
                 onChange={(e) => setCustomer({ ...customer, pincode: e.target.value })}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                 placeholder="6-digit pincode"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#111827] mb-1">State *</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">State *</label>
               <input
                 value={customer.state}
                 onChange={(e) => setCustomer({ ...customer, state: e.target.value })}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                 placeholder="State"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#111827] mb-1">District *</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">District *</label>
               <input
                 value={customer.district}
                 onChange={(e) => setCustomer({ ...customer, district: e.target.value })}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                 placeholder="District"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-[#111827] mb-1">City *</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">City *</label>
               <input
                 value={customer.city}
                 onChange={(e) => setCustomer({ ...customer, city: e.target.value })}
-                className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                 placeholder="City"
               />
             </div>
@@ -303,8 +303,8 @@ export default function SubmitLeadPage() {
         {step === 3 && (
           <div className="space-y-3">
             {(ec.minAge != null || ec.maxAge != null || ec.education || ec.experience) && (
-              <div className="rounded-xl border border-[#BDBDBD] bg-white p-3.5 text-xs space-y-1 text-[#111827]">
-                <p className="font-extrabold text-[#071B45]">Project Eligibility Summary</p>
+              <div className="rounded-xl border border-[#D1D5DB] bg-white p-3.5 text-xs space-y-1 text-[#0F172A]">
+                <p className="font-extrabold text-[#08243D]">Project Eligibility Summary</p>
                 {(ec.minAge != null || ec.maxAge != null) && (
                   <p>Age Range: {ec.minAge ?? '18'} – {ec.maxAge ?? '65'} years</p>
                 )}
@@ -315,7 +315,7 @@ export default function SubmitLeadPage() {
 
             {customCriteria.map((c) => (
               <div key={c.key}>
-                <label className="block text-xs font-bold text-[#111827] mb-1">
+                <label className="block text-xs font-bold text-[#0F172A] mb-1">
                   {c.label} {c.required ? '*' : ''}
                 </label>
                 {c.type === 'boolean' ? (
@@ -324,7 +324,7 @@ export default function SubmitLeadPage() {
                     onChange={(e) =>
                       setEligibilityAnswers({ ...eligibilityAnswers, [c.key]: e.target.value })
                     }
-                    className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-sm"
                   >
                     <option value="">Select...</option>
                     <option value="Yes">Yes</option>
@@ -337,14 +337,14 @@ export default function SubmitLeadPage() {
                     onChange={(e) =>
                       setEligibilityAnswers({ ...eligibilityAnswers, [c.key]: e.target.value })
                     }
-                    className="w-full rounded-xl border border-[#BDBDBD] bg-white px-3.5 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm"
                     placeholder={c.description || `Enter ${c.label}`}
                   />
                 )}
               </div>
             ))}
 
-            <label className="flex items-start gap-2.5 rounded-xl border border-[#BDBDBD] bg-white p-3.5 text-xs text-[#111827] cursor-pointer">
+            <label className="flex items-start gap-2.5 rounded-xl border border-[#D1D5DB] bg-white p-3.5 text-xs text-[#0F172A] cursor-pointer">
               <input
                 type="checkbox"
                 checked={consent}
@@ -361,7 +361,7 @@ export default function SubmitLeadPage() {
         {/* Step 4: Review & Submit */}
         {step === 4 && (
           <form id="submit-lead-form" onSubmit={handleSubmit} className="space-y-3 text-xs">
-            <div className="rounded-xl border border-[#BDBDBD] bg-white p-4 space-y-1.5 text-[#111827]">
+            <div className="rounded-xl border border-[#D1D5DB] bg-white p-4 space-y-1.5 text-[#0F172A]">
               <p><strong>Project:</strong> {projectDetail?.name}</p>
               <p><strong>Reward:</strong> {projectDetail?.effectiveReward ? `₹${projectDetail.effectiveReward.amount}` : 'Configured on Review'}</p>
               <p><strong>Candidate:</strong> {customer.fullName} ({customer.mobile})</p>
@@ -371,7 +371,7 @@ export default function SubmitLeadPage() {
         )}
 
         {/* Footer Buttons */}
-        <div className="flex items-center justify-between pt-2 border-t border-[#BDBDBD]">
+        <div className="flex items-center justify-between pt-2 border-t border-[#D1D5DB]">
           {step > 1 ? (
             <button
               type="button"
@@ -379,7 +379,7 @@ export default function SubmitLeadPage() {
                 setErrorMsg('');
                 setStep((s) => s - 1);
               }}
-              className="rounded-full border border-[#BDBDBD] bg-white px-4 py-2 text-xs font-bold text-[#111827] cursor-pointer"
+              className="rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
             >
               Previous
             </button>
@@ -391,7 +391,7 @@ export default function SubmitLeadPage() {
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#071B45] px-5 py-2 text-xs font-extrabold text-[#FFCC00] hover:bg-[#003B8F] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#08243D] px-5 py-2 text-xs font-extrabold text-[#FFCC00] hover:bg-[#003B8F] cursor-pointer"
             >
               Continue <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -400,7 +400,7 @@ export default function SubmitLeadPage() {
               type="submit"
               form="submit-lead-form"
               disabled={submitMutation.isPending}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FFCC00] px-6 py-2.5 text-xs font-extrabold text-[#071B45] hover:bg-amber-300 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FFCC00] px-6 py-2.5 text-xs font-extrabold text-[#08243D] hover:bg-amber-300 disabled:opacity-50 cursor-pointer"
             >
               {submitMutation.isPending ? 'Submitting...' : 'Submit Referral'}
             </button>

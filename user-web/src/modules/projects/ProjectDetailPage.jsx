@@ -33,7 +33,7 @@ export default function ProjectDetailPage() {
     queryFn: () => userService.getProjectById(id),
   });
 
-  if (isLoading) return <div className="py-12 text-center text-sm text-[#111827]">Loading project...</div>;
+  if (isLoading) return <div className="py-12 text-center text-sm text-[#0F172A]">Loading project...</div>;
   if (isError) {
     return (
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-700">
@@ -57,23 +57,23 @@ export default function ProjectDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <BackButton label="Back to Projects" fallback="/projects" />
-          <h1 className="mt-1 text-2xl sm:text-[28px] font-extrabold text-[#071B45]">{project.name}</h1>
+          <h1 className="mt-1 text-2xl sm:text-[28px] font-extrabold text-[#08243D]">{project.name}</h1>
         </div>
         <StatusBadge status={project.status} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left 8 cols */}
-        <div className="lg:col-span-8 rounded-2xl border border-[#BDBDBD] bg-[#F5F5F5] p-6 space-y-5 shadow-sm">
+        <div className="lg:col-span-8 rounded-2xl border border-[#D1D5DB] bg-[#F8F9FA] p-6 space-y-5 shadow-sm">
           <div className="flex items-start gap-4">
             {project.imageUrl || project.bannerUrl ? (
               <img
                 src={project.imageUrl || project.bannerUrl}
                 alt={project.name}
-                className="h-20 w-20 rounded-2xl object-cover border border-[#BDBDBD] shrink-0"
+                className="h-20 w-20 rounded-2xl object-cover border border-[#D1D5DB] shrink-0"
               />
             ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#E0EFFF] text-[#071B45]">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#E0EFFF] text-[#08243D]">
                 <Briefcase className="h-7 w-7" />
               </div>
             )}
@@ -81,7 +81,7 @@ export default function ProjectDetailPage() {
               <span className="inline-flex items-center rounded-md bg-[#E0EFFF] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#003B8F]">
                 {project.projectCode}
               </span>
-              <p className="mt-2 text-sm text-[#111827] leading-relaxed">
+              <p className="mt-2 text-sm text-[#0F172A] leading-relaxed">
                 {project.description || 'Refer eligible customers for this project.'}
               </p>
             </div>
@@ -89,17 +89,17 @@ export default function ProjectDetailPage() {
 
           {/* Structured Candidate Eligibility */}
           {(hasStructuredCriteria || project.eligibilityConditions) && (
-            <div className="rounded-xl bg-white border border-[#BDBDBD] p-4 space-y-3 text-sm">
-              <p className="flex items-center gap-2 font-extrabold text-[#071B45]">
+            <div className="rounded-xl bg-white border border-[#D1D5DB] p-4 space-y-3 text-sm">
+              <p className="flex items-center gap-2 font-extrabold text-[#08243D]">
                 <CheckCircle2 className="h-4 w-4 text-[#047857]" /> Candidate Eligibility
               </p>
               {project.eligibilityConditions && (
-                <p className="text-xs text-[#111827]">{project.eligibilityConditions}</p>
+                <p className="text-xs text-[#0F172A]">{project.eligibilityConditions}</p>
               )}
               {hasStructuredCriteria && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                   {(ec.minAge != null || ec.maxAge != null) && (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F5F5F5] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2">
                       <UserCheck className="h-4 w-4 text-[#003B8F]" />
                       <span>
                         Age: {ec.minAge ?? '18'} – {ec.maxAge ?? '65'} years
@@ -107,19 +107,19 @@ export default function ProjectDetailPage() {
                     </div>
                   )}
                   {ec.education && (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F5F5F5] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2">
                       <GraduationCap className="h-4 w-4 text-[#003B8F]" />
                       <span>Education: {ec.education}</span>
                     </div>
                   )}
                   {ec.experience && (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F5F5F5] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2">
                       <Briefcase className="h-4 w-4 text-[#003B8F]" />
                       <span>Experience: {ec.experience}</span>
                     </div>
                   )}
                   {ec.locations?.length > 0 && (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F5F5F5] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2">
                       <MapPin className="h-4 w-4 text-[#003B8F]" />
                       <span>Locations: {ec.locations.join(', ')}</span>
                     </div>
@@ -127,12 +127,12 @@ export default function ProjectDetailPage() {
                 </div>
               )}
               {ec.documents?.length > 0 && (
-                <p className="text-xs text-[#111827]">
+                <p className="text-xs text-[#0F172A]">
                   <strong>Required Documents:</strong> {ec.documents.join(', ')}
                 </p>
               )}
               {ec.customCriteria?.length > 0 && (
-                <ul className="list-disc pl-5 text-xs text-[#111827] space-y-1">
+                <ul className="list-disc pl-5 text-xs text-[#0F172A] space-y-1">
                   {ec.customCriteria.map((c, i) => (
                     <li key={c.key || i}>
                       <strong>{c.label}</strong> {c.required ? '(Required)' : '(Optional)'}
@@ -144,11 +144,11 @@ export default function ProjectDetailPage() {
           )}
 
           {/* Referral Process */}
-          <div className="rounded-xl bg-white border border-[#BDBDBD] p-4 space-y-2">
-            <p className="flex items-center gap-2 text-sm font-extrabold text-[#071B45]">
+          <div className="rounded-xl bg-white border border-[#D1D5DB] p-4 space-y-2">
+            <p className="flex items-center gap-2 text-sm font-extrabold text-[#08243D]">
               <ShieldCheck className="h-4 w-4 text-[#003B8F]" /> Referral Process
             </p>
-            <ol className="list-decimal pl-5 text-xs text-[#111827] space-y-1.5">
+            <ol className="list-decimal pl-5 text-xs text-[#0F172A] space-y-1.5">
               {PROCESS_STEPS.map((s) => (
                 <li key={s}>{s}</li>
               ))}
@@ -156,8 +156,8 @@ export default function ProjectDetailPage() {
           </div>
 
           {project.termsAndConditions && (
-            <div className="rounded-xl bg-white border border-[#BDBDBD] p-4 text-sm">
-              <p className="flex items-center gap-2 font-bold text-[#111827]">
+            <div className="rounded-xl bg-white border border-[#D1D5DB] p-4 text-sm">
+              <p className="flex items-center gap-2 font-bold text-[#0F172A]">
                 <FileText className="h-4 w-4 text-[#4B5563]" /> Terms &amp; Conditions
               </p>
               <p className="mt-1.5 text-xs text-[#4B5563]">{project.termsAndConditions}</p>
@@ -166,7 +166,7 @@ export default function ProjectDetailPage() {
         </div>
 
         {/* Right 4 cols */}
-        <div className="lg:col-span-4 rounded-2xl bg-[#071B45] p-6 text-white space-y-4 shadow-sm">
+        <div className="lg:col-span-4 rounded-2xl bg-[#08243D] p-6 text-white space-y-4 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">Reward Per Lead</span>
             <Coins className="h-5 w-5 text-[#FFCC00]" />
@@ -183,7 +183,7 @@ export default function ProjectDetailPage() {
                 ? `/leads/submit/${project._id}`
                 : `/login?redirect=${encodeURIComponent(`/leads/submit/${project._id}`)}`
             }
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFCC00] px-5 py-3 text-sm font-extrabold text-[#071B45] hover:bg-amber-300 transition"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFCC00] px-5 py-3 text-sm font-extrabold text-[#08243D] hover:bg-amber-300 transition"
           >
             Refer Candidate <ArrowRight className="h-4 w-4" />
           </Link>

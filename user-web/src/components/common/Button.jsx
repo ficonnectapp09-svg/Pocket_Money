@@ -14,11 +14,11 @@ export default function Button({
   };
 
   const styles = {
-    primary: 'bg-[#062B50] text-white font-semibold hover:bg-[#031D36] disabled:bg-[#062B50]/50 shadow-2xs',
-    gold: 'bg-[#FFC900] text-[#062B50] font-bold hover:bg-[#eab800] disabled:bg-[#FFC900]/50 shadow-2xs',
-    navy: 'bg-[#062B50] text-white font-semibold hover:bg-[#145A91] disabled:bg-[#062B50]/50',
-    secondary: 'bg-white text-[#0F172A] border border-[#E2E8F0] font-semibold hover:bg-[#F8FAFC]',
-    danger: 'bg-rose-600 text-white font-semibold hover:bg-rose-700 disabled:bg-rose-300',
+    primary: 'bg-[#08243D] text-white font-semibold hover:bg-[#003B8F] disabled:bg-[#08243D]/50 shadow-2xs',
+    gold: 'bg-[#FFCC00] text-[#08243D] font-bold hover:bg-amber-300 disabled:bg-[#FFCC00]/50 shadow-2xs',
+    navy: 'bg-[#08243D] text-white font-semibold hover:bg-[#003B8F] disabled:bg-[#08243D]/50',
+    secondary: 'bg-[#F8F9FA] text-[#08243D] border border-[#D1D5DB] font-semibold hover:bg-[#FFFFFF]',
+    danger: 'bg-[#B91C1C] text-white font-semibold hover:bg-red-800 disabled:bg-red-300',
   };
 
   return (
